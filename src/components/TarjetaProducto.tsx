@@ -15,7 +15,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
 
   return (
     <article
-      className={`cat-${producto.categoria} tarjeta tarjeta-enlace entra flex flex-col overflow-hidden`}
+      className={`cat-${producto.categoria} tarjeta tarjeta-enlace entra flex flex-col overflow-hidden border-t-[5px] border-t-[var(--cat)]`}
       style={{ "--i": Math.min(indice, 8) } as React.CSSProperties}
     >
       {/* la foto va a ras de la tarjeta: sin marco propio */}

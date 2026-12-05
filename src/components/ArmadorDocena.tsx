@@ -90,7 +90,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={`cat-${producto.categoria} flex min-h-dvh flex-col`}>
+      {/* franja del color del producto */}
+      <div aria-hidden="true" className="h-1.5 w-full bg-[var(--cat)]" />
       {/* Barra superior: atrás, título, bolsa */}
       <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-5 pt-4">
         <Link

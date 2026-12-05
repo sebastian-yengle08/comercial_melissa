@@ -53,7 +53,7 @@ export function ImagenProducto({
       {...(decorativa
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": `Foto pendiente de ${alt}` })}
-      className={`cat-${categoria} flex flex-col items-center justify-center gap-2 bg-[var(--cat-fondo)] ${className}`}
+      className={`cat-${categoria} flex flex-col items-center justify-center gap-2 bg-[var(--cat-fondo)] punzonado-oscuro ${className}`}
     >
       {neutro ? (
         <IconoFoto size={glifo} className="text-suave/60" />
