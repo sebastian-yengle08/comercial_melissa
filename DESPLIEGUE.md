@@ -4,7 +4,7 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
 
 ## Antes de empezar
 
-- La app vive en la carpeta `comercial-melissa/` del repositorio, no en la raíz.
+- La app está en la raíz del repositorio (no hace falta configurar Root Directory).
 - **Sin Supabase configurado, en producción la tienda NO acepta pedidos** (responde "Los pedidos todavía no están activados"). Es a propósito: sin base de datos, los pedidos se perderían al reiniciar el servidor.
 - Los datos del negocio (WhatsApp, Yape, cuenta) los entrega Erika. Si quedan vacíos, la pantalla no los inventa.
 
@@ -25,7 +25,7 @@ Las tablas tienen RLS activado y sin políticas: el navegador no puede leerlas n
 ## 2. Vercel (sitio)
 
 1. En vercel.com elige **Add New → Project** e importa el repositorio.
-2. En **Root Directory** escribe `comercial-melissa`. (Framework: Next.js, se detecta solo.)
+2. Deja **Root Directory** vacío. (Framework: Next.js, se detecta solo.)
 3. En **Environment Variables** agrega, para Production:
 
 | Variable | Valor |
