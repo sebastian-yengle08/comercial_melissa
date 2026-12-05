@@ -5,7 +5,7 @@
  */
 import type { Eje } from "@/domain/frases";
 
-export type Categoria = "tacos" | "falsas" | "microporoso" | "cartones" | "pegamentos";
+export type Categoria = "tacos" | "falsas" | "plataformas" | "microporoso" | "cartones" | "pegamentos";
 export type UnidadVenta = "docena" | "plancha" | "unidad";
 
 export type Producto = {
@@ -27,6 +27,7 @@ export type Producto = {
 const SINGULAR: Record<Categoria, string> = {
   tacos: "Taco",
   falsas: "Falsa",
+  plataformas: "Plataforma",
   microporoso: "Microporoso",
   cartones: "Cartón",
   pegamentos: "",
@@ -74,6 +75,20 @@ export const PRODUCTOS: readonly Producto[] = [
     precioCentimos: null,
     fotoUrl: null,
     detalle: "Tallas 5 a 9",
+  },
+  {
+    // De EJEMPLO: se vende por docena y por talla, como las falsas. Las tallas reales,
+    // los modelos y los precios los confirma Erika.
+    slug: "plataforma-modelo-01",
+    categoria: "plataformas",
+    modelo: "modelo 01",
+    medida: null,
+    unidadVenta: "docena",
+    eje: "talla",
+    valoresEje: [5, 6, 7, 8, 9],
+    precioCentimos: null,
+    fotoUrl: null,
+    detalle: "Por talla",
   },
   {
     slug: "microporoso",

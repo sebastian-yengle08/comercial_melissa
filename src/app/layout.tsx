@@ -19,7 +19,7 @@ const instrument = Instrument_Sans({
 export const metadata: Metadata = {
   title: "Comercial Melissa · Insumos para calzado por docena",
   description:
-    "Tacos, falsas, microporoso, cartones y pegamento para calzado. Arma tu docena y recoge en tienda, en El Porvenir, Trujillo.",
+    "Tacos, falsas, plataformas, microporoso, cartones y pegamento para calzado. Arma tu docena y recoge en tienda, en El Porvenir, Trujillo.",
 };
 
 export const viewport: Viewport = {

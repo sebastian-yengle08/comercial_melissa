@@ -22,6 +22,7 @@
   --color-carton-lado: #9c7c4f;
   --color-vino-lado: #4a1220;
   --color-borde-campo: #bdb4a4;
+  --color-terracota: #a64a1f;
 
   --font-display: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
@@ -262,6 +263,46 @@
   }
   .tarjeta-enlace:active {
     transform: scale(0.985);
+  }
+
+  /* Un tono por producto, dentro de la familia cálida de la marca.
+     --cat: color firme (texto, etiqueta, punto); --cat-fondo: tinte suave para fondos.
+     Todos los --cat llevan texto blanco con contraste AA. */
+  .cat-tacos {
+    --cat: #6e1f2f;
+    --cat-fondo: #f4e4e6;
+  }
+  .cat-falsas {
+    --cat: #3e5c3a;
+    --cat-fondo: #e3eadc;
+  }
+  .cat-plataformas {
+    --cat: #46557a;
+    --cat-fondo: #e1e5ef;
+  }
+  .cat-microporoso {
+    --cat: #2c5662;
+    --cat-fondo: #dde9ec;
+  }
+  .cat-cartones {
+    --cat: #8a6420;
+    --cat-fondo: #f1e5cc;
+  }
+  .cat-pegamentos {
+    --cat: var(--color-terracota);
+    --cat-fondo: #f6dfd1;
+  }
+  .punto-cat {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 9999px;
+    background: var(--cat, var(--color-suave));
+  }
+  /* sobre el chip activo (fondo oscuro) el punto lleva un borde claro para no perderse */
+  .chip[aria-pressed="true"] .punto-cat {
+    box-shadow: 0 0 0 2px var(--color-fondo);
   }
 
   .entra {

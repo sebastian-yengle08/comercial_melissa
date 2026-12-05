@@ -36,7 +36,7 @@ export function ImagenProducto({
 }) {
   if (src) {
     return (
-      <div className={`relative overflow-hidden bg-ilustracion ${className}`}>
+      <div className={`cat-${categoria} relative overflow-hidden bg-[var(--cat-fondo)] ${className}`}>
         <Image
           src={src}
           alt={decorativa ? "" : alt}
@@ -53,7 +53,7 @@ export function ImagenProducto({
       {...(decorativa
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": `Foto pendiente de ${alt}` })}
-      className={`flex flex-col items-center justify-center gap-2 bg-ilustracion ${className}`}
+      className={`cat-${categoria} flex flex-col items-center justify-center gap-2 bg-[var(--cat-fondo)] ${className}`}
     >
       {neutro ? (
         <IconoFoto size={glifo} className="text-suave/60" />
