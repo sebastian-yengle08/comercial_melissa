@@ -15,7 +15,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
 
   return (
     <article
-      className="tarjeta tarjeta-enlace entra flex flex-col overflow-hidden"
+      className={`cat-${producto.categoria} tarjeta tarjeta-enlace entra flex flex-col overflow-hidden`}
       style={{ "--i": Math.min(indice, 8) } as React.CSSProperties}
     >
       {/* la foto va a ras de la tarjeta: sin marco propio */}
@@ -28,7 +28,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           sizes="(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw"
           className="h-[104px] md:h-[150px]"
         />
-        <span className="absolute left-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[12px] font-bold text-white">
+        <span className="absolute left-2 top-2 rounded-[10px] bg-[var(--cat)] px-2 py-[3px] text-[12px] font-bold text-white">
           {ETIQUETA_UNIDAD[producto.unidadVenta]}
         </span>
         {agotado && (
@@ -39,7 +39,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2.5">
         {(marca || gama) && (
-          <p className="etiqueta !text-[12px] text-vino">{[marca, gama].filter(Boolean).join(" · ")}</p>
+          <p className="etiqueta !text-[12px] text-[var(--cat)]">{[marca, gama].filter(Boolean).join(" · ")}</p>
         )}
         <h2 className="line-clamp-2 break-words font-display text-[21px] leading-[1.05]">{nombre}</h2>
         <p className="line-clamp-2 text-[13px] leading-snug text-suave">{producto.detalle}</p>
