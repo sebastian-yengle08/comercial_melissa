@@ -23,7 +23,15 @@ export function GlifoProducto({ categoria, ancho = 86 }: { categoria: Categoria;
         {[4, 19, 49, 64].map((x) => (
           <rect key={x} x={x} y="34" width="12" height="18" rx="3" className="fill-base4" />
         ))}
-        <rect x="34" y="14" width="12" height="38" rx="3" className="fill-vino" />
+        <rect x="34" y="14" width="12" height="38" rx="3" fill="var(--cat)" />
+      </svg>
+    );
+  }
+  if (categoria === "plataformas") {
+    return (
+      <svg {...props}>
+        <path d="M8 30h30l14 10h26v6H8z" fill="var(--cat)" />
+        <rect x="8" y="46" width="70" height="8" rx="2" className="fill-tinta" />
       </svg>
     );
   }
@@ -31,17 +39,17 @@ export function GlifoProducto({ categoria, ancho = 86 }: { categoria: Categoria;
     return (
       <svg {...props}>
         <rect x="28" y="16" width="30" height="40" rx="6" className="fill-tinta" />
-        <rect x="36" y="6" width="14" height="12" rx="3" className="fill-vino" />
-        <rect x="28" y="30" width="30" height="10" className="fill-vino" />
+        <rect x="36" y="6" width="14" height="12" rx="3" fill="var(--cat)" />
+        <rect x="28" y="30" width="30" height="10" fill="var(--cat)" />
       </svg>
     );
   }
-  const color = categoria === "cartones" ? "fill-carton" : "fill-vino";
-  const lado = categoria === "cartones" ? "fill-carton-lado" : "fill-vino-lado";
+  // microporoso: plancha en el petróleo del producto; cartón conserva su color de cartón
+  const cartones = categoria === "cartones";
   return (
     <svg {...props}>
-      <path d="M8 34l35-15 35 15-35 15z" className={color} />
-      <path d="M8 34v8l35 15 35-15v-8l-35 15z" className={lado} />
+      <path d="M8 34l35-15 35 15-35 15z" className={cartones ? "fill-carton" : undefined} fill={cartones ? undefined : "var(--cat)"} />
+      <path d="M8 34v8l35 15 35-15v-8l-35 15z" className={cartones ? "fill-carton-lado" : "fill-tinta"} />
     </svg>
   );
 }

@@ -12,6 +12,7 @@ const CATEGORIAS: Array<{ id: Filtro; etiqueta: string }> = [
   { id: "todos", etiqueta: "Todos" },
   { id: "tacos", etiqueta: "Tacos" },
   { id: "falsas", etiqueta: "Falsas" },
+  { id: "plataformas", etiqueta: "Plataformas" },
   { id: "microporoso", etiqueta: "Microporoso" },
   { id: "cartones", etiqueta: "Cartones" },
   { id: "pegamentos", etiqueta: "Pegamentos" },
@@ -80,10 +81,11 @@ export function CatalogoCliente({
           <button
             key={c.id}
             type="button"
-            className="chip"
+            className={`chip gap-2 ${c.id === "todos" ? "" : `cat-${c.id}`}`}
             aria-pressed={categoria === c.id}
             onClick={() => setCategoria(c.id)}
           >
+            {c.id !== "todos" && <span aria-hidden="true" className="punto-cat" />}
             {c.etiqueta}
           </button>
         ))}
