@@ -27,6 +27,14 @@ export function GlifoProducto({ categoria, ancho = 86 }: { categoria: Categoria;
       </svg>
     );
   }
+  if (categoria === "plataformas") {
+    return (
+      <svg {...props}>
+        <path d="M8 30h30l14 10h26v6H8z" fill="var(--cat)" />
+        <rect x="8" y="46" width="70" height="8" rx="2" className="fill-tinta" />
+      </svg>
+    );
+  }
   if (categoria === "pegamentos") {
     return (
       <svg {...props}>

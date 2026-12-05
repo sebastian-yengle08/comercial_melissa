@@ -7,7 +7,7 @@ import { PRODUCTOS, type Categoria } from "@/data/muestras";
 
 export const metadata: Metadata = { title: "Catálogo · Comercial Melissa" };
 
-const VALIDAS: readonly string[] = ["tacos", "falsas", "microporoso", "cartones", "pegamentos"];
+const VALIDAS: readonly string[] = ["tacos", "falsas", "plataformas", "microporoso", "cartones", "pegamentos"];
 
 export default async function PaginaCatalogo({
   searchParams,

@@ -38,7 +38,12 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const eje = producto.eje ?? "base";
   const esTaco = eje === "base";
   const nombre = nombreProducto(producto);
-  const serieNormal = esTaco ? SERIE_NORMAL_TACOS : SERIE_NORMAL_FALSAS;
+  // Las plataformas no tienen "serie normal" confirmada: no se inventa una.
+  const serieNormal = esTaco
+    ? SERIE_NORMAL_TACOS
+    : producto.categoria === "falsas"
+      ? SERIE_NORMAL_FALSAS
+      : null;
 
   const [c, setC] = useState<Composicion>({});
   const [enviando, setEnviando] = useState(false);
@@ -46,7 +51,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const avisoRef = useRef<HTMLDivElement>(null);
   const [tapilla, setTapilla] = useState<(typeof TAPILLAS)[number]["id"]>("camel");
 
-  const serieAplicada = mismaComposicion(c, serieNormal);
+  const serieAplicada = serieNormal ? mismaComposicion(c, serieNormal) : false;
   const urlDudas = urlWhatsApp(`Hola, tengo dudas para armar mi docena de ${nombre}.`);
   const total = totalPares(c);
   const completa = esDocenaCompleta(c);
@@ -121,7 +126,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             categoria={producto.categoria}
             neutro
             glifo={56}
-            etiqueta={`Aquí va la foto ${esTaco ? "del taco" : "de la falsa"}`}
+            etiqueta={`Aquí va la foto ${esTaco ? "del taco" : producto.categoria === "falsas" ? "de la falsa" : "de la plataforma"}`}
             prioridad
             className="-mx-5 mt-4 h-[28svh] min-h-[180px] md:mx-0 md:h-[400px] md:rounded-2xl"
           />
@@ -159,23 +164,27 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
         {/* Controles */}
         <section aria-label="Arma tu docena" className="px-5 pt-4 md:px-0 md:pt-0">
           {/* una vez elegida, la serie normal baja de peso: el botón lleno queda para "Agregar a mi pedido" */}
-          <button
-            type="button"
-            onClick={() => cambiar(() => serieNormal)}
-            className={`btn btn-lg w-full ${serieAplicada ? "btn-borde" : "btn-vino"}`}
-          >
-            {serieAplicada ? (
-              <>
-                <IconoCheck size={18} />
-                Serie normal elegida
-              </>
-            ) : (
-              "Usar serie normal (un toque)"
-            )}
-          </button>
-          <p className="mt-1.5 text-center text-[13px] text-suave">
-            {fraseComposicion(serieNormal, eje, { conTotal: !esTaco })}
-          </p>
+          {serieNormal && (
+            <>
+              <button
+                type="button"
+                onClick={() => cambiar(() => serieNormal)}
+                className={`btn btn-lg w-full ${serieAplicada ? "btn-borde" : "btn-vino"}`}
+              >
+                {serieAplicada ? (
+                  <>
+                    <IconoCheck size={18} />
+                    Serie normal elegida
+                  </>
+                ) : (
+                  "Usar serie normal (un toque)"
+                )}
+              </button>
+              <p className="mt-1.5 text-center text-[13px] text-suave">
+                {fraseComposicion(serieNormal, eje, { conTotal: !esTaco })}
+              </p>
+            </>
+          )}
           {urlDudas && (
             <p className="mt-1 text-center text-[13px]">
               <a href={urlDudas} className="inline-flex min-h-11 items-center font-semibold text-vino underline underline-offset-4">

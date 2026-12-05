@@ -12,6 +12,7 @@ const CATEGORIAS: Array<{ id: Filtro; etiqueta: string }> = [
   { id: "todos", etiqueta: "Todos" },
   { id: "tacos", etiqueta: "Tacos" },
   { id: "falsas", etiqueta: "Falsas" },
+  { id: "plataformas", etiqueta: "Plataformas" },
   { id: "microporoso", etiqueta: "Microporoso" },
   { id: "cartones", etiqueta: "Cartones" },
   { id: "pegamentos", etiqueta: "Pegamentos" },

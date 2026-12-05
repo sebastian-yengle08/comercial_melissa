@@ -276,6 +276,10 @@
     --cat: #3e5c3a;
     --cat-fondo: #e3eadc;
   }
+  .cat-plataformas {
+    --cat: #46557a;
+    --cat-fondo: #e1e5ef;
+  }
   .cat-microporoso {
     --cat: #2c5662;
     --cat-fondo: #dde9ec;

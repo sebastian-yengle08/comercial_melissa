@@ -13,6 +13,7 @@ const PASOS = [
 const ATAJOS = [
   { cat: "tacos", texto: "Tacos" },
   { cat: "falsas", texto: "Falsas" },
+  { cat: "plataformas", texto: "Plataformas" },
   { cat: "microporoso", texto: "Microporoso" },
   { cat: "cartones", texto: "Cartones" },
   { cat: "pegamentos", texto: "Pegamentos" },
@@ -34,7 +35,7 @@ export default function Inicio() {
                 <span className="text-vino">Por docena.</span>
               </h1>
               <p className="mt-4 max-w-[460px] text-[16.5px] leading-relaxed text-tinta/85">
-                Falsas, microporoso, cartón, tacos y pegamento en un solo lugar. Arma tu serie,
+                Falsas, plataformas, microporoso, cartón, tacos y pegamento en un solo lugar. Arma tu serie,
                 paga con Yape o transferencia y recoge en tienda.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
