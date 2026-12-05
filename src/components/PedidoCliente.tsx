@@ -33,7 +33,6 @@ type Confirmado = { codigo: string; pago: Pago; entrega: Entrega; telefono: stri
 const PAGOS_ACTIVOS: readonly { id: Pago; nota: string; activo: boolean }[] = [
   { id: "yape", nota: "Yapeas y nos avisas", activo: true },
   { id: "transferencia", nota: "Desde tu banco", activo: true },
-  { id: "tarjeta", nota: "Muy pronto", activo: false },
 ];
 
 const ORDEN_CAMPOS: CampoPedido[] = ["nombre", "telefono", "entrega", "direccion", "pago"];
@@ -58,6 +57,16 @@ export function PedidoCliente() {
   const [enviando, setEnviando] = useState(false);
   const [confirmado, setConfirmado] = useState<Confirmado | null>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
+
+  /** Al corregir un campo, su error deja de mostrarse. */
+  function limpiar(campo: CampoPedido) {
+    setErrores((e) => {
+      if (!e[campo]) return e;
+      const resto = { ...e };
+      delete resto[campo];
+      return resto;
+    });
+  }
 
   function quitar(ids: string[], nombreProd: string) {
     ids.forEach(quitarDelCarrito);
@@ -283,7 +292,10 @@ export function PedidoCliente() {
               name="nombre"
               autoComplete="name"
               value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
+              onChange={(e) => {
+                setNombre(e.target.value);
+                limpiar("nombre");
+              }}
               maxLength={80}
               aria-invalid={!!errores.nombre}
               aria-describedby={errores.nombre ? "error-nombre" : undefined}
@@ -299,7 +311,10 @@ export function PedidoCliente() {
               autoComplete="tel-national"
               placeholder="987 654 321"
               value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
+              onChange={(e) => {
+                setTelefono(e.target.value);
+                limpiar("telefono");
+              }}
               maxLength={20}
               aria-invalid={!!errores.telefono}
               aria-describedby={errores.telefono ? "error-telefono" : undefined}
@@ -330,7 +345,10 @@ export function PedidoCliente() {
                 name="direccion"
                 autoComplete="street-address"
                 value={direccion}
-                onChange={(e) => setDireccion(e.target.value)}
+                onChange={(e) => {
+                  setDireccion(e.target.value);
+                  limpiar("direccion");
+                }}
                 maxLength={160}
                 aria-invalid={!!errores.direccion}
                 aria-describedby={errores.direccion ? "error-direccion" : undefined}
@@ -342,14 +360,17 @@ export function PedidoCliente() {
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-3 font-display text-3xl">¿Cómo pagas?</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2">
             {PAGOS_ACTIVOS.map((p) => (
               <Opcion
                 key={p.id}
                 name="pago"
                 value={p.id}
                 marcada={pago === p.id}
-                onElegir={() => setPago(p.id)}
+                onElegir={() => {
+                  setPago(p.id);
+                  limpiar("pago");
+                }}
                 titulo={ETIQUETA_PAGO[p.id]}
                 nota={p.nota}
                 deshabilitada={!p.activo}

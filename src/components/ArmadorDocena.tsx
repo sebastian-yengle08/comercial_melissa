@@ -70,6 +70,13 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
     setTimeout(() => avisoRef.current?.focus(), 0);
   }
 
+  /** Tocar la docena después de agregarla: el aviso ya no describe lo que se ve. */
+  function cambiar(f: (x: Composicion) => Composicion) {
+    setC(f);
+    setAgregada(false);
+    setEnviando(false);
+  }
+
   function armarOtra() {
     setC({});
     setAgregada(false);
@@ -154,7 +161,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           {/* una vez elegida, la serie normal baja de peso: el botón lleno queda para "Agregar a mi pedido" */}
           <button
             type="button"
-            onClick={() => setC(serieNormal)}
+            onClick={() => cambiar(() => serieNormal)}
             className={`btn btn-lg w-full ${serieAplicada ? "btn-borde" : "btn-vino"}`}
           >
             {serieAplicada ? (
@@ -189,7 +196,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                     type="button"
                     className="chip"
                     aria-pressed={mismaComposicion(c, d.composicion)}
-                    onClick={() => setC(d.composicion)}
+                    onClick={() => cambiar(() => d.composicion)}
                   >
                     {d.etiqueta}
                   </button>
@@ -227,7 +234,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                       className="contador-btn"
                       aria-label={`Quitar un par de ${etiqueta.toLowerCase()}`}
                       aria-disabled={n === 0}
-                      onClick={() => setC((x) => quitarPar(x, valor))}
+                      onClick={() => cambiar((x) => quitarPar(x, valor))}
                     >
                       <IconoMenos />
                     </button>
@@ -240,7 +247,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                       className="contador-btn mas"
                       aria-label={`Agregar un par de ${etiqueta.toLowerCase()}`}
                       aria-disabled={completa}
-                      onClick={() => setC((x) => agregarPar(x, valor))}
+                      onClick={() => cambiar((x) => agregarPar(x, valor))}
                     >
                       <IconoMas />
                     </button>
