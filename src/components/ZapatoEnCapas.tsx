@@ -31,7 +31,7 @@ const CAPAS: readonly Capa[] = [
       "La base interior del zapato. Se vende por docena (12 pares) en tallas 5 a 9. La serie normal lleva 2 pares de talla 5, 2 de talla 6, 4 de talla 7, 2 de talla 8 y 2 de talla 9.",
     cta: "Ver falsas",
     href: "/catalogo?cat=falsas",
-    cx: 200, y: 92, hw: 96, hh: 38, t: 10, relleno: "#EADFCB",
+    cx: 200, y: 92, hw: 96, hh: 38, t: 10, relleno: "#3E5C3A",
   },
   {
     id: "microporoso",
@@ -40,7 +40,7 @@ const CAPAS: readonly Capa[] = [
     descripcion: "Plancha liviana para suelas y rellenos. Varios espesores y colores, por plancha.",
     cta: "Ver microporoso",
     href: "/catalogo?cat=microporoso",
-    cx: 200, y: 170, hw: 96, hh: 38, t: 16, relleno: "#6E1F2F",
+    cx: 200, y: 170, hw: 96, hh: 38, t: 16, relleno: "#2C5662",
   },
   {
     id: "carton",
@@ -49,7 +49,7 @@ const CAPAS: readonly Capa[] = [
     descripcion: "Cartón para contrafuertes y rellenos. Se vende por plancha.",
     cta: "Ver cartones",
     href: "/catalogo?cat=cartones",
-    cx: 200, y: 244, hw: 96, hh: 38, t: 8, relleno: "#C9A878",
+    cx: 200, y: 244, hw: 96, hh: 38, t: 8, relleno: "#8A6420",
   },
   {
     id: "taco",
@@ -59,7 +59,7 @@ const CAPAS: readonly Capa[] = [
       "Taco por modelo y medida. Hay base 4, base 6 y base 8. La serie normal lleva 2 pares de base 4, 6 de base 6 y 4 de base 8, con tapilla camel o negra.",
     cta: "Ver tacos",
     href: "/catalogo?cat=tacos",
-    cx: 120, y: 318, hw: 40, hh: 16, t: 52, relleno: "#3A332B",
+    cx: 120, y: 318, hw: 40, hh: 16, t: 52, relleno: "#6E1F2F",
   },
   {
     id: "pegamento",
@@ -68,7 +68,7 @@ const CAPAS: readonly Capa[] = [
     descripcion: "Pegamento para armar el calzado. Por unidad o por galón.",
     cta: "Ver pegamentos",
     href: "/catalogo?cat=pegamentos",
-    cx: 320, y: 318, hw: 32, hh: 14, t: 56, relleno: "#EADFCB",
+    cx: 320, y: 318, hw: 32, hh: 14, t: 56, relleno: "#A64A1F",
   },
 ];
 
@@ -153,7 +153,7 @@ export function ZapatoEnCapas() {
               >
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 flex-none rounded border-[1.5px] border-black/35"
+                  className={`h-3.5 w-3.5 flex-none rounded border-[1.5px] ${on ? "border-white/80" : "border-black/35"}`}
                   style={{ background: c.relleno }}
                 />
                 <span>
