@@ -128,7 +128,7 @@ export function CatalogoCliente({
                       >
                         {c.id !== "todos" && <span aria-hidden="true" className="punto-cat" />}
                         <span className="flex-1">{c.etiqueta}</span>
-                        <span className={`text-[13px] tabular-nums ${activa ? "text-fondo/80" : "text-suave"}`}>{n}</span>
+                        <span className={`text-[14px] tabular-nums ${activa ? "text-fondo/80" : "text-suave"}`}>{n}</span>
                       </button>
                     </li>
                   );
@@ -144,7 +144,7 @@ export function CatalogoCliente({
                   </button>
                   {unidades.map(([u, n]) => (
                     <button key={u} type="button" className="chip" aria-pressed={unidad === u} onClick={() => setUnidad(u)}>
-                      {ETIQUETA_UNIDAD[u]} <span className="ml-1.5 text-[13px] opacity-70">{n}</span>
+                      {ETIQUETA_UNIDAD[u]} <span className="ml-1.5 text-[14px] opacity-70">{n}</span>
                     </button>
                   ))}
                 </div>

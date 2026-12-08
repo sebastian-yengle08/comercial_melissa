@@ -221,7 +221,7 @@ export function PedidoCliente() {
               />
               <div className="min-w-0 flex-1">
                 <p className="break-words font-display text-xl leading-tight">{nombreProd}</p>
-                {detalle && <p className="mt-0.5 text-[13px] text-suave">{detalle}</p>}
+                {detalle && <p className="mt-0.5 text-[14px] text-suave">{detalle}</p>}
                 <p className="mt-1 text-sm font-bold">
                   {formatearSoles(subtotalLinea(p.precioCentimos, n))}
                 </p>
@@ -242,7 +242,7 @@ export function PedidoCliente() {
                     </button>
                     <div className="min-w-14 text-center leading-none">
                       <div className="font-display text-[26px] tabular-nums">{n}</div>
-                      <div className="mt-0.5 text-[13px] text-suave">{palabra}</div>
+                      <div className="mt-0.5 text-[14px] text-suave">{palabra}</div>
                     </div>
                     <button
                       type="button"
@@ -475,7 +475,7 @@ function Opcion({
       />
       <span>
         <span className="block font-bold">{titulo}</span>
-        <span className="block text-[13px] text-suave">{nota}</span>
+        <span className="block text-[14px] text-suave">{nota}</span>
       </span>
     </label>
   );

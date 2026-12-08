@@ -177,7 +177,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                   {v !== undefined && (
                     <span
                       key={`${i}-${v}`}
-                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[12px] font-bold ${letra}`}
+                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[13px] font-bold ${letra}`}
                       style={{ height: `${alto}%`, background: fondo }}
                     >
                       {v}
@@ -211,7 +211,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               Llevas {total} de {PARES_POR_DOCENA} pares
             </p>
             {completa ? (
-              <p className="flex items-center gap-1 rounded-full bg-exito/10 px-2.5 py-0.5 text-[13px] font-bold text-exito">
+              <p className="flex items-center gap-1 rounded-full bg-exito/10 px-2.5 py-0.5 text-[14px] font-bold text-exito">
                 <IconoCheck size={14} />
                 Docena completa
               </p>
@@ -238,13 +238,13 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                   "Usar serie normal (un toque)"
                 )}
               </button>
-              <p className="mt-1.5 text-center text-[13px] text-suave">
+              <p className="mt-1.5 text-center text-[14px] text-suave">
                 {fraseComposicion(serieNormal, eje, { conTotal: !esTaco })}
               </p>
             </>
           )}
           {urlDudas && (
-            <p className="mt-1 text-center text-[13px]">
+            <p className="mt-1 text-center text-[14px]">
               <a href={urlDudas} className="inline-flex min-h-11 items-center font-semibold text-vino underline underline-offset-4">
                 ¿Dudas de qué serie pedir? Escríbenos
               </a>
@@ -253,7 +253,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
 
           {esTaco ? (
             <div className="mt-4">
-              <h2 className="mb-2 font-sans text-[13px] font-bold tracking-normal">
+              <h2 className="mb-2 font-sans text-[14px] font-bold tracking-normal">
                 O elige una docena ya armada
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -272,7 +272,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             </div>
           ) : null}
 
-          <h2 className="mb-2 mt-5 font-sans text-[13px] font-bold tracking-normal">
+          <h2 className="mb-2 mt-5 font-sans text-[14px] font-bold tracking-normal">
             {esTaco ? "O arma par por par" : "Pares por talla"}
           </h2>
           <ul role="list" className="flex flex-col gap-2">
@@ -307,7 +307,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                     </button>
                     <div className="min-w-12 text-center">
                       <div className="font-display text-[28px] leading-none tabular-nums">{n}</div>
-                      <div className="text-[13px] text-suave">pares</div>
+                      <div className="text-[14px] text-suave">pares</div>
                     </div>
                     <button
                       type="button"
@@ -326,7 +326,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
 
           {esTaco ? (
             <fieldset className="mt-5">
-              <legend className="mb-2 text-[13px] font-bold">Tapilla</legend>
+              <legend className="mb-2 text-[14px] font-bold">Tapilla</legend>
               <div className="flex gap-2">
                 {TAPILLAS.map((t) => {
                   const on = t.id === tapilla;
@@ -366,7 +366,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           className="sticky bottom-0 mt-5 border-t border-linea bg-tarjeta px-5 pb-3 pt-2.5 md:static md:mt-5 md:rounded-[22px] md:border md:px-5"
         >
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="flex-1 text-[13px] leading-snug text-suave">
+            <p className="flex-1 text-[14px] leading-snug text-suave">
               {total > 0 ? `1 docena: ${resumen}` : "Elige cómo armar tu docena"}
             </p>
             <p className="whitespace-nowrap font-display text-[22px] leading-none">

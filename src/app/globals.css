@@ -3,20 +3,22 @@
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
-  --color-fondo: #f6f1e7;
-  --color-tinta: #2b241e; /* texto principal: crema */
-  --color-claro: #f6efe6; /* texto claro sobre bandas de color */
-  /* Marca: azul tinta (el nombre "vino" se conserva como token de marca). Acento: cuero. */
-  --color-vino: #1f3552; /* bandas y fondos de marca */
-  --color-vino-claro: #34557e; /* piezas de marca sobre fondo oscuro */
-  --color-vino-oscuro: #15263d;
-  --color-beige: #e2b47c; /* el acento: cuero claro sobre bandas de marca */
-  --color-tarjeta: #fffdf8;
-  --color-linea: #dfd3bf;
-  --color-suave: #6b5a52;
-  --color-ilustracion: #ebe3d4;
-  --color-vino-10: #e4eaf2;
-  --color-vino-20: #cbd7e6;
+  --color-fondo: #fafaf9;
+  --color-tinta: #0c0a09; /* texto principal */
+  --color-claro: #fafaf9; /* texto claro sobre bandas oscuras */
+  /* EXPERIMENTO (ui-ux-pro-max, "Liquid Glass"): negro cálido + dorado.
+     El nombre "vino" se conserva como token de marca. */
+  --color-vino: #1c1917; /* bandas y fondos de marca */
+  --color-vino-claro: #44403c; /* piezas de marca sobre fondo oscuro */
+  --color-vino-oscuro: #0c0a09;
+  --color-beige: #ca8a04; /* el acento dorado */
+  --color-oro: #f2c14e; /* dorado claro: texto sobre bandas oscuras (>=3:1 sobre degradado) */
+  --color-tarjeta: #ffffff;
+  --color-linea: #d6d3d1;
+  --color-suave: #57534e;
+  --color-ilustracion: #f5f5f4;
+  --color-vino-10: #f5f5f4;
+  --color-vino-20: #e7e5e4;
   --color-exito: #2e7d4f;
   /* error: un rojo propio, distinto del vino de marca y de la selección */
   --color-error: #b3261e;
@@ -26,10 +28,10 @@
   --color-carton: #c9a878;
   --color-carton-lado: #9c7c4f;
   /* tonos de apoyo para las bandas de la portada */
-  --color-arena: #ebe3d4;
+  --color-arena: #f5f5f4;
   --color-noche: #17303a;
-  --color-vino-lado: #122238;
-  --color-borde-campo: #bdb4a4;
+  --color-vino-lado: #0c0a09;
+  --color-borde-campo: #a8a29e;
   --color-terracota: #a64a1f;
 
   --font-display: var(--font-besley), Georgia, serif;
@@ -66,6 +68,7 @@
     min-height: 100dvh;
   }
   .font-display {
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
@@ -77,6 +80,7 @@
   h1,
   h2,
   h3 {
+    font-variant-numeric: lining-nums;
     font-family: var(--font-display);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -86,9 +90,14 @@
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 2px solid var(--color-vino);
+    outline: 3px solid var(--color-vino);
     outline-offset: 2px;
     border-radius: 6px;
+  }
+  /* sobre las bandas azules el anillo azul no se vería: va en cuero */
+  .fondo-marca :focus-visible,
+  .fondo-pie :focus-visible {
+    outline-color: var(--color-beige);
   }
   input {
     font-size: 16px;
@@ -253,7 +262,7 @@
 
   /* Etiqueta: 13 px, frase normal, sin versalitas ni espaciado */
   .etiqueta {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
   }
 
@@ -452,16 +461,15 @@
   position: absolute;
   z-index: -1;
   border-radius: 50%;
-  filter: blur(70px);
+  filter: blur(48px);
   pointer-events: none;
-  will-change: transform;
 }
 .fondo-marca::before {
   width: 640px;
   height: 640px;
   right: -300px;
   top: -320px;
-  background: color-mix(in oklab, var(--color-beige) 34%, transparent);
+  background: color-mix(in oklab, var(--color-beige) 30%, transparent);
   animation: deriva-a 16s ease-in-out infinite alternate;
 }
 .fondo-marca::after {
@@ -469,7 +477,7 @@
   height: 560px;
   left: -200px;
   bottom: -300px;
-  background: color-mix(in oklab, #3f8ae0 60%, transparent);
+  background: color-mix(in oklab, var(--color-oro) 30%, transparent);
   animation: deriva-b 21s ease-in-out infinite alternate;
 }
 @keyframes deriva-a {
@@ -496,6 +504,21 @@
     opacity: 0;
     transform: translateY(28px) scale(0.97);
   }
+}
+
+/* "Liquid Glass": superficies translúcidas con desenfoque y un filo de luz arriba */
+header.bg-fondo {
+  background: rgb(250 250 249 / 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+}
+.bg-tarjeta,
+.tarjeta {
+  background-color: rgb(255 255 255 / 0.88);
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 10px 28px -14px rgb(28 25 23 / 0.22);
 }
 
 /* Ningún relleno de marca o de categoría queda liso: se ilumina arriba a la izquierda */
@@ -543,7 +566,15 @@
   *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0ms !important;
-    transition-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* los cambios de estado conservan un fundido corto, sin desplazamiento */
+  .btn,
+  .chip,
+  .contador-btn,
+  .tarjeta-enlace {
+    transition-duration: 120ms !important;
+    transform: none !important;
   }
 }
 

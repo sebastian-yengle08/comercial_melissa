@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Albert_Sans, Besley } from "next/font/google";
+import { Cormorant, Montserrat } from "next/font/google";
 import "./globals.css";
 
-const besley = Besley({
+// Experimento "Liquid Glass" propuesto por ui-ux-pro-max: Cormorant + Montserrat.
+// (Se conservan los nombres de variable para no tocar el resto del sistema.)
+const besley = Cormorant({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["500", "600", "700"],
   variable: "--font-besley",
   display: "swap",
 });
 
-const albert = Albert_Sans({
+const albert = Montserrat({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-albert",
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f1e7",
+  themeColor: "#fafaf9",
   width: "device-width",
   initialScale: 1,
 };

@@ -143,7 +143,7 @@ export function PanelPedidos() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-2xl">{p.codigo}</h2>
-                  <p className="text-[13px] text-suave">{fechaLima(p.creado)}</p>
+                  <p className="text-[14px] text-suave">{fechaLima(p.creado)}</p>
                 </div>
                 <span className="rounded-full bg-vino-10 px-3 py-1 text-sm font-bold text-vino">
                   {ETIQUETA_ESTADO[p.estado]}

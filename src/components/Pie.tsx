@@ -13,7 +13,7 @@ export function Pie() {
           </a>
         ) : null}
       </div>
-      <p className="mx-auto mt-6 max-w-[1180px] text-[13px] text-claro/70">
+      <p className="mx-auto mt-6 max-w-[1180px] text-[14px] text-claro/70">
         Foto de referencia vía Wikimedia Commons: hormas en Marrakech de Bernhard Holub (CC BY-SA 4.0).
       </p>
     </footer>

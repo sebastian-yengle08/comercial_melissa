@@ -43,7 +43,7 @@ export default function Inicio() {
           <div className="mx-auto max-w-[1180px] px-5 py-14 md:py-24">
             <div>
               <h1 className="entramax-w-[14ch] text-[clamp(44px,7vw,92px)] leading-[1.02]" style={{ "--i": 1 } as React.CSSProperties}>
-                Insumos para calzado, <span className="text-beige">por docena.</span>
+                Insumos para calzado, <span className="text-oro">por docena.</span>
               </h1>
               <p className="entra mt-5 max-w-[560px] text-[18px] leading-relaxed text-claro/90" style={{ "--i": 2 } as React.CSSProperties}>
                 Tacos, falsas, plataformas, huellas, microporoso, cartón y pegamento. Una docena son 12 pares. Paga con Yape o
@@ -108,7 +108,7 @@ export default function Inicio() {
                 <div className="flex items-center justify-between px-3.5 py-3">
                   <span>
                     <span className="block font-display text-[20px] leading-none">{a.texto}</span>
-                    <span className="mt-1 block text-[13px] text-suave">{a.n} productos</span>
+                    <span className="mt-1 block text-[14px] text-suave">{a.n} productos</span>
                   </span>
                   <span aria-hidden="true" className="font-bold text-[var(--cat)]">
                     →
@@ -126,7 +126,7 @@ export default function Inicio() {
               <h2 id={`fila-${f.id}`} className="text-[clamp(26px,3.4vw,34px)] leading-none">
                 {f.etiqueta}
               </h2>
-              <Link href={`/catalogo?cat=${f.id}`} className="inline-flex min-h-11 items-center font-semibold text-vino">
+              <Link href={`/catalogo?cat=${f.id}`} className="inline-flex min-h-12 items-center font-semibold text-vino">
                 Ver los {f.total}
                 <span aria-hidden="true">&nbsp;→</span>
               </Link>
