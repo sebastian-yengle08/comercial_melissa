@@ -2,26 +2,30 @@
 
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
-  --color-fondo: #faf8f4;
-  --color-tinta: #1f1b16;
-  --color-vino: #6e1f2f;
+  /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
+  --color-fondo: #f7f0e3;
+  --color-tinta: #2b1b1e; /* texto principal: crema */
+  --color-claro: #f6efe6; /* texto claro sobre bandas de color */
+  --color-vino: #6e1f2f; /* bandas y fondos de marca */
+  --color-vino-claro: #8f2b40; /* piezas vino sobre fondo oscuro */
   --color-vino-oscuro: #5a1826;
-  --color-beige: #d9b382;
-  --color-tarjeta: #ffffff;
-  --color-linea: #e4ddd0;
-  --color-suave: #6b645a;
-  --color-ilustracion: #f1ebdf;
-  --color-vino-10: #f6e6e8;
-  --color-vino-20: #f0d5d9;
+  --color-beige: #d9b382; /* el acento: botones, enlaces, etiquetas */
+  --color-tarjeta: #fffaf2;
+  --color-linea: #e2d5c0;
+  --color-suave: #6b5a52;
+  --color-ilustracion: #efe5d2;
+  --color-vino-10: #f3dfe0;
+  --color-vino-20: #ecc9ce;
   --color-exito: #2e7d4f;
   /* error: un rojo propio, distinto del vino de marca y de la selección */
   --color-error: #b3261e;
   --color-error-fondo: #fbeceb;
   --color-base4: #c9a27a;
+  --color-base8: #f1e9dc;
   --color-carton: #c9a878;
   --color-carton-lado: #9c7c4f;
   /* tonos de apoyo para las bandas de la portada */
-  --color-arena: #f0e4cd;
+  --color-arena: #efe3cb;
   --color-noche: #17303a;
   --color-vino-lado: #4a1220;
   --color-borde-campo: #bdb4a4;
@@ -123,7 +127,7 @@
   }
   .btn-suave {
     border: 1.5px solid var(--color-linea);
-    background: #fff;
+    background: var(--color-tarjeta);
     color: var(--color-tinta);
     font-weight: 600;
   }
@@ -141,7 +145,7 @@
     font-size: 14.5px;
     font-weight: 600;
     border: 1px solid var(--color-linea);
-    background: #fff;
+    background: var(--color-tarjeta);
     color: var(--color-tinta);
     transition:
       transform 160ms var(--ease-out),
@@ -169,7 +173,8 @@
     height: 44px;
     border-radius: 14px;
     border: 1.5px solid var(--color-linea);
-    background: #fff;
+    background: var(--color-tarjeta);
+    color: var(--color-tinta);
     font-size: 24px;
     font-weight: 700;
     line-height: 1;
@@ -201,7 +206,7 @@
     padding: 0 1rem;
     border-radius: 14px;
     border: 1.5px solid var(--color-borde-campo);
-    background: #fff;
+    background: var(--color-tarjeta);
     color: var(--color-tinta);
     transition: border-color 160ms ease;
   }
@@ -227,17 +232,16 @@
     padding: 12px 18px;
     font-size: 14px;
     font-weight: 700;
-    color: #fff;
+    color: var(--color-claro);
   }
   .saltar:focus {
     top: 12px;
   }
 
+  /* Etiqueta: 13 px, frase normal, sin versalitas ni espaciado */
   .etiqueta {
     font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-weight: 600;
   }
 
   /* Botones "deshabilitados" que conservan el foco y se pueden leer */
@@ -268,48 +272,48 @@
     transform: scale(0.985);
   }
 
-  /* Un tono por producto, dentro de la familia cálida de la marca.
-     --cat: color firme (texto, etiqueta, punto); --cat-fondo: tinte suave para fondos.
-     Todos los --cat llevan texto blanco con contraste AA. */
+  /* Un tono por producto sobre la base crema.
+     --cat: color vivo de la pieza (panel, botón; lleva texto blanco con contraste AA);
+     --cat-fondo: tinte muy suave del mismo tono para el fondo de su página. */
   .cat-tacos {
-    --cat: #6e1f2f;
-    --cat-fondo: #f4e4e6;
+    --cat: #7a2638;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-falsas {
-    --cat: #3e5c3a;
-    --cat-fondo: #e3eadc;
+    --cat: #4a6b4f;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-plataformas {
-    --cat: #46557a;
-    --cat-fondo: #e1e5ef;
+    --cat: #435a7e;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-microporoso {
-    --cat: #2c5662;
-    --cat-fondo: #dde9ec;
+    --cat: #2f6670;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-cartones {
-    --cat: #8a6420;
-    --cat-fondo: #f1e5cc;
+    --cat: #8a6a2c;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-pegamentos {
-    --cat: var(--color-terracota);
-    --cat-fondo: #f6dfd1;
+    --cat: #a4502f;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-huellas {
-    --cat: #5b4636;
-    --cat-fondo: #ece3da;
+    --cat: #6b5240;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-bolsas {
-    --cat: #5f6f19;
-    --cat-fondo: #eef0d6;
+    --cat: #5c6a2a;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-accesorios {
-    --cat: #4d5560;
-    --cat-fondo: #e6e8eb;
+    --cat: #55606c;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-acabados {
-    --cat: #a23b5a;
-    --cat-fondo: #f7e0e7;
+    --cat: #8a3a5c;
+    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .punto-cat {
     display: inline-block;
@@ -354,6 +358,7 @@
 .pagina-cat .contador-btn.mas:not([aria-disabled="true"]) {
   background: var(--cat);
   border-color: var(--cat);
+  color: #fff;
 }
 .pagina-cat .btn-vino:hover:not(:disabled) {
   background: var(--cat);
@@ -415,32 +420,13 @@
 
 /* ---------- Textura y motivos de oficio (probados en /variantes) ---------- */
 
-/* Grano de papel muy sutil: se pone sobre un bloque con `position: relative`. */
+/* Sin grano ni puntos: bases planas. Las clases siguen existiendo para no tocar cada pieza. */
 .grano {
   position: relative;
 }
-.grano::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .12 0 0 0 0 .1 0 0 0 0 .08 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-.grano-claro::after {
-  mix-blend-mode: screen;
-  opacity: 0.09;
-}
-
-/* Patrón punzonado de suela: puntos regulares. */
-.punzonado {
-  background-image: radial-gradient(circle, rgb(250 248 244 / 0.22) 1.6px, transparent 1.8px);
-  background-size: 18px 18px;
-}
+.punzonado,
 .punzonado-oscuro {
-  background-image: radial-gradient(circle, rgb(31 27 22 / 0.14) 1.6px, transparent 1.8px);
-  background-size: 18px 18px;
+  background-image: none;
 }
 
 /* Cinta métrica: marcas cada 10 px y una más larga cada 50 px. */
@@ -468,10 +454,8 @@
   transform: rotate(-9deg);
 }
 
-/* Sombra con profundidad para piezas que "flotan". */
+/* Pieza elevada: sin sombra, solo una línea fina. */
 .sombra-pieza {
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.8) inset,
-    0 2px 4px rgb(31 27 22 / 0.08),
-    0 18px 36px -12px rgb(31 27 22 / 0.28);
+  box-shadow: none;
+  border: 1px solid var(--color-linea);
 }
