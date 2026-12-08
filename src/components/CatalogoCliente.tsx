@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useId } from "react";
 import {
   CATEGORIAS as CATEGORIAS_BASE,
   ETIQUETA_UNIDAD,
@@ -76,18 +76,19 @@ export function CatalogoCliente({
 
   const wa = urlWhatsApp("Hola, busco un producto que no encuentro en el catálogo.");
 
-  const buscador = (
-    <>
-      <label htmlFor="buscar" className="sr-only">
+  const idBuscador = useId();
+  // se monta dos veces (escritorio y móvil): cada una con su propio id
+  const buscador = (sufijo: string) => (
+    <div role="search">
+      <label htmlFor={`${idBuscador}-${sufijo}`} className="sr-only">
         Buscar modelo o producto
       </label>
       <div
-        role="search"
-        className="flex h-[48px] items-center gap-2.5 rounded-[12px] border border-borde-campo bg-tarjeta px-3.5 focus-within:border-vino focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vino"
+        className="flex h-[48px] items-center gap-2.5 rounded-[12px] border border-borde-campo bg-white px-3.5 focus-within:border-vino focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vino"
       >
         <IconoBuscar className="shrink-0 text-suave" />
         <input
-          id="buscar"
+          id={`${idBuscador}-${sufijo}`}
           type="search"
           value={consulta}
           onChange={(e) => setConsulta(e.target.value)}
@@ -96,7 +97,7 @@ export function CatalogoCliente({
           className="min-w-0 flex-1 bg-transparent text-tinta outline-none placeholder:text-suave"
         />
       </div>
-    </>
+    </div>
   );
 
   return (
@@ -109,7 +110,7 @@ export function CatalogoCliente({
         {/* Panel de filtros (escritorio) */}
         <aside aria-label="Filtros" className="hidden lg:block">
           <div className="sticky top-24 space-y-6">
-            {buscador}
+            {buscador("escritorio")}
             <div>
               <p className="etiqueta mb-2 text-suave">Categorías</p>
               <ul className="space-y-0.5">
@@ -155,7 +156,7 @@ export function CatalogoCliente({
 
         <div className="min-w-0">
           {/* Celular: búsqueda y categorías en fila */}
-          <div className="lg:hidden">{buscador}</div>
+          <div className="lg:hidden">{buscador("movil")}</div>
           <div
             role="group"
             aria-label="Categorías"

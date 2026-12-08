@@ -222,7 +222,7 @@ export function PedidoCliente() {
               <div className="min-w-0 flex-1">
                 <p className="break-words font-display text-xl leading-tight">{nombreProd}</p>
                 {detalle && <p className="mt-0.5 text-[14px] text-suave">{detalle}</p>}
-                <p className="mt-1 text-sm font-bold">
+                <p className="mt-1 text-sm font-bold tabular-nums">
                   {formatearSoles(subtotalLinea(p.precioCentimos, n))}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -274,7 +274,7 @@ export function PedidoCliente() {
         className="flex items-baseline justify-between rounded-[22px] bg-ilustracion px-5 py-4 outline-none"
       >
         <span className="text-sm font-semibold text-suave">Total</span>
-        <span className="font-display text-3xl">{formatearSoles(total, "[S/ total]")}</span>
+        <span className="font-display text-3xl tabular-nums">{formatearSoles(total, "Por confirmar")}</span>
       </div>
 
       <form onSubmit={confirmar} noValidate className="mt-4 flex flex-col gap-6">
@@ -392,7 +392,7 @@ export function PedidoCliente() {
           {/* el total se repite aquí: se ve cuánto es justo antes de confirmar */}
           <div className="mb-3 flex items-baseline justify-between px-1">
             <span className="text-sm font-semibold text-suave">Total a pagar</span>
-            <span className="font-display text-[28px] leading-none">{formatearSoles(total, "[S/ total]")}</span>
+            <span className="font-display text-[28px] leading-none tabular-nums">{formatearSoles(total, "Por confirmar")}</span>
           </div>
           <button
             type="submit"

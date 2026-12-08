@@ -30,7 +30,10 @@ const CIFRAS = [
 const FILAS = CATEGORIAS.filter((c) => ["tacos", "falsas", "plataformas"].includes(c.id)).map((c) => ({
   ...c,
   total: CUENTA.get(c.id) ?? 0,
-  productos: PRODUCTOS.filter((p) => p.categoria === c.id).slice(0, 4),
+  // primero los que tienen foto real: una fila de dibujos genéricos no vende
+  productos: PRODUCTOS.filter((p) => p.categoria === c.id)
+    .sort((a, b) => Number(Boolean(b.fotoUrl)) - Number(Boolean(a.fotoUrl)))
+    .slice(0, 4),
 }));
 
 export default function Inicio() {
@@ -40,9 +43,9 @@ export default function Inicio() {
       <main id="contenido">
         {/* Primera pantalla: el único bloque vino, con acceso directo a las categorías. */}
         <section className="fondo-marca relative overflow-hidden text-claro">
-          <div className="mx-auto max-w-[1180px] px-5 py-14 md:py-24">
+          <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-5 py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-6 md:py-20">
             <div>
-              <h1 className="entramax-w-[14ch] text-[clamp(44px,7vw,92px)] leading-[1.02]" style={{ "--i": 1 } as React.CSSProperties}>
+              <h1 className="entra text-[clamp(44px,5.6vw,80px)] leading-[1.02]" style={{ "--i": 1 } as React.CSSProperties}>
                 Insumos para calzado, <span className="text-oro">por docena.</span>
               </h1>
               <p className="entra mt-5 max-w-[560px] text-[18px] leading-relaxed text-claro/90" style={{ "--i": 2 } as React.CSSProperties}>
@@ -58,19 +61,18 @@ export default function Inicio() {
                 </Link>
               </div>
             </div>
-            <nav
-              aria-label="Categorías más pedidas"
-              className="entra mt-12 flex flex-wrap items-center gap-2 border-t border-claro/20 pt-6"
-              style={{ "--i": 4 } as React.CSSProperties}
-            >
-              <span className="mr-2 text-[15px] text-claro/70">Más pedido:</span>
-              {ATAJOS.slice(0, 5).map((a) => (
-                <Link key={a.cat} href={`/catalogo?cat=${a.cat}`} className="chip-hero">
-                  {a.texto}
-                  <span className="tabular-nums text-claro/60">{a.n}</span>
-                </Link>
-              ))}
-            </nav>
+            <div className="entra relative md:scale-[1.12]" style={{ "--i": 3 } as React.CSSProperties}>
+              <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-oro/25 blur-3xl" />
+              <Image
+                src="/hero-taller.webp"
+                alt="Piezas de calzado sobre la mesa de trabajo: tacón de aguja, taco, planta con su chapa, suela, tapas de tacón y un calibrador."
+                width={1344}
+                height={756}
+                priority
+                sizes="(min-width: 1180px) 650px, (min-width: 768px) 55vw, 100vw"
+                className="relative h-auto w-full [filter:drop-shadow(0_22px_28px_rgb(0_0_0/0.45))]"
+              />
+            </div>
           </div>
         </section>
 
@@ -141,81 +143,6 @@ export default function Inicio() {
           </section>
         ))}
 
-        {/* Tu serie de siempre: dos fotos y las dos series que más se piden */}
-        <section aria-labelledby="serie" className="fondo-arena border-t border-linea">
-          <div className="mx-auto max-w-[1180px] px-5 py-14 md:py-20">
-            <h2 id="serie" className="max-w-[640px] text-[clamp(30px,4vw,44px)] leading-tight">
-              Cada producto, medido como lo compras.
-            </h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <article className="cat-tacos tarjeta overflow-hidden">
-                <div className="bg-[var(--cat)] p-[18px] text-white">
-                  <h3 className="text-[28px]">Tacos</h3>
-                  <p className="mt-1 text-[16px] text-white/90">2 pares de base 4, 6 de base 6 y 4 de base 8</p>
-                </div>
-                <svg viewBox="0 0 300 130" aria-hidden="true" className="w-full bg-[var(--cat-fondo)]">
-                  <rect x="40" y="76" width="44" height="30" rx="2" className="fill-base4" />
-                  <rect x="128" y="30" width="44" height="76" rx="2" className="fill-vino" />
-                  <rect x="216" y="50" width="44" height="56" rx="2" className="fill-tinta" />
-                  <g fontSize="13" fontWeight="600" textAnchor="middle" className="fill-tinta font-sans">
-                    <text x="62" y="124">Base 4</text>
-                    <text x="150" y="124">Base 6</text>
-                    <text x="238" y="124">Base 8</text>
-                    <text x="62" y="68">2 pares</text>
-                    <text x="150" y="22">6 pares</text>
-                    <text x="238" y="42">4 pares</text>
-                  </g>
-                </svg>
-                <div className="px-[18px] pb-[18px] pt-1.5">
-                  <Link href="/catalogo?cat=tacos" className="inline-flex min-h-11 items-center font-semibold">
-                    Ver tacos<span aria-hidden="true">&nbsp;→</span>
-                  </Link>
-                </div>
-              </article>
-
-              <article className="cat-falsas tarjeta overflow-hidden">
-                <div className="bg-[var(--cat)] p-[18px] text-white">
-                  <h3 className="text-[28px]">Falsas</h3>
-                  <p className="mt-1 text-[16px] text-white/90">2 pares de talla 5, 2 de 6, 4 de 7, 2 de 8 y 2 de 9</p>
-                </div>
-                <svg viewBox="0 0 300 130" aria-hidden="true" className="w-full bg-[var(--cat-fondo)]">
-                  <g className="fill-tinta">
-                    <rect x="24" y="66" width="40" height="40" rx="2" />
-                    <rect x="82" y="66" width="40" height="40" rx="2" />
-                    <rect x="140" y="26" width="40" height="80" rx="2" />
-                    <rect x="198" y="66" width="40" height="40" rx="2" />
-                    <rect x="256" y="66" width="30" height="40" rx="2" />
-                  </g>
-                  <g fill="var(--cat)">
-                    <rect x="24" y="66" width="40" height="8" rx="2" />
-                    <rect x="82" y="66" width="40" height="8" rx="2" />
-                    <rect x="140" y="26" width="40" height="8" rx="2" />
-                    <rect x="198" y="66" width="40" height="8" rx="2" />
-                    <rect x="256" y="66" width="30" height="8" rx="2" />
-                  </g>
-                  <g fontSize="13" fontWeight="600" textAnchor="middle" className="fill-tinta font-sans">
-                    <text x="44" y="124">talla 5</text>
-                    <text x="102" y="124">talla 6</text>
-                    <text x="160" y="124">talla 7</text>
-                    <text x="218" y="124">talla 8</text>
-                    <text x="271" y="124">talla 9</text>
-                    <text x="44" y="58" fontSize="13">2</text>
-                    <text x="102" y="58" fontSize="13">2</text>
-                    <text x="160" y="18" fontSize="13">4</text>
-                    <text x="218" y="58" fontSize="13">2</text>
-                    <text x="269" y="58" fontSize="13">2</text>
-                  </g>
-                </svg>
-                <div className="px-[18px] pb-[18px] pt-1.5">
-                  <Link href="/catalogo?cat=falsas" className="inline-flex min-h-11 items-center font-semibold">
-                    Ver falsas<span aria-hidden="true">&nbsp;→</span>
-                  </Link>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
         {/* Capa por capa */}
         <section aria-labelledby="capas" className="mx-auto max-w-[1180px] px-5 py-14 md:py-20">
           <h2 id="capas" className="mb-8 text-[clamp(30px,4vw,44px)] leading-tight">
@@ -227,13 +154,13 @@ export default function Inicio() {
         {/* Cómo comprar */}
         <section id="como-comprar" aria-labelledby="como" className="fondo-arena scroll-mt-16 border-t border-linea">
           <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-5 py-14 md:grid-cols-2 md:gap-12 md:py-20">
-            <div className="group relative aspect-[4/3] overflow-hidden">
+            <div className="group relative aspect-[4/3] max-h-[300px] w-full overflow-hidden rounded-2xl md:max-h-none">
               <Image
                 src="/fotos/taco9t752alpeso.jpeg"
                 alt="Taco negro de tacón alto con tapilla marrón"
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover mix-blend-multiply transition-transform duration-[600ms] ease-out group-hover:scale-[1.03]"
+                className="object-contain mix-blend-multiply transition-transform duration-[600ms] ease-out group-hover:scale-[1.03]"
               />
             </div>
             <div>

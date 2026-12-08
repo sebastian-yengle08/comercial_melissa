@@ -155,7 +155,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               alt={nombre}
               categoria={producto.categoria}
               prioridad
-              className="mt-4 h-[200px] rounded-2xl md:h-[260px]"
+              className="mt-4 h-[230px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
             />
           )}
 
@@ -177,7 +177,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                   {v !== undefined && (
                     <span
                       key={`${i}-${v}`}
-                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[13px] font-bold ${letra}`}
+                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[14px] font-bold ${letra}`}
                       style={{ height: `${alto}%`, background: fondo }}
                     >
                       {v}
@@ -369,8 +369,8 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             <p className="flex-1 text-[14px] leading-snug text-suave">
               {total > 0 ? `1 docena: ${resumen}` : "Elige cómo armar tu docena"}
             </p>
-            <p className="whitespace-nowrap font-display text-[22px] leading-none">
-              {formatearSoles(producto.precioCentimos, "[S/ total]")}
+            <p className="whitespace-nowrap font-display text-[22px] leading-none tabular-nums">
+              {formatearSoles(producto.precioCentimos, "Por confirmar")}
             </p>
           </div>
           {agregada ? (

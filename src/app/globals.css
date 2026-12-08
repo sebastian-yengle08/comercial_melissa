@@ -31,7 +31,7 @@
   --color-arena: #f5f5f4;
   --color-noche: #17303a;
   --color-vino-lado: #0c0a09;
-  --color-borde-campo: #a8a29e;
+  --color-borde-campo: #8a847e; /* 3:1 sobre blanco y crema (WCAG 1.4.11) */
   --color-terracota: #a64a1f;
 
   --font-display: var(--font-besley), Georgia, serif;
@@ -299,43 +299,43 @@
      --cat-fondo: tinte muy suave del mismo tono para el fondo de su página. */
   .cat-tacos {
     --cat: #b4532a;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-falsas {
     --cat: #4a6b4f;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-plataformas {
     --cat: #2f66b3;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-microporoso {
     --cat: #2f6670;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-cartones {
     --cat: #8a6a2c;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-pegamentos {
     --cat: #8b3f3f;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-huellas {
     --cat: #6b5240;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-bolsas {
     --cat: #5c6a2a;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-accesorios {
     --cat: #55606c;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .cat-acabados {
     --cat: #8a3a5c;
-    --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
+    --cat-fondo: color-mix(in oklab, var(--color-beige) 9%, var(--color-fondo));
   }
   .punto-cat {
     display: inline-block;
@@ -413,13 +413,13 @@
 .fondo-arena {
   background: linear-gradient(180deg, var(--color-arena) 0%, color-mix(in oklab, var(--color-beige) 22%, var(--color-fondo)) 100%);
 }
-/* El tinte de cada categoría va de su color a un tono crema, no liso. */
+/* El fondo es neutro y dorado en todo el sistema; el color de la categoría queda solo en insignias y puntos. */
 .bg-\[var\(--cat-fondo\)\] {
   background-image: linear-gradient(
     150deg,
-    color-mix(in oklab, var(--cat) 20%, var(--color-fondo)) 0%,
-    color-mix(in oklab, var(--cat) 8%, var(--color-fondo)) 55%,
-    color-mix(in oklab, var(--color-beige) 18%, var(--color-fondo)) 100%
+    color-mix(in oklab, var(--color-beige) 12%, var(--color-fondo)) 0%,
+    color-mix(in oklab, var(--color-beige) 4%, var(--color-fondo)) 55%,
+    color-mix(in oklab, var(--color-beige) 14%, var(--color-fondo)) 100%
   );
 }
 /* Casilla del tablero de la docena: la pieza crece desde abajo. */
@@ -572,7 +572,8 @@ header.bg-fondo {
   .btn,
   .chip,
   .contador-btn,
-  .tarjeta-enlace {
+  .tarjeta-enlace,
+  .dibujo-capa {
     transition-duration: 120ms !important;
     transform: none !important;
   }

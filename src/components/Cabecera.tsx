@@ -13,7 +13,7 @@ export function Cabecera() {
         <Logo />
         <nav aria-label="Principal" className="hidden gap-1 text-[15px] font-medium md:flex">
           <EnlaceNav href="/catalogo">Catálogo</EnlaceNav>
-          <EnlaceNav href="/catalogo?cat=tacos" coincide="/catalogo?cat=tacos">
+          <EnlaceNav href="/catalogo?cat=tacos">
             Armar docena
           </EnlaceNav>
           <EnlaceNav href="/#como-comprar">Cómo comprar</EnlaceNav>

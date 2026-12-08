@@ -327,6 +327,20 @@ const FOTOS: Record<string, string> = {
   "taco-venezia-x5": "tacoveneziax5",
   "taco-venezia-x7": "tacoveneziax7",
   "taco-venezia-x9": "tacoveneziax9",
+  "plataforma-pl-01-nueva": "plataforma-01-nueva",
+  "plataforma-pl-punta-01": "plataforma-01-punta",
+  "plataforma-pl-03": "plataforma-03",
+  "plataforma-pl-05": "plataforma-05",
+  "plataforma-pl-12-cuadrada": "plataforma-12-cuadrada",
+  "plataforma-pl-22-barco": "plataforma-22-barco",
+  "plataforma-pl-22-cuadrada": "plataforma-22-cuadrada",
+  "plataforma-pl-30-barco": "plataforma-30-barco",
+  "plataforma-pl-30-cuadrada": "plataforma-30-cuadrada",
+  "plataforma-pl-30-redonda": "plataforma-30-redonda",
+  "plataforma-pl-40-redonda": "plataforma-40-redonda",
+  "plataforma-pl-chilena": "plataforma-chilena",
+  "plataforma-pl-al-peso-cuadrada": "plataforma-cuadrada-al-peso",
+  "plataforma-pl-punta-al-peso": "plataforma-punta-al-peso",
 };
 
 const CON_FOTO = (lista: Producto[]): Producto[] =>

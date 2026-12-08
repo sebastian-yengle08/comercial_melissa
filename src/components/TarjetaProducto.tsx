@@ -26,22 +26,22 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           categoria={producto.categoria}
           decorativa
           sizes="(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw"
-          className="h-[104px] md:h-[150px]"
+          className="aspect-[4/3] w-full"
         />
-        <span className="absolute left-2 top-2 rounded-[10px] bg-[var(--cat)] px-2 py-[3px] text-[13px] font-bold text-white">
+        <span className="absolute left-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[14px] font-bold text-oro">
           {ETIQUETA_UNIDAD[producto.unidadVenta]}
         </span>
         {agotado && (
-          <span className="absolute right-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[13px] font-bold text-white">
+          <span className="absolute right-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[14px] font-bold text-white">
             Agotado
           </span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2.5">
         {(marca || gama) && (
-          <p className="etiqueta !text-[13px] text-[var(--cat)]">{[marca, gama].filter(Boolean).join(" · ")}</p>
+          <p className="etiqueta !text-[14px] text-[var(--cat)]">{[marca, gama].filter(Boolean).join(" · ")}</p>
         )}
-        <h2 className="line-clamp-2 break-words font-display text-[21px] leading-[1.05]">{nombre}</h2>
+        <h3 className="line-clamp-2 break-words font-display text-[21px] leading-[1.05]">{nombre}</h3>
         <p className="line-clamp-2 text-[14px] leading-snug text-suave">{producto.detalle}</p>
         <p className="text-base font-bold">
           {producto.precioCentimos == null ? <span className="text-[15px] font-semibold text-suave">Precio por confirmar</span> : precio}
