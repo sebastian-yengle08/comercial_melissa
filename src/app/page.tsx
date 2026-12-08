@@ -19,11 +19,41 @@ for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0
 
 const ATAJOS = CATEGORIAS.map((c) => ({ cat: c.id, texto: c.etiqueta, n: CUENTA.get(c.id) ?? 0 }));
 
-const CIFRAS = [
-  { valor: String(PRODUCTOS.length), texto: "productos en el catálogo" },
-  { valor: String(CATEGORIAS.length), texto: "categorías de insumos" },
-  { valor: "12", texto: "pares por docena" },
-  { valor: "Yape", texto: "o transferencia, recoges en tienda" },
+const ICONO = {
+  catalogo: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </>
+  ),
+  docena: (
+    <>
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+      <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+    </>
+  ),
+  pago: (
+    <>
+      <path d="M4 7a2 2 0 012-2h11v3" />
+      <path d="M4 7v10a2 2 0 002 2h13a1 1 0 001-1v-8a1 1 0 00-1-1H6a2 2 0 01-2-2z" />
+      <circle cx="16.5" cy="13.5" r="1.1" />
+    </>
+  ),
+  tienda: (
+    <>
+      <path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+} as const;
+
+const BENEFICIOS = [
+  { icono: "catalogo", titulo: `${PRODUCTOS.length} productos`, texto: `en ${CATEGORIAS.length} categorías` },
+  { icono: "docena", titulo: "12 pares por docena", texto: "Arma la serie o par por par" },
+  { icono: "pago", titulo: "Yape o transferencia", texto: "Te avisamos cuando esté listo" },
+  { icono: "tienda", titulo: "Recoge en tienda", texto: "El Porvenir, Trujillo" },
 ] as const;
 
 /** Las tres categorías que más se arman por docena, con sus primeros modelos. */
@@ -41,54 +71,73 @@ export default function Inicio() {
     <>
       <Cabecera />
       <main id="contenido">
-        {/* Primera pantalla: el único bloque vino, con acceso directo a las categorías. */}
-        <section className="fondo-marca relative overflow-hidden text-claro">
-          <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-5 py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-6 md:py-20">
-            <div>
-              <h1 className="entra text-[clamp(44px,5.6vw,80px)] leading-[1.02]" style={{ "--i": 1 } as React.CSSProperties}>
-                Insumos para calzado, <span className="text-oro">por docena.</span>
+        {/* Primera pantalla: el arte ocupa el hero y el texto se funde con él por la izquierda. */}
+        <section className="fondo-pie relative isolate overflow-hidden text-claro">
+          {/* En móvil el arte va arriba y se desvanece hacia el texto; en escritorio llena la derecha. */}
+          <div className="entra relative aspect-[16/10] w-full md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
+            <Image
+              src="/hero-taller-marca.webp"
+              alt="Taller de calzado con luz cálida: tacón de aguja, planta con el logo CM, suela, tapas de tacón, calibrador y taco de plataforma sobre la mesa de trabajo, junto al logo de Consorcio Majoer."
+              fill
+              priority
+              sizes="(min-width: 768px) 72vw, 100vw"
+              className="object-cover object-[100%_50%] [mask-image:linear-gradient(to_bottom,#000_58%,transparent)] md:[mask-image:linear-gradient(to_right,transparent_0%,#000_46%)]"
+            />
+          </div>
+          {/* velo oscuro bajo el texto: asegura el contraste donde el arte aún se ve */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-vino-oscuro/85 via-vino-oscuro/45 to-transparent md:block"
+          />
+          <div className="relative z-10 mx-auto flex max-w-[1180px] flex-col justify-center px-5 pb-20 pt-2 md:min-h-[620px] md:pb-28 md:pt-16">
+            <div className="md:max-w-[560px]">
+              <h1 className="entra text-[clamp(46px,5.6vw,82px)] leading-[1.02]" style={{ "--i": 1 } as React.CSSProperties}>
+                Insumos para calzado, <span className="italic text-oro">por docena.</span>
+                <svg viewBox="0 0 300 12" aria-hidden="true" className="mt-2 block h-3 w-[min(300px,70%)] text-oro">
+                  <path d="M2 8 C70 1, 170 1, 298 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
               </h1>
-              <p className="entra mt-5 max-w-[560px] text-[18px] leading-relaxed text-claro/90" style={{ "--i": 2 } as React.CSSProperties}>
+              <p className="entra mt-6 max-w-[470px] text-[18px] leading-relaxed text-claro/90" style={{ "--i": 2 } as React.CSSProperties}>
                 Tacos, falsas, plataformas, huellas, microporoso, cartón y pegamento. Una docena son 12 pares. Paga con Yape o
                 transferencia y recoge en tienda, en El Porvenir, Trujillo.
               </p>
-              <div className="entra mt-7 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
-                <Link href="/catalogo" className="btn btn-lg bg-claro text-vino">
+              <div className="entra mt-8 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
+                <Link href="/catalogo" className="btn btn-lg bg-oro text-vino">
                   Ver catálogo
                 </Link>
-                <Link href="/#como-comprar" className="btn btn-lg border-[1.5px] border-claro text-claro">
+                <Link href="/#como-comprar" className="btn btn-lg border-[1.5px] border-claro/80 text-claro">
                   Cómo comprar
                 </Link>
               </div>
             </div>
-            <div className="entra relative md:scale-[1.12]" style={{ "--i": 3 } as React.CSSProperties}>
-              <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-oro/25 blur-3xl" />
-              <Image
-                src="/hero-taller.webp"
-                alt="Piezas de calzado sobre la mesa de trabajo: tacón de aguja, taco, planta con su chapa, suela, tapas de tacón y un calibrador."
-                width={1344}
-                height={756}
-                priority
-                sizes="(min-width: 1180px) 650px, (min-width: 768px) 55vw, 100vw"
-                className="relative h-auto w-full [filter:drop-shadow(0_22px_28px_rgb(0_0_0/0.45))]"
-              />
-            </div>
           </div>
         </section>
 
-        {/* Cifras reales del catálogo */}
-        <section aria-label="El catálogo en cifras" className="border-b border-linea bg-gradient-to-r from-tarjeta via-vino-10 to-tarjeta">
-          <dl className="mx-auto grid max-w-[1180px] grid-cols-2 divide-linea px-5 md:grid-cols-4 md:divide-x">
-            {CIFRAS.map((c, i) => (
-              <div key={c.texto} className={`px-4 py-5 md:px-6 ${i % 2 === 1 ? "border-l border-linea md:border-l-0" : ""} ${i === 0 ? "pl-0 md:pl-0" : ""}`}>
-                <dt className="sr-only">{c.texto}</dt>
-                <dd className="flex items-baseline gap-2">
-                  <span className="font-display text-[22px] leading-none text-vino tabular-nums">{c.valor}</span>
-                  <span className="text-[15px] text-suave">{c.texto}</span>
-                </dd>
-              </div>
+        {/* Lo esencial de comprar aquí, sobre el borde del hero */}
+        <section aria-label="Cómo se compra" className="relative z-10 -mt-9 px-5 md:-mt-10">
+          <ul
+            role="list"
+            className="mx-auto grid max-w-[1100px] grid-cols-2 gap-x-3 gap-y-5 rounded-[28px] border border-white/70 bg-white/95 px-5 py-5 shadow-[0_24px_50px_-24px_rgb(28_25_23/0.45)] md:grid-cols-4 md:rounded-full md:px-10 md:py-4"
+          >
+            {BENEFICIOS.map((b) => (
+              <li key={b.titulo} className="flex items-center gap-3">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="size-9 flex-none fill-none stroke-beige"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {ICONO[b.icono]}
+                </svg>
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold leading-tight tabular-nums">{b.titulo}</span>
+                  <span className="mt-0.5 block text-[14px] leading-tight text-suave">{b.texto}</span>
+                </span>
+              </li>
             ))}
-          </dl>
+          </ul>
         </section>
 
         {/* Elegir por producto */}

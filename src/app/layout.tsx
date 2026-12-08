@@ -7,6 +7,7 @@ import "./globals.css";
 const besley = Cormorant({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-besley",
   display: "swap",
 });
