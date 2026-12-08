@@ -32,7 +32,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           {ETIQUETA_UNIDAD[producto.unidadVenta]}
         </span>
         {agotado && (
-          <span className="absolute right-2 top-2 rounded-[10px] bg-tinta px-2 py-[3px] text-[12px] font-bold text-fondo">
+          <span className="absolute right-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[12px] font-bold text-white">
             Agotado
           </span>
         )}

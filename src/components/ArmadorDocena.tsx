@@ -99,12 +99,12 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   }
 
   return (
-    <div className={`cat-${producto.categoria} pagina-cat flex min-h-dvh flex-col`}>
-      {/* franja del color del producto, en degradado */}
+    <div className={`cat-${producto.categoria} flex min-h-dvh flex-col`}>
+      {/* franja de la marca, igual que en el resto del sistema */}
       <div
         aria-hidden="true"
         className="h-1.5 w-full"
-        style={{ background: "linear-gradient(90deg, var(--cat), color-mix(in oklab, var(--cat) 45%, var(--color-beige)))" }}
+        style={{ background: "linear-gradient(90deg, var(--color-vino-claro), var(--color-vino) 55%, var(--color-beige))" }}
       />
       {/* Barra superior: atrás, título, bolsa */}
       <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-5 pt-4">
@@ -198,7 +198,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             className="mt-4 h-1.5 overflow-hidden rounded-full bg-linea"
           >
             <div
-              className="h-full origin-left rounded-full bg-gradient-to-r from-[var(--cat)] to-beige transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="h-full origin-left rounded-full bg-gradient-to-r from-vino-claro to-beige transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               style={{ transform: `scaleX(${total / PARES_POR_DOCENA})` }}
             />
           </div>

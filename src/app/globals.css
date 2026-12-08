@@ -170,9 +170,9 @@
     transform: scale(0.97);
   }
   .chip[aria-pressed="true"] {
-    background: var(--color-tinta);
-    border-color: var(--color-tinta);
-    color: var(--color-fondo);
+    background: linear-gradient(160deg, var(--color-vino-claro), var(--color-vino) 60%, var(--color-vino-oscuro));
+    border-color: var(--color-vino);
+    color: #fff;
   }
 
   .tarjeta {
@@ -391,14 +391,6 @@
   }
 }
 
-/* En la pantalla de un producto, los acentos toman el color de su categoría. */
-.pagina-cat .btn-vino,
-.pagina-cat .contador-btn.mas:not([aria-disabled="true"]) {
-  background: linear-gradient(160deg, color-mix(in oklab, var(--cat) 82%, #fff) 0%, var(--cat) 55%, color-mix(in oklab, var(--cat) 80%, #000) 100%);
-  border-color: var(--cat);
-  color: #fff;
-}
-
 /* Degradados del sistema: ninguna superficie grande es un color liso. */
 .fondo-marca {
   background:
@@ -421,20 +413,6 @@
     color-mix(in oklab, var(--color-beige) 18%, var(--color-fondo)) 100%
   );
 }
-.pagina-cat .btn-vino:hover:not(:disabled) {
-  background: var(--cat);
-  filter: brightness(0.9);
-}
-.pagina-cat .btn-borde {
-  border-color: var(--cat);
-  color: var(--cat);
-}
-.pagina-cat .chip[aria-pressed="true"] {
-  background: var(--cat);
-  border-color: var(--cat);
-  color: #fff;
-}
-
 /* Casilla del tablero de la docena: la pieza crece desde abajo. */
 .celda-llena {
   transform-origin: bottom;

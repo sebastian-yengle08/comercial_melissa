@@ -123,7 +123,7 @@ export function CatalogoCliente({
                         aria-pressed={activa}
                         onClick={() => setCategoria(c.id)}
                         className={`${c.id === "todos" ? "" : `cat-${c.id}`} flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[15px] transition-colors duration-150 ${
-                          activa ? "bg-tinta font-semibold text-fondo" : "hover:bg-tinta/[0.06]"
+                          activa ? "bg-vino font-semibold text-white" : "hover:bg-tinta/[0.06]"
                         }`}
                       >
                         {c.id !== "todos" && <span aria-hidden="true" className="punto-cat" />}
