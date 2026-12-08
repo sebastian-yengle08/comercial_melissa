@@ -4,7 +4,7 @@ import { GlifoProducto } from "@/components/GlifoProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { ZapatoEnCapas } from "@/components/ZapatoEnCapas";
-import type { Categoria } from "@/data/muestras";
+import { CATEGORIAS } from "@/data/muestras";
 
 const PASOS = [
   { n: "1", titulo: "Elige", texto: "Modelo, medida y precio a la vista." },
@@ -12,14 +12,7 @@ const PASOS = [
   { n: "3", titulo: "Paga y recoge", texto: "Yape o transferencia. Te avisamos cuando esté listo." },
 ] as const;
 
-const ATAJOS: ReadonlyArray<{ cat: Categoria; texto: string }> = [
-  { cat: "tacos", texto: "Tacos" },
-  { cat: "falsas", texto: "Falsas" },
-  { cat: "plataformas", texto: "Plataformas" },
-  { cat: "microporoso", texto: "Microporoso" },
-  { cat: "cartones", texto: "Cartones" },
-  { cat: "pegamentos", texto: "Pegamentos" },
-];
+const ATAJOS = CATEGORIAS.map((c) => ({ cat: c.id, texto: c.etiqueta }));
 
 export default function Inicio() {
   return (
@@ -45,7 +38,7 @@ export default function Inicio() {
               <span className="italic text-beige">Por docena.</span>
             </h1>
             <p className="entra mt-5 max-w-[480px] text-[17px] leading-relaxed text-fondo/85" style={{ "--i": 2 } as React.CSSProperties}>
-              Falsas, plataformas, microporoso, cartón, tacos y pegamento en un solo lugar. Arma tu serie, paga
+              Tacos, falsas, plataformas, huellas, microporoso, cartón, pegamento y más en un solo lugar. Arma tu serie, paga
               con Yape o transferencia y recoge en tienda.
             </p>
             <div className="entra mt-6 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>

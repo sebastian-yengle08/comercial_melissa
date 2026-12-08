@@ -292,6 +292,22 @@
     --cat: var(--color-terracota);
     --cat-fondo: #f6dfd1;
   }
+  .cat-huellas {
+    --cat: #5b4636;
+    --cat-fondo: #ece3da;
+  }
+  .cat-bolsas {
+    --cat: #5f6f19;
+    --cat-fondo: #eef0d6;
+  }
+  .cat-accesorios {
+    --cat: #4d5560;
+    --cat-fondo: #e6e8eb;
+  }
+  .cat-acabados {
+    --cat: #a23b5a;
+    --cat-fondo: #f7e0e7;
+  }
   .punto-cat {
     display: inline-block;
     width: 10px;

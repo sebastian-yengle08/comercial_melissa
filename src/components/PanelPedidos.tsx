@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto, nombreUnidad, obtenerProducto } from "@/data/muestras";
 import { etiquetaTapilla } from "@/domain/docena";
 import {
   ESTADOS,
@@ -174,7 +174,7 @@ export function PanelPedidos() {
                           ? `1 docena: ${fraseComposicion(l.composicion, prod.eje, { conTotal: prod.eje === "talla" })}${
                               l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                             }`
-                          : `${l.cantidad} ${prod?.unidadVenta === "plancha" ? (l.cantidad === 1 ? "plancha" : "planchas") : l.cantidad === 1 ? "unidad" : "unidades"}`}
+                          : nombreUnidad(prod?.unidadVenta ?? "unidad", l.cantidad)}
                       </span>
                     </li>
                   );

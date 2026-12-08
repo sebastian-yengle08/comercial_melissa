@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { nombreProducto, type Categoria, type Producto } from "@/data/muestras";
+import { CATEGORIAS as CATEGORIAS_BASE, nombreProducto, type Categoria, type Producto } from "@/data/muestras";
 import { urlWhatsApp } from "@/lib/config";
 import { IconoBuscar } from "./Iconos";
 import { TarjetaProducto } from "./TarjetaProducto";
@@ -10,12 +10,7 @@ type Filtro = "todos" | Categoria;
 
 const CATEGORIAS: Array<{ id: Filtro; etiqueta: string }> = [
   { id: "todos", etiqueta: "Todos" },
-  { id: "tacos", etiqueta: "Tacos" },
-  { id: "falsas", etiqueta: "Falsas" },
-  { id: "plataformas", etiqueta: "Plataformas" },
-  { id: "microporoso", etiqueta: "Microporoso" },
-  { id: "cartones", etiqueta: "Cartones" },
-  { id: "pegamentos", etiqueta: "Pegamentos" },
+  ...CATEGORIAS_BASE,
 ];
 
 const sinTildes = (s: string) =>

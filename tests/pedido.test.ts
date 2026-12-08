@@ -9,8 +9,8 @@ const base = {
   entrega: "recojo",
   pago: "yape",
   lineas: [
-    { slug: "taco-gucci-x5", cantidad: 1, composicion: SERIE_NORMAL_TACOS, tapilla: "camel" },
-    { slug: "microporoso", cantidad: 3 },
+    { slug: "taco-329-gucci", cantidad: 1, composicion: SERIE_NORMAL_TACOS, tapilla: "camel" },
+    { slug: "microporoso-respira-4-5", cantidad: 3 },
   ],
 };
 
@@ -40,7 +40,7 @@ describe("validarPedido", () => {
 
   it("ignora cualquier precio que mande el navegador", () => {
     const r = validarPedido(
-      { ...base, lineas: [{ slug: "microporoso", cantidad: 2, precioCentimos: 1 }] },
+      { ...base, lineas: [{ slug: "microporoso-respira-4-5", cantidad: 2, precioCentimos: 1 }] },
       obtenerProducto,
     );
     expect(r.ok).toBe(true);
@@ -55,14 +55,14 @@ describe("validarPedido", () => {
 
   it("rechaza una docena que no suma 12", () => {
     const r = validarPedido(
-      { ...base, lineas: [{ slug: "taco-gucci-x5", cantidad: 1, composicion: { 4: 2, 6: 6, 8: 3 }, tapilla: "camel" }] },
+      { ...base, lineas: [{ slug: "taco-329-gucci", cantidad: 1, composicion: { 4: 2, 6: 6, 8: 3 }, tapilla: "camel" }] },
       obtenerProducto,
     );
     expect(r.ok).toBe(false);
   });
 
   it("rechaza docenas repetidas en una sola línea y tapillas inventadas", () => {
-    const linea = { slug: "taco-gucci-x5", composicion: SERIE_NORMAL_TACOS, tapilla: "camel" };
+    const linea = { slug: "taco-329-gucci", composicion: SERIE_NORMAL_TACOS, tapilla: "camel" };
     expect(validarPedido({ ...base, lineas: [{ ...linea, cantidad: 2 }] }, obtenerProducto).ok).toBe(false);
     expect(validarPedido({ ...base, lineas: [{ ...linea, cantidad: 1, tapilla: "roja" }] }, obtenerProducto).ok).toBe(false);
   });
@@ -70,10 +70,10 @@ describe("validarPedido", () => {
   it("rechaza productos inexistentes, cantidades raras y pedidos vacíos", () => {
     for (const lineas of [
       [{ slug: "no-existe", cantidad: 1 }],
-      [{ slug: "microporoso", cantidad: 0 }],
-      [{ slug: "microporoso", cantidad: 1.5 }],
-      [{ slug: "microporoso", cantidad: 1000 }],
-      [{ slug: "microporoso", cantidad: 1, composicion: { 4: 12 } }],
+      [{ slug: "microporoso-respira-4-5", cantidad: 0 }],
+      [{ slug: "microporoso-respira-4-5", cantidad: 1.5 }],
+      [{ slug: "microporoso-respira-4-5", cantidad: 1000 }],
+      [{ slug: "microporoso-respira-4-5", cantidad: 1, composicion: { 4: 12 } }],
       [],
     ]) {
       expect(validarPedido({ ...base, lineas }, obtenerProducto).ok).toBe(false);

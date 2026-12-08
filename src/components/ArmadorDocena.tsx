@@ -39,10 +39,15 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const esTaco = eje === "base";
   const nombre = nombreProducto(producto);
   // Las plataformas no tienen "serie normal" confirmada: no se inventa una.
-  const serieNormal = esTaco
+  const serieBase = esTaco
     ? SERIE_NORMAL_TACOS
     : producto.categoria === "falsas"
       ? SERIE_NORMAL_FALSAS
+      : null;
+  // Solo se ofrece si todas sus tallas existen en este producto (una falsa de 5, 7 y 9 no tiene serie 5 a 9).
+  const serieNormal =
+    serieBase && Object.keys(serieBase).every((k) => producto.valoresEje.includes(Number(k)))
+      ? serieBase
       : null;
 
   const [c, setC] = useState<Composicion>({});
@@ -114,7 +119,12 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           </h1>
           <p className="mt-1 text-[13px] text-suave">
             {[marca, gama].filter(Boolean).map((t) => `${t} · `)}
-            {esTaco ? `Medida ${producto.medida} · ` : `${producto.detalle} · `}1 docena = {PARES_POR_DOCENA} pares
+            {esTaco
+              ? producto.medida
+                ? `Medida ${producto.medida} · `
+                : `${producto.detalle} · `
+              : `${producto.detalle} · `}
+            1 docena = {PARES_POR_DOCENA} pares
           </p>
           {agotado && (
             <p className="mt-2 rounded-2xl bg-vino-10 px-4 py-2.5 text-sm font-semibold text-vino">

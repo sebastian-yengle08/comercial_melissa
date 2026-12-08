@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto, obtenerProducto, palabraUnidad } from "@/data/muestras";
 import { etiquetaTapilla } from "@/domain/docena";
 import { fraseComposicion } from "@/domain/frases";
 import {
@@ -181,12 +181,8 @@ export function PedidoCliente() {
           const esDocena = !!l.composicion && !!p.eje;
           // cada docena es su propia línea en el carrito; aquí las iguales se muestran juntas
           const n = esDocena ? ls.length : l.cantidad;
-          const palabra = esDocena
-            ? n === 1 ? "docena" : "docenas"
-            : p.unidadVenta === "plancha"
-              ? n === 1 ? "plancha" : "planchas"
-              : n === 1 ? "unidad" : "unidades";
-          const singular = esDocena ? "docena" : p.unidadVenta === "plancha" ? "plancha" : "unidad";
+          const palabra = palabraUnidad(p.unidadVenta, n);
+          const singular = palabraUnidad(p.unidadVenta, 1);
           const detalle =
             esDocena && l.composicion && p.eje
               ? `${n === 1 ? "1 docena" : `${n} docenas, cada una`}: ${fraseComposicion(l.composicion, p.eje, { conTotal: p.eje === "talla" })}${
@@ -238,7 +234,7 @@ export function PedidoCliente() {
                       aria-label={
                         esDocena && n === 1
                           ? `Quitar ${nombreProd} del pedido`
-                          : `Una ${singular} menos de ${nombreProd}`
+                          : `Quitar 1 ${singular} de ${nombreProd}`
                       }
                       aria-disabled={!esDocena && n === 1}
                     >
@@ -252,7 +248,7 @@ export function PedidoCliente() {
                       type="button"
                       className="contador-btn mas"
                       onClick={mas}
-                      aria-label={`Una ${singular} más de ${nombreProd}`}
+                      aria-label={`Agregar 1 ${singular} de ${nombreProd}`}
                     >
                       <IconoMas />
                     </button>

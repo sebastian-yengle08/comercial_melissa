@@ -1,4 +1,4 @@
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto, nombreUnidad, obtenerProducto } from "@/data/muestras";
 import { totalesPorProducto } from "@/domain/inventario";
 import { validarPedido } from "@/domain/pedido";
 import { repoCatalogo } from "@/lib/catalogo-repo";
@@ -44,11 +44,10 @@ export async function POST(request: Request) {
     if (!d.ok) {
       const p = obtenerProducto(d.slug);
       const nombre = p ? nombreProducto(p) : "un producto";
-      const unidad = p?.unidadVenta === "docena" ? "docena" : p?.unidadVenta === "plancha" ? "plancha" : "unidad";
       const quedan =
         d.disponible === 0
           ? "Está agotado."
-          : `Solo quedan ${d.disponible} ${d.disponible === 1 ? unidad : unidad === "docena" ? "docenas" : unidad === "plancha" ? "planchas" : "unidades"}.`;
+          : `Solo ${d.disponible === 1 ? "queda" : "quedan"} ${nombreUnidad(p?.unidadVenta ?? "unidad", d.disponible)}.`;
       return Response.json(
         { errores: { lineas: `No alcanza el stock de ${nombre}. ${quedan} Ajusta tu pedido.` } },
         { status: 422 },

@@ -3,11 +3,11 @@ import { Cabecera } from "@/components/Cabecera";
 import { CatalogoCliente } from "@/components/CatalogoCliente";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
-import { PRODUCTOS, type Categoria } from "@/data/muestras";
+import { CATEGORIAS, PRODUCTOS, type Categoria } from "@/data/muestras";
 
 export const metadata: Metadata = { title: "Catálogo · Comercial Melissa" };
 
-const VALIDAS: readonly string[] = ["tacos", "falsas", "plataformas", "microporoso", "cartones", "pegamentos"];
+const VALIDAS: readonly string[] = CATEGORIAS.map((c) => c.id);
 
 export default async function PaginaCatalogo({
   searchParams,
