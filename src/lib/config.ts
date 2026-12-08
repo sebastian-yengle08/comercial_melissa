@@ -16,6 +16,6 @@ export const YAPE_NUMERO = (process.env.NEXT_PUBLIC_YAPE ?? "").replace(/\D/g, "
 export const CUENTA_TRANSFERENCIA = (process.env.NEXT_PUBLIC_CUENTA ?? "").trim();
 
 export const NEGOCIO = {
-  nombre: "Almacenes Majoer",
+  nombre: "Consorcio Majoer",
   zona: "Sánchez Carrión, El Porvenir, Trujillo",
 } as const;

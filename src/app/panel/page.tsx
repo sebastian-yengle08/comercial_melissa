@@ -6,7 +6,7 @@ import { PanelContenedor } from "@/components/PanelContenedor";
 import { COOKIE_PANEL, esTokenValido, panelConfigurado } from "@/lib/panel-auth";
 
 export const metadata: Metadata = {
-  title: "Panel de pedidos · Almacenes Majoer",
+  title: "Panel de pedidos · Consorcio Majoer",
   robots: { index: false, follow: false },
 };
 

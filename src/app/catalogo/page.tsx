@@ -5,7 +5,7 @@ import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { CATEGORIAS, PRODUCTOS, type Categoria } from "@/data/muestras";
 
-export const metadata: Metadata = { title: "Catálogo · Almacenes Majoer" };
+export const metadata: Metadata = { title: "Catálogo · Consorcio Majoer" };
 
 const VALIDAS: readonly string[] = CATEGORIAS.map((c) => c.id);
 

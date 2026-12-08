@@ -1,5 +1,5 @@
 /**
- * Catálogo de Almacenes Majoer, tomado de la lista "MOD TACOS" de Erika.
+ * Catálogo de Consorcio Majoer, tomado de la lista "MOD TACOS" de Erika.
  * Los precios y las fotos todavía no existen: precio null se muestra "[S/ precio]".
  * Cuando exista Supabase, esto se reemplaza por una consulta con la misma forma.
  */
