@@ -99,9 +99,13 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   }
 
   return (
-    <div className={`cat-${producto.categoria} pagina-cat flex min-h-dvh flex-col bg-[var(--cat-fondo)]`}>
-      {/* franja del color del producto */}
-      <div aria-hidden="true" className="h-1.5 w-full bg-[var(--cat)]" />
+    <div className={`cat-${producto.categoria} pagina-cat flex min-h-dvh flex-col`}>
+      {/* franja del color del producto, en degradado */}
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full"
+        style={{ background: "linear-gradient(90deg, var(--cat), color-mix(in oklab, var(--cat) 45%, var(--color-beige)))" }}
+      />
       {/* Barra superior: atrás, título, bolsa */}
       <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-5 pt-4">
         <Link
@@ -119,7 +123,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
         {/* Producto, foto y avance */}
         <section
           aria-labelledby="titulo-producto"
-          className="grano grano-claro relative bg-[var(--cat)] px-5 pb-5 pt-5 text-white md:sticky md:top-6 md:row-span-2 md:rounded-[28px] md:p-6"
+          className="relative border-y border-linea bg-tarjeta px-5 pb-5 pt-5 md:sticky md:top-6 md:row-span-2 md:rounded-[12px] md:border md:p-6"
         >
           <div
             aria-hidden="true"
@@ -127,12 +131,11 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           >
             <GlifoProducto categoria={producto.categoria} ancho={56} />
           </div>
-          <p className="etiqueta text-white/75">{etiquetaCategoria}</p>
-          <h1 id="titulo-producto" className="mt-1 break-words pr-20 text-[34px] leading-none md:text-[44px]">
+          <h1 id="titulo-producto" className="break-words pr-20 text-[34px] leading-none md:text-[44px]">
             {nombre}
           </h1>
-          <p className="mt-1.5 pr-20 text-[13px] text-white/85">
-            {[marca, gama].filter(Boolean).map((t) => `${t} · `)}
+          <p className="mt-2 pr-20 text-[15px] text-suave">
+            {etiquetaCategoria} · {[marca, gama].filter(Boolean).map((t) => `${t} · `)}
             {esTaco
               ? producto.medida
                 ? `Medida ${producto.medida} · `
@@ -192,10 +195,10 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             aria-valuemax={PARES_POR_DOCENA}
             aria-valuenow={total}
             aria-valuetext={`${total} de ${PARES_POR_DOCENA} pares`}
-            className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/25"
+            className="mt-4 h-1.5 overflow-hidden rounded-full bg-linea"
           >
             <div
-              className="h-full origin-left rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+              className="h-full origin-left rounded-full bg-gradient-to-r from-[var(--cat)] to-beige transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
               style={{ transform: `scaleX(${total / PARES_POR_DOCENA})` }}
             />
           </div>
@@ -208,7 +211,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               Llevas {total} de {PARES_POR_DOCENA} pares
             </p>
             {completa ? (
-              <p className="flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[13px] font-bold text-exito">
+              <p className="flex items-center gap-1 rounded-full bg-exito/10 px-2.5 py-0.5 text-[13px] font-bold text-exito">
                 <IconoCheck size={14} />
                 Docena completa
               </p>

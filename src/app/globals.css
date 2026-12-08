@@ -3,19 +3,20 @@
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
-  --color-fondo: #f7f0e3;
-  --color-tinta: #2b1b1e; /* texto principal: crema */
+  --color-fondo: #f6f1e7;
+  --color-tinta: #2b241e; /* texto principal: crema */
   --color-claro: #f6efe6; /* texto claro sobre bandas de color */
-  --color-vino: #6e1f2f; /* bandas y fondos de marca */
-  --color-vino-claro: #8f2b40; /* piezas vino sobre fondo oscuro */
-  --color-vino-oscuro: #5a1826;
-  --color-beige: #d9b382; /* el acento: botones, enlaces, etiquetas */
-  --color-tarjeta: #fffaf2;
-  --color-linea: #e2d5c0;
+  /* Marca: azul tinta (el nombre "vino" se conserva como token de marca). Acento: cuero. */
+  --color-vino: #1f3552; /* bandas y fondos de marca */
+  --color-vino-claro: #34557e; /* piezas de marca sobre fondo oscuro */
+  --color-vino-oscuro: #15263d;
+  --color-beige: #e2b47c; /* el acento: cuero claro sobre bandas de marca */
+  --color-tarjeta: #fffdf8;
+  --color-linea: #dfd3bf;
   --color-suave: #6b5a52;
-  --color-ilustracion: #efe5d2;
-  --color-vino-10: #f3dfe0;
-  --color-vino-20: #ecc9ce;
+  --color-ilustracion: #ebe3d4;
+  --color-vino-10: #e4eaf2;
+  --color-vino-20: #cbd7e6;
   --color-exito: #2e7d4f;
   /* error: un rojo propio, distinto del vino de marca y de la selección */
   --color-error: #b3261e;
@@ -25,14 +26,14 @@
   --color-carton: #c9a878;
   --color-carton-lado: #9c7c4f;
   /* tonos de apoyo para las bandas de la portada */
-  --color-arena: #efe3cb;
+  --color-arena: #ebe3d4;
   --color-noche: #17303a;
-  --color-vino-lado: #4a1220;
+  --color-vino-lado: #122238;
   --color-borde-campo: #bdb4a4;
   --color-terracota: #a64a1f;
 
-  --font-display: var(--font-newsreader), Georgia, serif;
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-besley), Georgia, serif;
+  --font-sans: var(--font-albert), system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -43,9 +44,21 @@
     scroll-padding-bottom: 200px;
     /* la barra de vidrio de escritorio flota arriba: los enlaces internos no quedan debajo */
     scroll-padding-top: 88px;
-    background: var(--color-fondo);
+    background:
+      radial-gradient(ellipse 70% 40% at 100% 0%, color-mix(in oklab, var(--color-beige) 22%, transparent), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 0% 100%, color-mix(in oklab, var(--color-vino-claro) 10%, transparent), transparent 70%),
+      var(--color-fondo);
+    background-attachment: fixed;
     color: var(--color-tinta);
     -webkit-text-size-adjust: 100%;
+    /* piezas del navegador con la paleta del sistema */
+    accent-color: var(--color-vino);
+    caret-color: var(--color-vino);
+    scrollbar-color: color-mix(in oklab, var(--color-vino) 45%, var(--color-fondo)) transparent;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-beige) 60%, #fff);
+    color: var(--color-vino-oscuro);
   }
   body {
     font-family: var(--font-sans);
@@ -117,7 +130,7 @@
     font-size: 16px;
   }
   .btn-vino {
-    background: var(--color-vino);
+    background: linear-gradient(160deg, var(--color-vino-claro) 0%, var(--color-vino) 55%, var(--color-vino-oscuro) 100%);
     color: #fff;
   }
   .btn-borde {
@@ -165,7 +178,7 @@
   .tarjeta {
     background: var(--color-tarjeta);
     border: 1px solid var(--color-linea);
-    border-radius: 22px;
+    border-radius: 12px;
   }
 
   .contador-btn {
@@ -265,7 +278,7 @@
 
   .tarjeta-enlace {
     transition:
-      transform 200ms var(--ease-out),
+      transform 180ms var(--ease-out),
       border-color 160ms ease;
   }
   .tarjeta-enlace:active {
@@ -276,7 +289,7 @@
      --cat: color vivo de la pieza (panel, botón; lleva texto blanco con contraste AA);
      --cat-fondo: tinte muy suave del mismo tono para el fondo de su página. */
   .cat-tacos {
-    --cat: #7a2638;
+    --cat: #b4532a;
     --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-falsas {
@@ -284,7 +297,7 @@
     --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-plataformas {
-    --cat: #435a7e;
+    --cat: #2f66b3;
     --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-microporoso {
@@ -296,7 +309,7 @@
     --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-pegamentos {
-    --cat: #a4502f;
+    --cat: #8b3f3f;
     --cat-fondo: color-mix(in oklab, var(--cat) 12%, var(--color-fondo));
   }
   .cat-huellas {
@@ -335,9 +348,33 @@
   }
 }
 
+.chip-hero {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in oklab, var(--color-claro) 35%, transparent);
+  border-radius: 999px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-claro);
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.chip-hero:active {
+  transform: scale(0.97);
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .chip-hero:hover {
+    background: color-mix(in oklab, var(--color-claro) 12%, transparent);
+    border-color: var(--color-claro);
+  }
   .btn-vino:hover:not(:disabled) {
-    background: var(--color-vino-oscuro);
+    filter: brightness(0.9);
   }
   .btn-borde:hover {
     background: var(--color-vino-10);
@@ -349,16 +386,40 @@
     border-color: var(--color-tinta);
   }
   .tarjeta-enlace:hover {
-    border-color: var(--color-beige);
+    border-color: var(--color-vino);
+    transform: translateY(-2px);
   }
 }
 
 /* En la pantalla de un producto, los acentos toman el color de su categoría. */
 .pagina-cat .btn-vino,
 .pagina-cat .contador-btn.mas:not([aria-disabled="true"]) {
-  background: var(--cat);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--cat) 82%, #fff) 0%, var(--cat) 55%, color-mix(in oklab, var(--cat) 80%, #000) 100%);
   border-color: var(--cat);
   color: #fff;
+}
+
+/* Degradados del sistema: ninguna superficie grande es un color liso. */
+.fondo-marca {
+  background:
+    radial-gradient(ellipse 60% 80% at 92% 0%, color-mix(in oklab, var(--color-beige) 38%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 70% at 0% 100%, color-mix(in oklab, var(--color-vino-claro) 70%, transparent), transparent 70%),
+    linear-gradient(135deg, var(--color-vino-claro) 0%, var(--color-vino) 48%, var(--color-vino-oscuro) 100%);
+}
+.fondo-pie {
+  background: linear-gradient(180deg, var(--color-vino) 0%, var(--color-vino-lado) 100%);
+}
+.fondo-arena {
+  background: linear-gradient(180deg, var(--color-arena) 0%, color-mix(in oklab, var(--color-beige) 22%, var(--color-fondo)) 100%);
+}
+/* El tinte de cada categoría va de su color a un tono crema, no liso. */
+.bg-\[var\(--cat-fondo\)\] {
+  background-image: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--cat) 20%, var(--color-fondo)) 0%,
+    color-mix(in oklab, var(--cat) 8%, var(--color-fondo)) 55%,
+    color-mix(in oklab, var(--color-beige) 18%, var(--color-fondo)) 100%
+  );
 }
 .pagina-cat .btn-vino:hover:not(:disabled) {
   background: var(--cat);
@@ -398,6 +459,103 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ── Movimiento y color vivo ─────────────────────────────────────────── */
+
+/* Aurora: tres manchas de luz que derivan despacio detrás de la portada (solo transform) */
+.fondo-marca {
+  isolation: isolate;
+}
+.fondo-marca::before,
+.fondo-marca::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  will-change: transform;
+}
+.fondo-marca::before {
+  width: 640px;
+  height: 640px;
+  right: -300px;
+  top: -320px;
+  background: color-mix(in oklab, var(--color-beige) 34%, transparent);
+  animation: deriva-a 16s ease-in-out infinite alternate;
+}
+.fondo-marca::after {
+  width: 560px;
+  height: 560px;
+  left: -200px;
+  bottom: -300px;
+  background: color-mix(in oklab, #3f8ae0 60%, transparent);
+  animation: deriva-b 21s ease-in-out infinite alternate;
+}
+@keyframes deriva-a {
+  to {
+    transform: translate(-60px, 70px) scale(1.1);
+  }
+}
+@keyframes deriva-b {
+  to {
+    transform: translate(160px, -70px) scale(1.1);
+  }
+}
+
+/* Aparece al entrar en pantalla, guiado por el scroll (sin JavaScript) */
+@supports (animation-timeline: view()) {
+  .revela {
+    animation: revela linear backwards;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 5%) entry calc(45% + var(--i, 0) * 5%);
+  }
+}
+@keyframes revela {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+}
+
+/* Ningún relleno de marca o de categoría queda liso: se ilumina arriba a la izquierda */
+.bg-vino {
+  background-image: linear-gradient(145deg, var(--color-vino-claro), var(--color-vino) 60%, var(--color-vino-oscuro));
+}
+.bg-\[var\(--cat\)\] {
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in oklab, var(--cat) 80%, #fff),
+    var(--cat) 55%,
+    color-mix(in oklab, var(--cat) 78%, #000)
+  );
+}
+
+/* Brillo que cruza el botón principal al pasar el cursor */
+.btn-vino {
+  position: relative;
+  overflow: hidden;
+}
+.btn-vino::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.tarjeta-enlace svg {
+  transition: transform 320ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-vino:hover:not(:disabled)::after {
+    transform: translateX(120%);
+    transition: transform 700ms var(--ease-out);
+  }
+  .tarjeta-enlace:hover svg {
+    transform: scale(1.08) rotate(-2deg);
   }
 }
 

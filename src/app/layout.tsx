@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Newsreader } from "next/font/google";
+import { Albert_Sans, Besley } from "next/font/google";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const besley = Besley({
   subsets: ["latin"],
-  weight: ["500"],
-  variable: "--font-newsreader",
+  weight: ["400", "500"],
+  variable: "--font-besley",
   display: "swap",
 });
 
-const instrument = Instrument_Sans({
+const albert = Albert_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-instrument",
+  variable: "--font-albert",
   display: "swap",
 });
 
@@ -23,14 +23,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8f4",
+  themeColor: "#f6f1e7",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${newsreader.variable} ${instrument.variable}`}>
+    <html lang="es" className={`${besley.variable} ${albert.variable}`}>
       <body>
         <a href="#contenido" className="saltar">
           Saltar al contenido

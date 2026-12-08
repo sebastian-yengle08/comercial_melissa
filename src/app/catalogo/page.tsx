@@ -21,10 +21,12 @@ export default async function PaginaCatalogo({
     <>
       <Cabecera />
       <main id="contenido" className="pb-10">
-        <div className="border-b border-linea">
+        <div className="border-b border-linea bg-gradient-to-r from-vino-10 via-[color-mix(in_oklab,var(--color-beige)_26%,var(--color-fondo))] to-fondo">
           <div className="mx-auto max-w-[1180px] px-5 pb-6 pt-8 md:pt-12">
-            <h1 className="text-[38px] leading-[1.05] md:text-6xl">Catálogo</h1>
-            <p className="mt-2 text-[16px] text-suave">Todo lo que lleva tu zapato, por docena, plancha o unidad.</p>
+            <h1 className="entra text-[38px] leading-[1.05] md:text-6xl">Catálogo</h1>
+            <p className="entra mt-2 text-[16px] text-suave" style={{ "--i": 1 } as React.CSSProperties}>
+              Todo lo que lleva tu zapato, por docena, plancha o unidad.
+            </p>
           </div>
         </div>
         <div>

@@ -10,8 +10,7 @@ export default function PaginaPedido() {
     <>
       <Cabecera />
       <main id="contenido" className="mx-auto max-w-[720px] px-5 pb-32 pt-6">
-        <p className="etiqueta text-vino">Revisa y envía</p>
-        <h1 className="mt-1.5 text-4xl md:text-5xl">Mi pedido</h1>
+        <h1 className="text-4xl md:text-5xl">Mi pedido</h1>
         <div aria-hidden="true" className="cinta mb-5 mt-3 text-tinta/40" />
         <PedidoCliente />
       </main>
