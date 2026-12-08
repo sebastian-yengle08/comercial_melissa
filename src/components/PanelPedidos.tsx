@@ -183,6 +183,7 @@ export function PanelPedidos() {
                               l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                             }`
                           : nombreUnidad(prod?.unidadVenta ?? "unidad", l.cantidad)}
+                        {l.marca ? ` · marca ${l.marca}` : ""}
                       </span>
                     </li>
                   );

@@ -3,6 +3,7 @@
  * Los precios y las fotos todavía no existen: precio null se muestra "[S/ precio]".
  * Cuando exista Supabase, esto se reemplaza por una consulta con la misma forma.
  */
+import { TALLAS_FALSA } from "@/domain/docena";
 import type { Eje } from "@/domain/frases";
 
 export type Categoria =
@@ -121,15 +122,21 @@ function taco(modelo: string, detalle: string, medida?: string): Producto {
   return nuevo("tacos", modelo, "docena", { medida, detalle, eje: "base", valores: [4, 6, 8] });
 }
 
-function falsa(modelo: string, medidas: readonly number[], detalle: string): Producto {
-  return nuevo("falsas", modelo, "docena", { detalle, eje: "talla", valores: medidas });
+/**
+ * Las falsas aceptan las tallas 5 a 9; `extras` son las medidas que el modelo ya tenía
+ * además (la 3), que se conservan. Las tallas se cuentan en pares completos.
+ */
+function falsa(modelo: string, extras: readonly number[] = []): Producto {
+  const valores = [...new Set([...TALLAS_FALSA, ...extras])].sort((a, b) => a - b);
+  const detalle = extras.length > 0 ? `Tallas ${extras.join(", ")} y 5 a 9` : "Tallas 5 a 9";
+  return nuevo("falsas", modelo, "docena", { detalle, eje: "talla", valores });
 }
 
 function plataforma(modelo: string): Producto {
   return nuevo("plataformas", modelo, "docena", {
-    detalle: "Tallas por confirmar",
+    detalle: "Tallas 5 a 9",
     eje: "talla",
-    valores: [5, 6, 7, 8, 9],
+    valores: TALLAS_FALSA,
   });
 }
 
@@ -178,11 +185,11 @@ const TACOS: Producto[] = [
 // ─── Falsas, plataformas, huellas ───────────────────────────────────────
 
 const FALSAS: Producto[] = [
-  falsa("Plastitak sandalera", [5, 7, 9], "Medidas 5, 7 y 9"),
-  falsa("Plastitak cerrada", [3, 5, 7, 9], "Medidas 3, 5, 7 y 9"),
-  falsa("Falsaplast sandalera", [3, 5, 7, 9], "Medidas 3, 5, 7 y 9"),
-  falsa("de niña Plastitak", [5, 7, 9], "Medidas por confirmar"),
-  falsa("Varesina", [5, 7, 9], "Medidas por confirmar"),
+  falsa("Plastitak sandalera"),
+  falsa("Plastitak cerrada", [3]),
+  falsa("Falsaplast sandalera", [3]),
+  falsa("de niña Plastitak"),
+  falsa("Varesina"),
 ];
 
 const PLATAFORMAS: Producto[] = [
@@ -194,7 +201,7 @@ const PLATAFORMAS: Producto[] = [
 const HUELLAS: Producto[] = [
   "negra cuadrada", "negra ancha", "con cola negra", "con cola camel", "virgen crepé",
   "camel cuadrada", "camel ancha o raya", "tofe cuadrada", "tofe ancha",
-].map((m) => nuevo("huellas", m, "unidad", { detalle: "Por confirmar cómo se vende" }));
+].map((m) => nuevo("huellas", m, "docena", { detalle: "Por docena · eliges la marca" }));
 
 // ─── Planchas: microporoso y cartones ───────────────────────────────────
 
@@ -301,6 +308,8 @@ const ACABADOS: Producto[] = [
 
 /** Fotos en public/fotos, por slug del producto. Solo se listan las que ya existen. */
 const FOTOS: Record<string, string> = {
+  "taco-300-nina": "taco300",
+  "taco-304": "taco304",
   "taco-306": "taco306",
   "taco-328": "taco328",
   "taco-544": "taco544",

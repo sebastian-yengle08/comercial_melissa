@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { obtenerProducto } from "@/data/muestras";
 import type { Composicion } from "@/domain/docena";
+import { cantidadMaxima } from "@/domain/pedido";
 
 /**
  * Carrito del navegador. Guarda SOLO qué se pidió (producto, cantidad, composición).
@@ -13,6 +14,8 @@ export type LineaCarrito = {
   cantidad: number;
   composicion?: Composicion;
   tapilla?: string;
+  /** solo huellas: marca elegida; `cantidad` son docenas */
+  marca?: string;
 };
 
 const CLAVE = "cm-carrito-v1";
@@ -21,6 +24,12 @@ const VACIO: readonly LineaCarrito[] = [];
 
 let cache: readonly LineaCarrito[] | null = null;
 const oyentes = new Set<() => void>();
+
+/** Cantidad máxima de una línea: las huellas (docenas) tienen un tope menor que el resto. */
+function tope(slug: string): number {
+  const p = obtenerProducto(slug);
+  return p ? cantidadMaxima(p) : CANTIDAD_MAXIMA;
+}
 
 function esComposicionValida(x: unknown): x is Composicion {
   if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
@@ -40,14 +49,18 @@ function esLineaValida(x: unknown): x is LineaCarrito {
     (l.cantidad as number) >= 1 &&
     (l.cantidad as number) <= CANTIDAD_MAXIMA &&
     (l.composicion === undefined || esComposicionValida(l.composicion)) &&
-    (l.tapilla === undefined || typeof l.tapilla === "string")
+    (l.tapilla === undefined || typeof l.tapilla === "string") &&
+    (l.marca === undefined || (typeof l.marca === "string" && l.marca.length <= 40))
   );
 }
 
 /** Descarta basura y productos que ya no existen en el catálogo. */
 function limpiar(crudo: unknown): readonly LineaCarrito[] {
   if (!Array.isArray(crudo)) return VACIO;
-  const lineas = crudo.filter(esLineaValida).filter((l) => obtenerProducto(l.slug));
+  const lineas = crudo
+    .filter(esLineaValida)
+    .filter((l) => obtenerProducto(l.slug))
+    .map((l) => ({ ...l, cantidad: Math.min(l.cantidad, tope(l.slug)) }));
   return lineas.length === 0 ? VACIO : lineas;
 }
 
@@ -99,14 +112,17 @@ export function useCarrito(): readonly LineaCarrito[] {
 
 export function agregarAlCarrito(linea: Omit<LineaCarrito, "id">) {
   const actuales = leer();
-  // Planchas y unidades se acumulan en una sola línea; cada docena armada es su propia línea.
+  // Planchas, unidades y docenas de huella (por marca) se acumulan en una sola línea;
+  // cada docena armada por pares es su propia línea.
   if (!linea.composicion) {
-    const existente = actuales.find((l) => l.slug === linea.slug && !l.composicion);
+    const existente = actuales.find(
+      (l) => l.slug === linea.slug && !l.composicion && l.marca === linea.marca,
+    );
     if (existente) {
       guardar(
         actuales.map((l) =>
           l.id === existente.id
-            ? { ...l, cantidad: Math.min(CANTIDAD_MAXIMA, l.cantidad + linea.cantidad) }
+            ? { ...l, cantidad: Math.min(tope(l.slug), l.cantidad + linea.cantidad) }
             : l,
         ),
       );
@@ -122,7 +138,7 @@ export function cambiarCantidad(id: string, delta: number) {
   guardar(
     leer().map((l) =>
       l.id === id && !l.composicion
-        ? { ...l, cantidad: Math.max(1, Math.min(CANTIDAD_MAXIMA, l.cantidad + delta)) }
+        ? { ...l, cantidad: Math.max(1, Math.min(tope(l.slug), l.cantidad + delta)) }
         : l,
     ),
   );

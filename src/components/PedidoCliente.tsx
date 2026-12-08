@@ -91,11 +91,12 @@ export function PedidoCliente() {
           entrega,
           direccion: entrega === "envio" ? direccion : undefined,
           pago,
-          lineas: lineas.map(({ slug, cantidad, composicion, tapilla }) => ({
+          lineas: lineas.map(({ slug, cantidad, composicion, tapilla, marca }) => ({
             slug,
             cantidad,
             composicion,
             tapilla,
+            marca,
           })),
         }),
       });
@@ -188,7 +189,9 @@ export function PedidoCliente() {
               ? `${n === 1 ? "1 docena" : `${n} docenas, cada una`}: ${fraseComposicion(l.composicion, p.eje, { conTotal: p.eje === "talla" })}${
                   l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                 }`
-              : null;
+              : l.marca
+                ? `Marca: ${l.marca}`
+                : null;
 
           function menos() {
             if (esDocena) {

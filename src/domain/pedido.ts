@@ -3,7 +3,7 @@
  * (precios incluidos, si los hubiera) no se cree; se revisa todo y los precios
  * se calculan aquí a partir del catálogo.
  */
-import type { Producto } from "@/data/muestras";
+import { nombreProducto, type Producto } from "@/data/muestras";
 import { TAPILLAS, type Composicion, validarComposicion } from "./docena";
 import { subtotalLinea, totalPedido, type Centimos } from "./precios";
 
@@ -27,6 +27,8 @@ export type LineaPedido = {
   cantidad: number;
   composicion?: Composicion;
   tapilla?: string;
+  /** solo huellas: marca elegida (o SIN_PREFERENCIA_MARCA); `cantidad` son docenas */
+  marca?: string;
   precioUnitarioCentimos: Centimos | null;
   subtotalCentimos: Centimos | null;
 };
@@ -49,6 +51,28 @@ export type ResultadoPedido =
 
 const MAX_LINEAS = 50;
 const MAX_CANTIDAD = 999;
+/** Tope razonable de docenas de huella en una sola línea. */
+export const MAX_DOCENAS_HUELLA = 100;
+export const MAX_MARCA = 40;
+export const SIN_PREFERENCIA_MARCA = "Sin preferencia de marca";
+
+/** Cantidad máxima por línea según el producto (docenas de huella tienen un tope menor). */
+export function cantidadMaxima(p: Pick<Producto, "categoria">): number {
+  return p.categoria === "huellas" ? MAX_DOCENAS_HUELLA : MAX_CANTIDAD;
+}
+
+/**
+ * Marca de una huella: texto limpio de 1 a 40 caracteres, sin caracteres de control
+ * ni signos < >. Devuelve null si falta o es demasiado larga (no se recorta en silencio).
+ */
+export function sanearMarca(x: unknown): string | null {
+  if (typeof x !== "string") return null;
+  const m = x
+    .replace(/[\p{C}<>]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return m.length >= 1 && m.length <= MAX_MARCA ? m : null;
+}
 
 function texto(x: unknown): string {
   return typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "";
@@ -108,7 +132,7 @@ export function validarPedido(
         typeof cantidad !== "number" ||
         !Number.isSafeInteger(cantidad) ||
         cantidad < 1 ||
-        cantidad > MAX_CANTIDAD
+        cantidad > cantidadMaxima(p)
       ) {
         errores.lineas = "Hay un producto del pedido que ya no está disponible. Revisa tu pedido.";
         break;
@@ -116,7 +140,23 @@ export function validarPedido(
 
       let composicion: Composicion | undefined;
       let tapilla: string | undefined;
-      if (p.unidadVenta === "docena") {
+      let marca: string | undefined;
+      if (p.categoria === "huellas") {
+        // la huella se vende por docena completa y por marca: no se arma por pares
+        if (l.composicion !== undefined || l.tapilla !== undefined) {
+          errores.lineas = "Hay un producto con datos que no corresponden. Revisa tu pedido.";
+          break;
+        }
+        const m = sanearMarca(l.marca);
+        if (!m) {
+          errores.lineas = `Elige la marca de ${nombreProducto(p)}. Revisa tu pedido.`;
+          break;
+        }
+        marca = m;
+      } else if (l.marca !== undefined) {
+        errores.lineas = "Hay un producto con datos que no corresponden. Revisa tu pedido.";
+        break;
+      } else if (p.eje) {
         // cada docena armada es su propia línea: una sola docena, de exactamente 12 pares
         if (cantidad !== 1 || !validarComposicion(l.composicion, p.valoresEje).ok) {
           errores.lineas = `La docena de ${p.modelo || p.slug} no suma 12 pares. Revisa tu pedido.`;
@@ -131,7 +171,7 @@ export function validarPedido(
           }
           tapilla = t.id;
         }
-      } else if (l.composicion !== undefined) {
+      } else if (l.composicion !== undefined || l.tapilla !== undefined) {
         errores.lineas = "Hay un producto con datos que no corresponden. Revisa tu pedido.";
         break;
       }
@@ -141,6 +181,7 @@ export function validarPedido(
         cantidad,
         composicion,
         tapilla,
+        ...(marca ? { marca } : {}),
         precioUnitarioCentimos: p.precioCentimos,
         subtotalCentimos: subtotalLinea(p.precioCentimos, cantidad),
       });

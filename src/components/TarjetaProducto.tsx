@@ -53,7 +53,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           </p>
         ) : porDocena ? (
           <Link href={`/producto/${producto.slug}`} className="btn btn-vino mt-auto !px-3">
-            Armar docena
+            {producto.categoria === "huellas" ? "Elegir marca" : "Armar docena"}
           </Link>
         ) : (
           <BotonAgregar slug={producto.slug} nombre={nombre} />

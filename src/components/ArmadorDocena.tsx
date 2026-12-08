@@ -6,8 +6,6 @@ import { CATEGORIAS, nombreProducto, type Producto } from "@/data/muestras";
 import {
   DOCENAS_ARMADAS_TACOS,
   PARES_POR_DOCENA,
-  SERIE_NORMAL_FALSAS,
-  SERIE_NORMAL_TACOS,
   TAPILLAS,
   agregarPar,
   esDocenaCompleta,
@@ -15,6 +13,7 @@ import {
   mismaComposicion,
   paresDe,
   quitarPar,
+  serieNormalPara,
   totalPares,
   type Composicion,
 } from "@/domain/docena";
@@ -39,17 +38,8 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const eje = producto.eje ?? "base";
   const esTaco = eje === "base";
   const nombre = nombreProducto(producto);
-  // Las plataformas no tienen "serie normal" confirmada: no se inventa una.
-  const serieBase = esTaco
-    ? SERIE_NORMAL_TACOS
-    : producto.categoria === "falsas"
-      ? SERIE_NORMAL_FALSAS
-      : null;
-  // Solo se ofrece si todas sus tallas existen en este producto (una falsa de 5, 7 y 9 no tiene serie 5 a 9).
-  const serieNormal =
-    serieBase && Object.keys(serieBase).every((k) => producto.valoresEje.includes(Number(k)))
-      ? serieBase
-      : null;
+  // Tacos, falsas y plataformas tienen serie normal; solo se ofrece si todos sus valores existen en el producto.
+  const serieNormal = serieNormalPara(producto.eje, producto.valoresEje);
 
   const [c, setC] = useState<Composicion>({});
   const [enviando, setEnviando] = useState(false);
@@ -275,6 +265,11 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           <h2 className="mb-2 mt-5 font-sans text-[14px] font-bold tracking-normal">
             {esTaco ? "O arma par por par" : "Pares por talla"}
           </h2>
+          {!esTaco && (
+            <p className="-mt-1 mb-2 text-[14px] text-suave">
+              Cada talla cuenta pares completos: izquierda y derecha.
+            </p>
+          )}
           <ul role="list" className="flex flex-col gap-2">
             {producto.valoresEje.map((valor) => {
               const n = paresDe(c, valor);
