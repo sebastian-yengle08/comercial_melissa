@@ -229,11 +229,11 @@ export default function Inicio() {
           <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-5 py-14 md:grid-cols-2 md:gap-12 md:py-20">
             <div className="group relative aspect-[4/3] overflow-hidden">
               <Image
-                src="/fotos/hormas-mercado.jpg"
-                alt="Hormas de calzado de madera ordenadas por tamaño sobre el empedrado"
+                src="/fotos/taco9t752alpeso.jpeg"
+                alt="Taco negro de tacón alto con tapilla marrón"
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover transition-transform duration-[600ms] ease-out group-hover:scale-[1.03]"
+                className="object-cover mix-blend-multiply transition-transform duration-[600ms] ease-out group-hover:scale-[1.03]"
               />
             </div>
             <div>

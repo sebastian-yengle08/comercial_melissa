@@ -299,7 +299,40 @@ const ACABADOS: Producto[] = [
   ),
 ];
 
-export const PRODUCTOS: readonly Producto[] = [
+/** Fotos en public/fotos, por slug del producto. Solo se listan las que ya existen. */
+const FOTOS: Record<string, string> = {
+  "taco-306": "taco306",
+  "taco-328": "taco328",
+  "taco-544": "taco544",
+  "taco-548": "taco548",
+  "taco-550-pl-12": "taco550-pl12",
+  "taco-551-princesa": "taco551",
+  "taco-770": "taco770",
+  "taco-776-pl-12": "taco776-pl12",
+  "taco-777-pl-12": "taco777pl12",
+  "taco-781": "taco781",
+  "taco-782": "taco782",
+  "taco-788-pl-12": "taco788pl12",
+  "taco-789": "taco789",
+  "taco-795-princesa": "taco795",
+  "taco-799-2": "799-2",
+  "taco-985": "taco985",
+  "taco-988-pl-30": "taco988pl30",
+  "taco-752-x7": "taco7t752",
+  "taco-752-x9": "taco9t752alpeso",
+  "taco-753-x7": "taco7t753",
+  "taco-753-x9": "taco9t753",
+  "taco-901-padova": "tacopadovax9",
+  "taco-porvenir-x7": "tacoporvenirx7",
+  "taco-venezia-x5": "tacoveneziax5",
+  "taco-venezia-x7": "tacoveneziax7",
+  "taco-venezia-x9": "tacoveneziax9",
+};
+
+const CON_FOTO = (lista: Producto[]): Producto[] =>
+  lista.map((p) => (FOTOS[p.slug] ? { ...p, fotoUrl: `/fotos/${FOTOS[p.slug]}.jpeg` } : p));
+
+export const PRODUCTOS: readonly Producto[] = CON_FOTO([
   ...TACOS,
   ...FALSAS,
   ...PLATAFORMAS,
@@ -311,7 +344,7 @@ export const PRODUCTOS: readonly Producto[] = [
   ...BOLSAS,
   ...ACCESORIOS,
   ...ACABADOS,
-];
+]);
 
 export function obtenerProducto(slug: string): Producto | undefined {
   return PRODUCTOS.find((p) => p.slug === slug);

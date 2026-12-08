@@ -43,7 +43,7 @@ export function ImagenProducto({
           fill
           priority={prioridad}
           sizes={sizes}
-          className="object-cover"
+          className="object-cover mix-blend-multiply"
         />
       </div>
     );

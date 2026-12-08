@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CATEGORIAS,
@@ -37,10 +39,12 @@ describe("catálogo", () => {
     }
   });
 
-  it("no inventa precios ni fotos", () => {
+  it("no inventa precios; toda foto apunta a un archivo que existe", () => {
+    const fotos = PRODUCTOS.filter((p) => p.fotoUrl);
+    expect(fotos.length).toBe(26);
     for (const p of PRODUCTOS) {
       expect(p.precioCentimos, p.slug).toBeNull();
-      expect(p.fotoUrl, p.slug).toBeNull();
+      if (p.fotoUrl) expect(existsSync(join(process.cwd(), "public", p.fotoUrl)), p.slug).toBe(true);
     }
   });
 
