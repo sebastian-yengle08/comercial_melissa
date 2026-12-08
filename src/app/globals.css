@@ -20,6 +20,9 @@
   --color-base4: #c9a27a;
   --color-carton: #c9a878;
   --color-carton-lado: #9c7c4f;
+  /* tonos de apoyo para las bandas de la portada */
+  --color-arena: #f0e4cd;
+  --color-noche: #17303a;
   --color-vino-lado: #4a1220;
   --color-borde-campo: #bdb4a4;
   --color-terracota: #a64a1f;
@@ -344,6 +347,26 @@
   .tarjeta-enlace:hover {
     border-color: var(--color-beige);
   }
+}
+
+/* En la pantalla de un producto, los acentos toman el color de su categoría. */
+.pagina-cat .btn-vino,
+.pagina-cat .contador-btn.mas:not([aria-disabled="true"]) {
+  background: var(--cat);
+  border-color: var(--cat);
+}
+.pagina-cat .btn-vino:hover:not(:disabled) {
+  background: var(--cat);
+  filter: brightness(0.9);
+}
+.pagina-cat .btn-borde {
+  border-color: var(--cat);
+  color: var(--cat);
+}
+.pagina-cat .chip[aria-pressed="true"] {
+  background: var(--cat);
+  border-color: var(--cat);
+  color: #fff;
 }
 
 /* Casilla del tablero de la docena: la pieza crece desde abajo. */

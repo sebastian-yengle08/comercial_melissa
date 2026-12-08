@@ -52,8 +52,15 @@ export default function Inicio() {
           </div>
         </section>
 
+        {/* Cinta con el color de cada categoría */}
+        <div aria-hidden="true" className="flex h-2.5">
+          {CATEGORIAS.map((c) => (
+            <span key={c.id} className={`cat-${c.id} flex-1 bg-[var(--cat)]`} />
+          ))}
+        </div>
+
         {/* Elegir por producto: fila deslizable en el celular */}
-        <section aria-labelledby="por-producto" className="py-10">
+        <section aria-labelledby="por-producto" className="bg-arena py-10">
           <div className="mx-auto max-w-[1180px] px-5">
             <h2 id="por-producto" className="text-[clamp(32px,5vw,48px)] leading-none">
               Elige por producto
@@ -84,16 +91,16 @@ export default function Inicio() {
         </section>
 
         {/* Tu serie de siempre */}
-        <section aria-labelledby="serie" className="mx-auto max-w-[1180px] px-5 pb-14">
+        <section aria-labelledby="serie" className="mx-auto max-w-[1180px] px-5 py-14">
           <p className="etiqueta text-suave">Tu serie de siempre</p>
           <h2 id="serie" className="mt-1.5 text-[clamp(36px,5vw,54px)] leading-none">
             Cada producto, medido como lo compras.
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <article className="cat-tacos tarjeta entra overflow-hidden" style={{ "--i": 0 } as React.CSSProperties}>
-              <div className="p-[18px] pb-1.5">
+              <div className="bg-[var(--cat)] p-[18px] text-white">
                 <h3 className="text-[28px]">Tacos</h3>
-                <p className="mt-1 text-[13.5px] text-suave">
+                <p className="mt-1 text-[13.5px] text-white/85">
                   Tu serie normal: 2 pares de base 4, 6 de base 6 y 4 de base 8
                 </p>
               </div>
@@ -118,9 +125,9 @@ export default function Inicio() {
             </article>
 
             <article className="cat-falsas tarjeta entra overflow-hidden" style={{ "--i": 1 } as React.CSSProperties}>
-              <div className="p-[18px] pb-1.5">
+              <div className="bg-[var(--cat)] p-[18px] text-white">
                 <h3 className="text-[28px]">Falsas</h3>
-                <p className="mt-1 text-[13.5px] text-suave">
+                <p className="mt-1 text-[13.5px] text-white/85">
                   Tu serie normal: 2 pares de talla 5, 2 de 6, 4 de 7, 2 de 8 y 2 de 9
                 </p>
               </div>
@@ -162,12 +169,16 @@ export default function Inicio() {
         </section>
 
         {/* Capa por capa */}
-        <section aria-labelledby="capas" className="mx-auto max-w-[1180px] px-5 pb-14">
-          <p className="etiqueta text-suave">Qué lleva tu zapato</p>
-          <h2 id="capas" className="mb-6 mt-1.5 text-[clamp(36px,5vw,54px)] leading-none">
-            Capa por capa.
-          </h2>
-          <ZapatoEnCapas />
+        <section aria-labelledby="capas" className="grano grano-claro bg-noche text-fondo">
+          <div className="mx-auto max-w-[1180px] px-5 py-14">
+            <p className="etiqueta text-beige">Qué lleva tu zapato</p>
+            <h2 id="capas" className="mb-6 mt-1.5 text-[clamp(36px,5vw,54px)] leading-none">
+              Capa por capa.
+            </h2>
+            <div className="text-tinta">
+              <ZapatoEnCapas />
+            </div>
+          </div>
         </section>
 
         {/* Cómo comprar */}

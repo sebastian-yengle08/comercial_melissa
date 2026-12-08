@@ -37,7 +37,7 @@ export default async function PaginaCatalogo({
             </p>
           </div>
         </div>
-        <div className="pt-4">
+        <div>
           <CatalogoCliente key={inicial} productos={PRODUCTOS} inicial={inicial} />
         </div>
       </main>

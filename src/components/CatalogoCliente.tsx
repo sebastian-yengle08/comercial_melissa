@@ -45,7 +45,11 @@ export function CatalogoCliente({
   const wa = urlWhatsApp("Hola, busco un producto que no encuentro en el catálogo.");
 
   return (
-    <div>
+    <div
+      className={`pb-10 pt-4 transition-colors duration-300 ${
+        categoria === "todos" ? "" : `cat-${categoria} bg-[var(--cat-fondo)]`
+      }`}
+    >
       <div className="mx-auto max-w-[1180px] px-5">
         <label htmlFor="buscar" className="sr-only">
           Buscar modelo o producto
