@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { nombreProducto, type Producto } from "@/data/muestras";
+import { CATEGORIAS, nombreProducto, type Producto } from "@/data/muestras";
 import {
   DOCENAS_ARMADAS_TACOS,
   PARES_POR_DOCENA,
@@ -25,6 +25,7 @@ import { urlWhatsApp } from "@/lib/config";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { ContadorCarrito } from "./ContadorCarrito";
 import { IconoAtras, IconoCheck, IconoMas, IconoMenos } from "./Iconos";
+import { GlifoProducto } from "./GlifoProducto";
 import { ImagenProducto } from "./ImagenProducto";
 
 const COLOR_BASE: Record<number, string> = {
@@ -57,6 +58,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const [tapilla, setTapilla] = useState<(typeof TAPILLAS)[number]["id"]>("camel");
 
   const serieAplicada = serieNormal ? mismaComposicion(c, serieNormal) : false;
+  const etiquetaCategoria = CATEGORIAS.find((x) => x.id === producto.categoria)?.etiqueta ?? "";
+  // un par por casilla, en el orden de las bases o tallas del producto
+  const celdas = producto.valoresEje.flatMap((v) => Array.from({ length: paresDe(c, v) }, () => v));
   const urlDudas = urlWhatsApp(`Hola, tengo dudas para armar mi docena de ${nombre}.`);
   const total = totalPares(c);
   const completa = esDocenaCompleta(c);
@@ -113,11 +117,18 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
 
       <div className="mx-auto w-full max-w-[1100px] flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] md:items-start md:gap-x-12 md:px-5 md:pt-6">
         {/* Producto, foto y avance */}
-        <section aria-labelledby="titulo-producto" className="px-5 pt-4 md:sticky md:top-6 md:row-span-2 md:px-0 md:pt-0">
-          <h1 id="titulo-producto" className="break-words text-[30px] leading-none md:text-[40px]">
+        <section
+          aria-labelledby="titulo-producto"
+          className="punzonado-oscuro relative bg-[var(--cat-fondo)] px-5 pb-5 pt-5 md:sticky md:top-6 md:row-span-2 md:rounded-[28px] md:p-6"
+        >
+          <div aria-hidden="true" className="absolute right-5 top-5 md:right-6 md:top-6">
+            <GlifoProducto categoria={producto.categoria} ancho={64} />
+          </div>
+          <p className="etiqueta text-[var(--cat)]">{etiquetaCategoria}</p>
+          <h1 id="titulo-producto" className="mt-1 break-words pr-20 text-[34px] leading-none md:text-[44px]">
             {nombre}
           </h1>
-          <p className="mt-1 text-[13px] text-suave">
+          <p className="mt-1.5 pr-20 text-[13px] text-tinta/70">
             {[marca, gama].filter(Boolean).map((t) => `${t} · `)}
             {esTaco
               ? producto.medida
@@ -127,21 +138,49 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             1 docena = {PARES_POR_DOCENA} pares
           </p>
           {agotado && (
-            <p className="mt-2 rounded-2xl bg-vino-10 px-4 py-2.5 text-sm font-semibold text-vino">
+            <p className="mt-3 rounded-2xl bg-tarjeta px-4 py-2.5 text-sm font-semibold text-vino">
               Este producto está agotado por ahora. Vuelve pronto.
             </p>
           )}
 
-          <ImagenProducto
-            src={producto.fotoUrl}
-            alt={nombre}
-            categoria={producto.categoria}
-            neutro
-            glifo={56}
-            etiqueta={`Aquí va la foto ${esTaco ? "del taco" : producto.categoria === "falsas" ? "de la falsa" : "de la plataforma"}`}
-            prioridad
-            className="-mx-5 mt-4 h-[28svh] min-h-[180px] md:mx-0 md:h-[400px] md:rounded-2xl"
-          />
+          {producto.fotoUrl && (
+            <ImagenProducto
+              src={producto.fotoUrl}
+              alt={nombre}
+              categoria={producto.categoria}
+              prioridad
+              className="mt-4 h-[200px] rounded-2xl md:h-[260px]"
+            />
+          )}
+
+          {/* Tablero de la docena: 12 casillas que se llenan con cada par */}
+          <ul
+            aria-hidden="true"
+            className="mt-5 grid grid-cols-6 gap-2 rounded-[20px] bg-tarjeta/70 p-3 md:gap-2.5 md:p-4"
+          >
+            {Array.from({ length: PARES_POR_DOCENA }, (_, i) => {
+              const v = celdas[i];
+              const alto = v === undefined ? 0 : esTaco ? 34 + (v - 4) * 16.5 : 40 + v * 6;
+              const fondo = esTaco ? COLOR_BASE[v ?? 4] : "var(--cat)";
+              const letra = esTaco && v === 4 ? "text-tinta" : "text-white";
+              return (
+                <li
+                  key={i}
+                  className="relative flex aspect-[3/5] items-end rounded-xl border-[1.5px] border-dashed border-[var(--cat)]/35 p-1"
+                >
+                  {v !== undefined && (
+                    <span
+                      key={`${i}-${v}`}
+                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[12px] font-bold ${letra}`}
+                      style={{ height: `${alto}%`, background: fondo }}
+                    >
+                      {v}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
 
           <div
             role="progressbar"
@@ -150,7 +189,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             aria-valuemax={PARES_POR_DOCENA}
             aria-valuenow={total}
             aria-valuetext={`${total} de ${PARES_POR_DOCENA} pares`}
-            className="mt-4 h-1.5 overflow-hidden rounded-full bg-linea"
+            className="mt-4 h-1.5 overflow-hidden rounded-full bg-tinta/10"
           >
             <div
               className="h-full origin-left rounded-full transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"

@@ -3,7 +3,7 @@ import { Cabecera } from "@/components/Cabecera";
 import { NavInferior } from "@/components/NavInferior";
 import { PedidoCliente } from "@/components/PedidoCliente";
 
-export const metadata: Metadata = { title: "Mi pedido · Comercial Melissa" };
+export const metadata: Metadata = { title: "Mi pedido · Almacenes Majoer" };
 
 export default function PaginaPedido() {
   return (

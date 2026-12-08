@@ -17,7 +17,7 @@ const instrument = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Comercial Melissa · Insumos para calzado por docena",
+  title: "Almacenes Majoer · Insumos para calzado por docena",
   description:
     "Tacos, falsas, plataformas, microporoso, cartones y pegamento para calzado. Arma tu docena y recoge en tienda, en El Porvenir, Trujillo.",
 };

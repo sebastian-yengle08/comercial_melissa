@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const p = obtenerProducto(slug);
-  return { title: p ? `Armar docena de ${nombreProducto(p)} · Comercial Melissa` : "Producto" };
+  return { title: p ? `Armar docena de ${nombreProducto(p)} · Almacenes Majoer` : "Producto" };
 }
 
 export default async function PaginaProducto({ params }: { params: Promise<{ slug: string }> }) {
