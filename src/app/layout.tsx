@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Montserrat } from "next/font/google";
+import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-// Experimento "Liquid Glass" propuesto por ui-ux-pro-max: Cormorant + Montserrat.
+// "Taller de calzado": Fraunces (serifa blanda, como sello sobre cuero) + Instrument Sans.
 // (Se conservan los nombres de variable para no tocar el resto del sistema.)
-const besley = Cormorant({
+const besley = Fraunces({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
   variable: "--font-besley",
   display: "swap",
 });
 
-const albert = Montserrat({
+const albert = Instrument_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-albert",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fafaf9",
+  themeColor: "#f6efe4",
   width: "device-width",
   initialScale: 1,
 };

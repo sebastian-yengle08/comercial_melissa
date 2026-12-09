@@ -3,22 +3,22 @@
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
-  --color-fondo: #fafaf9;
-  --color-tinta: #0c0a09; /* texto principal */
-  --color-claro: #fafaf9; /* texto claro sobre bandas oscuras */
-  /* EXPERIMENTO (ui-ux-pro-max, "Liquid Glass"): negro cálido + dorado.
-     El nombre "vino" se conserva como token de marca. */
-  --color-vino: #1c1917; /* bandas y fondos de marca */
-  --color-vino-claro: #44403c; /* piezas de marca sobre fondo oscuro */
-  --color-vino-oscuro: #0c0a09;
-  --color-beige: #ca8a04; /* el acento dorado */
-  --color-oro: #f2c14e; /* dorado claro: texto sobre bandas oscuras (>=3:1 sobre degradado) */
-  --color-tarjeta: #ffffff;
-  --color-linea: #d6d3d1;
-  --color-suave: #57534e;
-  --color-ilustracion: #f5f5f4;
-  --color-vino-10: #f5f5f4;
-  --color-vino-20: #e7e5e4;
+  /* "Taller de calzado": papel de etiqueta, cuero oscuro, caramelo y verde botella.
+     Los nombres "vino" y "beige" se conservan como tokens de marca. */
+  --color-fondo: #f6efe4; /* papel de etiqueta */
+  --color-tinta: #1d130d; /* texto principal: cuero casi negro */
+  --color-claro: #fbf6ee; /* texto claro sobre bandas de cuero */
+  --color-vino: #2a1a11; /* bandas y fondos de marca: cuero */
+  --color-vino-claro: #5a3a26; /* piezas de marca sobre fondo oscuro */
+  --color-vino-oscuro: #130b07;
+  --color-beige: #b8651f; /* caramelo */
+  --color-oro: #f0b45c; /* caramelo claro: texto sobre cuero (>=4.5:1) */
+  --color-tarjeta: #fffaf2;
+  --color-linea: #dccbb5;
+  --color-suave: #61503f;
+  --color-ilustracion: #f1e7d8;
+  --color-vino-10: #f1e7d8;
+  --color-vino-20: #e6d6c0;
   --color-exito: #2e7d4f;
   /* error: un rojo propio, distinto del vino de marca y de la selección */
   --color-error: #b3261e;
@@ -28,10 +28,10 @@
   --color-carton: #c9a878;
   --color-carton-lado: #9c7c4f;
   /* tonos de apoyo para las bandas de la portada */
-  --color-arena: #f5f5f4;
-  --color-noche: #17303a;
-  --color-vino-lado: #0c0a09;
-  --color-borde-campo: #8a847e; /* 3:1 sobre blanco y crema (WCAG 1.4.11) */
+  --color-arena: #f1e7d8;
+  --color-noche: #1f4a40; /* verde botella */
+  --color-vino-lado: #130b07;
+  --color-borde-campo: #8a7358; /* >=3:1 sobre papel y tarjeta (WCAG 1.4.11) */
   --color-terracota: #a64a1f;
 
   --font-display: var(--font-besley), Georgia, serif;
@@ -508,17 +508,37 @@
 
 /* "Liquid Glass": superficies translúcidas con desenfoque y un filo de luz arriba */
 header.bg-fondo {
-  background: rgb(250 250 249 / 0.72);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  background: var(--color-fondo); /* opaca: nada se transparenta bajo el logo */
+  border-bottom-style: dashed; /* costura bajo la barra */
 }
+/* Papel de etiqueta: crudo, con un leve degradado y sombra de cartón */
 .bg-tarjeta,
 .tarjeta {
-  background-color: rgb(255 255 255 / 0.88);
-  border-color: rgb(255 255 255 / 0.7);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 10px 28px -14px rgb(28 25 23 / 0.22);
+  background-color: var(--color-tarjeta);
+  background-image: linear-gradient(160deg, #fffdf8 0%, var(--color-tarjeta) 55%, #f7ecdb 100%);
+  border-color: var(--color-linea);
+  box-shadow: 0 8px 22px -14px rgb(42 26 17 / 0.35);
+}
+/* Costura: puntada discontinua dentro del borde de la tarjeta (marca propia del sistema) */
+.tarjeta {
+  position: relative;
+}
+.tarjeta::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed color-mix(in oklab, var(--color-beige) 45%, transparent);
+  border-radius: calc(12px - 4px);
+  pointer-events: none;
+}
+/* Costura en el botón principal */
+.btn-vino::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px dashed color-mix(in oklab, var(--color-oro) 60%, transparent);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 /* Ningún relleno de marca o de categoría queda liso: se ilumina arriba a la izquierda */
