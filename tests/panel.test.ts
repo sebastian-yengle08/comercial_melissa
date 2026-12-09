@@ -14,7 +14,7 @@ const pedido = (() => {
       telefono: "987654321",
       entrega: "recojo",
       pago: "yape",
-      lineas: [{ slug: "microporoso", cantidad: 2 }],
+      lineas: [{ slug: "microporoso-respira-4-5", cantidad: 2 }],
     },
     obtenerProducto,
   );

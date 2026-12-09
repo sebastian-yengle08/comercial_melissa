@@ -1,0 +1,205 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Arma la serie normal de un taco y la agrega al pedido; deja el carrito con 1 línea. */
+async function agregarDocena(page: Page, slug = "taco-544") {
+  await page.goto(`/producto/${slug}`);
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await page.getByRole("button", { name: /^Agregar a mi pedido/ }).click();
+  await expect(page.getByText("1 docena agregada a tu pedido")).toBeVisible();
+}
+
+test("inicio: carga y enlaces principales", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Insumos para calzado");
+  await page.getByRole("link", { name: "Cómo comprar" }).first().click();
+  await expect(page).toHaveURL(/#como-comprar$/);
+  await expect(page.getByRole("heading", { name: "Tres pasos y listo." })).toBeInViewport();
+  // el botón del hero queda fuera de pantalla tras el desplazamiento: se vuelve al inicio
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ver catálogo" }).first().click();
+  await expect(page).toHaveURL(/\/catalogo$/);
+});
+
+test("catálogo: listado, buscador y categorías", async ({ page }) => {
+  await page.goto("/catalogo");
+  const tarjetas = page.locator("article");
+  expect(await tarjetas.count()).toBeGreaterThan(10);
+
+  await page.getByRole("searchbox", { name: "Buscar modelo o producto" }).first().fill("306");
+  await expect(tarjetas).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 3, name: /Taco 306/ })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Buscar modelo o producto" }).first().fill("");
+
+  // se muestran por lotes de 24: el total real es el conteo que se lee en pantalla
+  const leerTotal = async () =>
+    Number((await page.getByText(/^\d+ productos?$/).first().innerText()).split(" ")[0]);
+  const total = await leerTotal();
+  expect(total).toBeGreaterThan(24);
+  expect(await tarjetas.count()).toBe(24);
+  await page.getByRole("button", { name: /^Pegamentos/ }).first().click();
+  await expect(page.getByRole("heading", { level: 2, name: "Pegamentos" })).toBeVisible();
+  await expect(page).toHaveURL(/cat=pegamentos/);
+  expect(await tarjetas.count()).toBeGreaterThan(0);
+  expect(await leerTotal()).toBeLessThan(total);
+});
+
+test("armar docena: el botón de la barra deja elegir tacos, plataformas o falsas", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Armar docena" }).click();
+  await expect(page).toHaveURL(/\/armar$/);
+  await expect(page.getByRole("heading", { name: "¿Qué vas a armar?" })).toBeVisible();
+  await page.getByRole("link", { name: /Plataformas/ }).click();
+  await expect(page).toHaveURL(/\/catalogo\?cat=plataformas/);
+});
+
+test("producto con foto: taco-544", async ({ page }) => {
+  await page.goto("/producto/taco-544");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("544");
+  await expect(page.getByText(/S\/\s?\d|Por confirmar|Precio por confirmar/).first()).toBeVisible();
+  // el cliente nunca debe ver un marcador interno entre corchetes
+  await expect(page.getByText(/\[S\//)).toHaveCount(0);
+});
+
+test("armar una docena y subir el contador del carrito", async ({ page }) => {
+  await page.goto("/producto/taco-544");
+  await expect(page.getByRole("link", { name: "Ver mi pedido, vacío" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Faltan 12 pares/ })).toBeVisible();
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await expect(page.getByRole("progressbar", { name: "Pares de la docena" })).toHaveAttribute("aria-valuenow", "12");
+  await page.getByRole("button", { name: /^Agregar a mi pedido/ }).click();
+  await expect(page.getByText("1 docena agregada a tu pedido")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver mi pedido, 1 producto" })).toBeVisible();
+});
+
+test("50 docenas iguales desde el mismo armador, en una sola línea del pedido", async ({ page }) => {
+  await page.goto("/producto/taco-544");
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await page.getByLabel("¿Cuántas docenas iguales?").fill("50");
+  await expect(page.getByText("50 docenas = 600 pares")).toBeVisible();
+  await page.getByRole("button", { name: /^Agregar 50 docenas a mi pedido/ }).click();
+  await expect(page.getByText("50 docenas agregadas a tu pedido")).toBeVisible();
+  await page.getByRole("link", { name: "Ir a mi pedido" }).click();
+  await expect(page.getByText(/50 docenas, cada una/)).toBeVisible();
+});
+
+test("pedido: errores accesibles y confirmación con código", async ({ page }) => {
+  await agregarDocena(page);
+  await page.getByRole("link", { name: "Ir a mi pedido" }).click();
+  await expect(page).toHaveURL(/\/pedido$/);
+
+  await page.getByRole("button", { name: "Confirmar pedido" }).click();
+  const nombre = page.getByLabel("Tu nombre");
+  const telefono = page.getByLabel("Tu celular");
+  await expect(nombre).toHaveAttribute("aria-invalid", "true");
+  await expect(telefono).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#error-nombre")).toBeVisible();
+  await expect(page.locator("#error-telefono")).toBeVisible();
+  await expect(nombre).toHaveAttribute("aria-describedby", "error-nombre");
+
+  await nombre.fill("Prueba E2E");
+  await expect(page.locator("#error-nombre")).toHaveCount(0);
+  await telefono.fill("900000000");
+  await page.getByRole("button", { name: "Confirmar pedido" }).click();
+
+  await expect(page.getByRole("heading", { name: "¡Recibimos tu pedido!" })).toBeVisible();
+  await expect(page.getByText("Tu código de pedido")).toBeVisible();
+  const codigo = page.getByText("Tu código de pedido").locator("xpath=following-sibling::p[1]");
+  await expect(codigo).toHaveText(/\S{4,}/);
+});
+
+for (const ruta of ["/", "/catalogo"]) {
+  test(`móvil 375x812: ${ruta} no desborda horizontalmente`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const page = await ctx.newPage();
+    await page.goto(ruta);
+    await expect(page.getByRole("link", { name: /Ver mi pedido/ }).first()).toBeVisible();
+    const { scroll, ancho } = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      ancho: window.innerWidth,
+    }));
+    expect(scroll).toBeLessThanOrEqual(ancho);
+    await ctx.close();
+  });
+}
+
+test("panel sin sesión no muestra pedidos", async ({ page }) => {
+  await page.goto("/panel");
+  // con clave configurada pide clave; si no, avisa que no está activado. En ambos casos sin pedidos.
+  const pideClave = page.getByLabel("Clave");
+  const inactivo = page.getByRole("heading", { name: "El panel todavía no está activado" });
+  await expect(pideClave.or(inactivo)).toBeVisible();
+  await expect(page.getByText("Prueba E2E")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Pedidos/ })).toHaveCount(0);
+});
+
+test("falsa: tallas 5 a 9 (y 3 donde existía), nota de pares completos y serie normal", async ({ page }) => {
+  await page.goto("/producto/falsa-plastitak-cerrada");
+  await expect(page.getByText("Cada talla cuenta pares completos: izquierda y derecha.")).toBeVisible();
+  for (const t of [3, 5, 6, 7, 8, 9]) {
+    await expect(page.getByRole("group", { name: new RegExp(`^Talla ${t},`) })).toBeVisible();
+  }
+  await expect(page.getByRole("group", { name: /^Talla 4,/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await expect(page.getByRole("progressbar", { name: "Pares de la docena" })).toHaveAttribute("aria-valuenow", "12");
+
+  await page.goto("/producto/falsa-varesina");
+  await expect(page.getByRole("group", { name: /^Talla 6,/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Talla 3,/ })).toHaveCount(0);
+});
+
+test("plataforma: serie normal y nota de pares completos; el taco no lleva la nota", async ({ page }) => {
+  await page.goto("/producto/plataforma-pl-03");
+  await expect(page.getByText("Cada talla cuenta pares completos: izquierda y derecha.")).toBeVisible();
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await expect(page.getByRole("progressbar", { name: "Pares de la docena" })).toHaveAttribute("aria-valuenow", "12");
+  await page.goto("/producto/taco-544");
+  await expect(page.getByText("Cada talla cuenta pares completos")).toHaveCount(0);
+});
+
+test("huella: elegir marca y docenas, y verlas en el pedido", async ({ page }) => {
+  await page.route("**/api/marcas", (r) => r.fulfill({ json: { marcas: ["Marca Uno", "Marca Dos"] } }));
+  await page.goto("/producto/huella-negra-cuadrada");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Huella negra cuadrada");
+  const marca = page.getByLabel("Marca", { exact: true });
+  await expect(marca.locator("option")).toHaveText(["Elige una marca", "Marca Uno", "Marca Dos", "Sin preferencia de marca"]);
+
+  // sin marca no se agrega
+  await page.getByRole("button", { name: "Elige una marca" }).click();
+  await expect(page.getByText("Elige una marca para continuar.")).toBeVisible();
+  await expect(marca).toHaveAttribute("aria-invalid", "true");
+
+  await marca.selectOption("Marca Dos");
+  const mas = page.getByRole("button", { name: /^Agregar una docena de/ });
+  expect((await mas.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await mas.click();
+  await page.getByRole("button", { name: "Agregar a mi pedido" }).click();
+  await expect(page.getByText("2 docenas agregadas a tu pedido")).toBeVisible();
+
+  await page.getByRole("link", { name: "Ir a mi pedido" }).click();
+  await expect(page.getByText("Marca: Marca Dos")).toBeVisible();
+  await expect(page.getByText("docenas", { exact: true }).first()).toBeVisible();
+});
+
+test("huella sin marcas cargadas: lo dice y permite sin preferencia", async ({ page }) => {
+  await page.route("**/api/marcas", (r) => r.fulfill({ json: { marcas: [] } }));
+  await page.goto("/producto/huella-camel-cuadrada");
+  await expect(page.getByText(/Todavía no hay marcas cargadas/)).toBeVisible();
+  await expect(page.getByLabel("Marca", { exact: true })).toHaveValue("Sin preferencia de marca");
+  await page.getByRole("button", { name: "Agregar a mi pedido" }).click();
+  await expect(page.getByText("1 docena agregada a tu pedido")).toBeVisible();
+});
+
+test("huella: el pedido llega al servidor con la marca y la API rechaza una huella sin marca", async ({ page, request }) => {
+  const base = { nombre: "Prueba E2E", telefono: "900000000", entrega: "recojo", pago: "yape" };
+  const sinMarca = await request.post("/api/pedidos", {
+    data: { ...base, lineas: [{ slug: "huella-negra-cuadrada", cantidad: 1 }] },
+  });
+  expect(sinMarca.status()).toBe(422);
+  const ok = await request.post("/api/pedidos", {
+    data: { ...base, lineas: [{ slug: "huella-negra-cuadrada", cantidad: 2, marca: "Marca Uno" }] },
+  });
+  expect(ok.status()).toBe(201);
+  const marcas = await (await page.request.get("/api/marcas")).json();
+  expect(Array.isArray(marcas.marcas)).toBe(true);
+});

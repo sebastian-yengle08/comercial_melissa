@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { nombreProducto, nombreUnidad, obtenerProducto } from "@/data/muestras";
 import { etiquetaTapilla } from "@/domain/docena";
 import {
   ESTADOS,
@@ -40,7 +40,11 @@ export function PanelPedidos() {
   const [mensaje, setMensaje] = useState("");
   const [ocupado, setOcupado] = useState<string | null>(null);
 
+  // sube con cada cambio local: una lectura que empezó antes llegaría vieja y pisaría el cambio
+  const cambios = useRef(0);
+
   const cargar = useCallback(async () => {
+    const inicio = cambios.current;
     try {
       const res = await fetch("/api/panel/pedidos", { cache: "no-store" });
       if (res.status === 401) {
@@ -49,9 +53,11 @@ export function PanelPedidos() {
       }
       const datos = await res.json();
       if (!res.ok) throw new Error(datos.error);
+      if (inicio !== cambios.current) return;
       setPedidos(datos.pedidos);
       setModo(datos.modo);
-      setMensaje("");
+      // solo se retira el aviso de error; el "Pedido X: …" no se borra en cada sondeo
+      setMensaje((m) => (m.startsWith("No pudimos actualizar") ? "" : m));
     } catch {
       setMensaje("No pudimos actualizar los pedidos. Reintentaremos en un momento.");
     }
@@ -68,6 +74,7 @@ export function PanelPedidos() {
   async function avanzar(p: PedidoGuardado) {
     const sig = siguienteEstado(p.estado);
     if (!sig || ocupado) return;
+    cambios.current += 1;
     setOcupado(p.codigo);
     try {
       const res = await fetch(`/api/panel/pedidos/${p.codigo}`, {
@@ -85,6 +92,7 @@ export function PanelPedidos() {
         await cargar();
         return;
       }
+      cambios.current += 1;
       setPedidos((ps) => ps?.map((x) => (x.codigo === p.codigo ? datos.pedido : x)) ?? ps);
       setMensaje(`Pedido ${p.codigo}: ${ETIQUETA_ESTADO[sig]}.`);
     } catch {
@@ -143,7 +151,7 @@ export function PanelPedidos() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-2xl">{p.codigo}</h2>
-                  <p className="text-[13px] text-suave">{fechaLima(p.creado)}</p>
+                  <p className="text-[14px] text-suave">{fechaLima(p.creado)}</p>
                 </div>
                 <span className="rounded-full bg-vino-10 px-3 py-1 text-sm font-bold text-vino">
                   {ETIQUETA_ESTADO[p.estado]}
@@ -171,10 +179,11 @@ export function PanelPedidos() {
                       <span className="text-suave">
                         {" — "}
                         {l.composicion && prod?.eje
-                          ? `1 docena: ${fraseComposicion(l.composicion, prod.eje, { conTotal: prod.eje === "talla" })}${
+                          ? `${l.cantidad} ${l.cantidad === 1 ? "docena" : "docenas"}: ${fraseComposicion(l.composicion, prod.eje, { conTotal: prod.eje === "talla" })}${
                               l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                             }`
-                          : `${l.cantidad} ${prod?.unidadVenta === "plancha" ? (l.cantidad === 1 ? "plancha" : "planchas") : l.cantidad === 1 ? "unidad" : "unidades"}`}
+                          : nombreUnidad(prod?.unidadVenta ?? "unidad", l.cantidad)}
+                        {l.marca ? ` · marca ${l.marca}` : ""}
                       </span>
                     </li>
                   );
@@ -183,7 +192,7 @@ export function PanelPedidos() {
 
               <p className="flex items-baseline justify-between border-t border-linea pt-3">
                 <span className="text-sm font-semibold text-suave">Total</span>
-                <span className="font-display text-2xl">{formatearSoles(p.totalCentimos, "Por confirmar")}</span>
+                <span className="font-display text-2xl tabular-nums">{formatearSoles(p.totalCentimos, "Por confirmar")}</span>
               </p>
 
               {siguienteEstado(p.estado) ? (

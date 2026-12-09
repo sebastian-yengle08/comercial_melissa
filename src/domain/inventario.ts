@@ -72,3 +72,8 @@ export function totalesPorProducto(lineas: readonly CantidadPedida[]): CantidadP
   for (const l of lineas) m.set(l.slug, (m.get(l.slug) ?? 0) + l.cantidad);
   return [...m].map(([slug, cantidad]) => ({ slug, cantidad }));
 }
+
+/** Lo único de las marcas que ve el público: sus nombres, ordenados. Sin ids ni cantidades. */
+export function nombresDeMarcas(marcas: readonly Item[]): string[] {
+  return marcas.map((m) => m.nombre).sort((a, b) => a.localeCompare(b, "es"));
+}
