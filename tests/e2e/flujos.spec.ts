@@ -30,12 +30,27 @@ test("catálogo: listado, buscador y categorías", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 3, name: /Taco 306/ })).toBeVisible();
   await page.getByRole("searchbox", { name: "Buscar modelo o producto" }).first().fill("");
 
-  const total = await tarjetas.count();
+  // se muestran por lotes de 24: el total real es el conteo que se lee en pantalla
+  const leerTotal = async () =>
+    Number((await page.getByText(/^\d+ productos?$/).first().innerText()).split(" ")[0]);
+  const total = await leerTotal();
+  expect(total).toBeGreaterThan(24);
+  expect(await tarjetas.count()).toBe(24);
   await page.getByRole("button", { name: /^Pegamentos/ }).first().click();
   await expect(page.getByRole("heading", { level: 2, name: "Pegamentos" })).toBeVisible();
-  const filtradas = await tarjetas.count();
-  expect(filtradas).toBeGreaterThan(0);
-  expect(filtradas).toBeLessThan(total);
+  await expect(page).toHaveURL(/cat=pegamentos/);
+  expect(await tarjetas.count()).toBeGreaterThan(0);
+  expect(await leerTotal()).toBeLessThan(total);
+});
+
+test("armar docena: el botón de la barra deja elegir tacos, plataformas o falsas", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Armar docena" }).click();
+  await expect(page).toHaveURL(/\/armar$/);
+  await expect(page.getByRole("heading", { name: "¿Qué vas a armar?" })).toBeVisible();
+  await page.getByRole("link", { name: /Plataformas/ }).click();
+  await expect(page).toHaveURL(/\/catalogo\?cat=plataformas/);
 });
 
 test("producto con foto: taco-544", async ({ page }) => {

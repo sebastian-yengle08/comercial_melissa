@@ -26,6 +26,9 @@ export default async function PaginaCatalogo({
             <h1 className="entra text-[38px] leading-[1.05] md:text-6xl">Catálogo</h1>
             <p className="entra mt-2 text-[16px] text-suave" style={{ "--i": 1 } as React.CSSProperties}>
               Todo lo que lleva tu zapato, por docena, plancha o unidad.
+              {PRODUCTOS.some((p) => p.precioCentimos == null)
+                ? " Te confirmamos el precio al recibir tu pedido, antes de pagar."
+                : ""}
             </p>
           </div>
         </div>

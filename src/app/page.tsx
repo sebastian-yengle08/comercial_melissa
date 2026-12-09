@@ -4,12 +4,11 @@ import { Cabecera } from "@/components/Cabecera";
 import { GlifoProducto } from "@/components/GlifoProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
-import { ZapatoEnCapas } from "@/components/ZapatoEnCapas";
 import { CATEGORIAS, PRODUCTOS } from "@/data/muestras";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
 
 const PASOS = [
-  { n: "1", titulo: "Elige", texto: "Modelo, medida y precio a la vista." },
+  { n: "1", titulo: "Elige", texto: "Modelo y medida a la vista. El precio te lo confirmamos antes de pagar." },
   { n: "2", titulo: "Arma tu docena", texto: "Serie normal con un toque, o par por par." },
   { n: "3", titulo: "Paga y recoge", texto: "Yape o transferencia. Te avisamos cuando esté listo." },
 ] as const;
@@ -117,7 +116,7 @@ export default function Inicio() {
         <section aria-label="Cómo se compra" className="relative z-10 -mt-9 px-5 md:-mt-10">
           <ul
             role="list"
-            className="mx-auto grid max-w-[1100px] grid-cols-2 gap-x-3 gap-y-5 rounded-[28px] border border-white/70 bg-white/95 px-5 py-5 shadow-[0_24px_50px_-24px_rgb(28_25_23/0.45)] md:grid-cols-4 md:rounded-full md:px-10 md:py-4"
+            className="mx-auto grid max-w-[1100px] grid-cols-2 gap-x-3 gap-y-5 rounded-[28px] border border-dashed border-beige/50 bg-[var(--color-tarjeta)] px-5 py-5 shadow-[0_24px_50px_-24px_rgb(42_26_17/0.5)] md:grid-cols-4 md:rounded-full md:px-10 md:py-4"
           >
             {BENEFICIOS.map((b) => (
               <li key={b.titulo} className="flex items-center gap-3">
@@ -133,7 +132,7 @@ export default function Inicio() {
                 </svg>
                 <span className="min-w-0">
                   <span className="block text-[15px] font-semibold leading-tight tabular-nums">{b.titulo}</span>
-                  <span className="mt-0.5 block text-[14px] leading-tight text-suave">{b.texto}</span>
+                  <span className="mt-0.5 hidden text-[14px] leading-tight text-suave md:block">{b.texto}</span>
                 </span>
               </li>
             ))}
@@ -161,7 +160,7 @@ export default function Inicio() {
                     <span className="block font-display text-[20px] leading-none">{a.texto}</span>
                     <span className="mt-1 block text-[14px] text-suave">{a.n} productos</span>
                   </span>
-                  <span aria-hidden="true" className="font-bold text-[var(--cat)]">
+                  <span aria-hidden="true" className="font-bold text-vino">
                     →
                   </span>
                 </div>
@@ -192,14 +191,6 @@ export default function Inicio() {
           </section>
         ))}
 
-        {/* Capa por capa */}
-        <section aria-labelledby="capas" className="mx-auto max-w-[1180px] px-5 py-14 md:py-20">
-          <h2 id="capas" className="mb-8 text-[clamp(30px,4vw,44px)] leading-tight">
-            Lo que lleva tu zapato, capa por capa.
-          </h2>
-          <ZapatoEnCapas />
-        </section>
-
         {/* Cómo comprar */}
         <section id="como-comprar" aria-labelledby="como" className="fondo-arena scroll-mt-16 border-t border-linea">
           <div className="mx-auto grid max-w-[1180px] items-center gap-8 px-5 py-14 md:grid-cols-2 md:gap-12 md:py-20">
@@ -229,7 +220,7 @@ export default function Inicio() {
                   </li>
                 ))}
               </ol>
-              <Link href="/catalogo?cat=tacos" className="btn btn-lg btn-vino mt-6">
+              <Link href="/armar" className="btn btn-lg btn-vino mt-6">
                 Armar mi docena
               </Link>
             </div>

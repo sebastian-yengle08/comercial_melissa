@@ -43,17 +43,26 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
         )}
         <h3 className="line-clamp-2 break-words font-display text-[21px] leading-[1.05]">{nombre}</h3>
         <p className="line-clamp-2 text-[14px] leading-snug text-suave">{producto.detalle}</p>
-        <p className="text-base font-bold">
-          {producto.precioCentimos == null ? <span className="text-[15px] font-semibold text-suave">Precio por confirmar</span> : precio}
-          {porDocena ? <span className="block text-[14px] font-semibold text-suave">por docena</span> : null}
-        </p>
+        {producto.precioCentimos == null && !porDocena ? null : (
+          <p className="text-base font-bold">
+            {producto.precioCentimos == null ? null : precio}
+            {porDocena ? <span className="block text-[14px] font-semibold text-suave">por docena</span> : null}
+          </p>
+        )}
         {agotado ? (
           <p className="btn btn-suave mt-auto !px-3 !font-bold text-suave">
             Agotado por ahora
           </p>
         ) : porDocena ? (
-          <Link href={`/producto/${producto.slug}`} className="btn btn-vino mt-auto !px-3">
+          // toda la tarjeta es el enlace: un texto basta, no un botón pesado repetido en cada tarjeta
+          <Link
+            href={`/producto/${producto.slug}`}
+            className="mt-auto inline-flex min-h-11 items-center font-bold text-vino after:absolute after:inset-0"
+          >
             {producto.categoria === "huellas" ? "Elegir marca" : "Armar docena"}
+            <span aria-hidden="true" className="ml-1.5">
+              →
+            </span>
           </Link>
         ) : (
           <BotonAgregar slug={producto.slug} nombre={nombre} />

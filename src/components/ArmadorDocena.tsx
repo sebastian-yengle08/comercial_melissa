@@ -99,7 +99,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
       {/* Barra superior: atrás, título, bolsa */}
       <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-5 pt-4">
         <Link
-          href="/catalogo"
+          href={`/catalogo?cat=${producto.categoria}`}
           aria-label="Volver al catálogo"
           className="btn !min-h-11 !w-11 !p-0 border border-tinta/20"
         >
@@ -145,7 +145,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               alt={nombre}
               categoria={producto.categoria}
               prioridad
-              className="mt-4 h-[230px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
+              className="mt-4 h-[150px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
             />
           )}
 
@@ -242,6 +242,41 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           )}
 
           {esTaco ? (
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-[14px] font-bold">Tapilla</legend>
+              <div className="flex gap-2">
+                {TAPILLAS.filter((t) => t.id !== "otra").map((t) => {
+                  const on = t.id === tapilla;
+                  return (
+                    <label
+                      key={t.id}
+                      className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] text-sm font-semibold transition-[transform,background-color,border-color] duration-150 active:scale-[0.97] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vino ${
+                        on ? "border-vino bg-vino-10" : "border-linea bg-tarjeta"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="tapilla"
+                        value={t.id}
+                        checked={on}
+                        onChange={() => setTapilla(t.id)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-[4px] border-[1.5px] border-tinta"
+                        style={{ background: t.color }}
+                      />
+                      {on ? <IconoCheck size={16} /> : null}
+                      {t.etiqueta}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ) : null}
+
+          {esTaco ? (
             <div className="mt-4">
               <h2 className="mb-2 font-sans text-[14px] font-bold tracking-normal">
                 O elige una docena ya armada
@@ -319,40 +354,6 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             })}
           </ul>
 
-          {esTaco ? (
-            <fieldset className="mt-5">
-              <legend className="mb-2 text-[14px] font-bold">Tapilla</legend>
-              <div className="flex gap-2">
-                {TAPILLAS.map((t) => {
-                  const on = t.id === tapilla;
-                  return (
-                    <label
-                      key={t.id}
-                      className={`flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] text-sm font-semibold transition-[transform,background-color,border-color] duration-150 active:scale-[0.97] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vino ${
-                        on ? "border-vino bg-vino-10" : "border-linea bg-tarjeta"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="tapilla"
-                        value={t.id}
-                        checked={on}
-                        onChange={() => setTapilla(t.id)}
-                        className="sr-only"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="h-4 w-4 rounded-[4px] border-[1.5px] border-tinta"
-                        style={{ background: t.color }}
-                      />
-                      {on ? <IconoCheck size={16} /> : null}
-                      {t.etiqueta}
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          ) : null}
         </section>
 
         {/* Resumen y acción */}
@@ -373,11 +374,14 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               <p className="mb-2 flex items-center gap-2 text-[15px] font-bold" style={{ color: "var(--color-exito)" }}>
                 <IconoCheck size={18} />1 docena agregada a tu pedido
               </p>
-              <div className="flex gap-2">
-                <button type="button" onClick={armarOtra} className="btn btn-borde flex-1">
-                  Armar otra
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={armarOtra} className="btn btn-borde">
+                  Armar otra igual
                 </button>
-                <Link href="/pedido" className="btn btn-vino flex-1">
+                <Link href={`/catalogo?cat=${producto.categoria}`} className="btn btn-borde">
+                  Seguir comprando
+                </Link>
+                <Link href="/pedido" className="btn btn-vino col-span-2">
                   Ir a mi pedido
                 </Link>
               </div>

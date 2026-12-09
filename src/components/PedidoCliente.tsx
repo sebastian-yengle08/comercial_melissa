@@ -14,7 +14,7 @@ import {
   type ErroresPedido,
   type Pago,
 } from "@/domain/pedido";
-import { formatearSoles, subtotalLinea, totalPedido } from "@/domain/precios";
+import { formatearSoles, PRECIO_PENDIENTE, subtotalLinea, totalPedido } from "@/domain/precios";
 import {
   agregarAlCarrito,
   cambiarCantidad,
@@ -226,7 +226,7 @@ export function PedidoCliente() {
                 <p className="break-words font-display text-xl leading-tight">{nombreProd}</p>
                 {detalle && <p className="mt-0.5 text-[14px] text-suave">{detalle}</p>}
                 <p className="mt-1 text-sm font-bold tabular-nums">
-                  {formatearSoles(subtotalLinea(p.precioCentimos, n))}
+                  {formatearSoles(subtotalLinea(p.precioCentimos, n), PRECIO_PENDIENTE)}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2" role="group" aria-label={`Cantidad de ${nombreProd}`}>

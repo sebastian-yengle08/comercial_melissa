@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { urlWhatsApp } from "@/lib/config";
-import { IconoBolsa, IconoChat, IconoCuadricula } from "./Iconos";
+import { IconoBolsa, IconoChat, IconoCuadricula, IconoMas } from "./Iconos";
 
 /** Navegación inferior, solo en celular. */
 export function NavInferior() {
@@ -30,6 +30,7 @@ export function NavInferior() {
       className="fixed inset-x-0 bottom-0 z-30 flex h-[72px] items-center justify-around border-t border-linea bg-tarjeta pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {item("/catalogo", "Catálogo", <IconoCuadricula />)}
+      {item("/armar", "Armar", <IconoMas />)}
       {item("/pedido", "Mi pedido", <IconoBolsa />)}
       {wa ? (
         <a

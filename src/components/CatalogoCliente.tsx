@@ -20,6 +20,8 @@ const CATEGORIAS: Array<{ id: Filtro; etiqueta: string }> = [
   ...CATEGORIAS_BASE,
 ];
 
+const LOTE = 24;
+
 const sinTildes = (s: string) =>
   s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
@@ -34,6 +36,17 @@ export function CatalogoCliente({
   const [consulta, setConsulta] = useState("");
   const [unidad, setUnidad] = useState<"todas" | UnidadVenta>("todas");
 
+  /** La categoría queda en la dirección: al volver desde un producto se conserva. */
+  function elegirCategoria(c: Filtro) {
+    setCategoria(c);
+    window.history.replaceState(null, "", c === "todos" ? "/catalogo" : `/catalogo?cat=${c}`);
+  }
+  function quitarFiltros() {
+    elegirCategoria("todos");
+    setConsulta("");
+    setUnidad("todas");
+  }
+
   const visibles = useMemo(() => {
     const q = sinTildes(consulta.trim());
     return productos.filter((p) => {
@@ -43,6 +56,12 @@ export function CatalogoCliente({
       return sinTildes(`${nombreProducto(p)} ${p.detalle}`).includes(q);
     });
   }, [productos, categoria, consulta, unidad]);
+
+  // Se muestran por lotes: 209 tarjetas de una vez son una página de 33 000 px.
+  // Al cambiar cualquier filtro el lote vuelve a empezar (la clave deja de coincidir).
+  const clave = `${categoria}|${consulta}|${unidad}`;
+  const [vista, setVista] = useState({ clave, n: LOTE });
+  const mostrados = vista.clave === clave ? vista.n : LOTE;
 
   // Conteos reales para el panel de filtros (cada filtro cuenta con los otros ya aplicados)
   const porCategoria = useMemo(() => {
@@ -84,7 +103,7 @@ export function CatalogoCliente({
         Buscar modelo o producto
       </label>
       <div
-        className="flex h-[48px] items-center gap-2.5 rounded-[12px] border border-borde-campo bg-white px-3.5 focus-within:border-vino focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vino"
+        className="flex h-[48px] items-center gap-2.5 rounded-[12px] border border-borde-campo bg-[var(--color-tarjeta)] px-3.5 focus-within:border-vino focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-vino"
       >
         <IconoBuscar className="shrink-0 text-suave" />
         <input
@@ -122,7 +141,7 @@ export function CatalogoCliente({
                       <button
                         type="button"
                         aria-pressed={activa}
-                        onClick={() => setCategoria(c.id)}
+                        onClick={() => elegirCategoria(c.id)}
                         className={`${c.id === "todos" ? "" : `cat-${c.id}`} flex min-h-11 w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[15px] transition-colors duration-150 ${
                           activa ? "bg-vino font-semibold text-white" : "hover:bg-tinta/[0.06]"
                         }`}
@@ -168,13 +187,25 @@ export function CatalogoCliente({
                 type="button"
                 className={`chip gap-2 ${c.id === "todos" ? "" : `cat-${c.id}`}`}
                 aria-pressed={categoria === c.id}
-                onClick={() => setCategoria(c.id)}
+                onClick={() => elegirCategoria(c.id)}
               >
                 {c.id !== "todos" && <span aria-hidden="true" className="punto-cat" />}
                 {c.etiqueta}
               </button>
             ))}
           </div>
+          {unidades.length > 1 && (
+            <div role="group" aria-label="Se vende por" className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5 pb-3.5 lg:hidden">
+              <button type="button" className="chip" aria-pressed={unidad === "todas"} onClick={() => setUnidad("todas")}>
+                Todas
+              </button>
+              {unidades.map(([u, n]) => (
+                <button key={u} type="button" className="chip" aria-pressed={unidad === u} onClick={() => setUnidad(u)}>
+                  {ETIQUETA_UNIDAD[u]} <span className="ml-1.5 text-[14px] opacity-70">{n}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Barra de resultados */}
           <div className="flex items-baseline justify-between gap-3 border-b border-linea pb-3 lg:pt-1">
@@ -189,16 +220,39 @@ export function CatalogoCliente({
           </p>
 
           {visibles.length > 0 ? (
-            <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-              {visibles.map((p, i) => (
-                <TarjetaProducto key={p.slug} producto={p} indice={i} />
-              ))}
-            </div>
+            <>
+              <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+                {visibles.slice(0, mostrados).map((p, i) => (
+                  <TarjetaProducto key={p.slug} producto={p} indice={i} />
+                ))}
+              </div>
+              {visibles.length > mostrados && (
+                <div className="mt-6 text-center">
+                  <button
+                    type="button"
+                    className="btn btn-borde btn-lg"
+                    onClick={() => setVista({ clave, n: mostrados + LOTE })}
+                  >
+                    Ver {Math.min(LOTE, visibles.length - mostrados)} más
+                  </button>
+                  <p className="mt-2 text-[14px] tabular-nums text-suave">
+                    Mostrando {mostrados} de {visibles.length}
+                  </p>
+                </div>
+              )}
+            </>
           ) : (
             <div className="mt-5 rounded-[12px] border border-dashed border-linea p-6 text-center text-sm text-suave">
-              <p>No hay productos con eso todavía. Prueba con otra categoría.</p>
+              <p>
+                {consulta.trim()
+                  ? `No hay productos para “${consulta.trim()}” con estos filtros.`
+                  : "No hay productos con estos filtros todavía."}
+              </p>
+              <button type="button" onClick={quitarFiltros} className="btn btn-borde mt-4">
+                Quitar filtros
+              </button>
               {wa ? (
-                <a href={wa} className="btn btn-borde mt-4">
+                <a href={wa} className="btn btn-borde mt-4 ml-2">
                   Pregúntanos por WhatsApp
                 </a>
               ) : null}
