@@ -68,9 +68,12 @@ describe("validarPedido", () => {
     expect(r.ok).toBe(false);
   });
 
-  it("rechaza docenas repetidas en una sola línea y tapillas inventadas", () => {
+  it("acepta varias docenas iguales en una sola línea y rechaza tapillas inventadas", () => {
     const linea = { slug: "taco-329-gucci", composicion: SERIE_NORMAL_TACOS, tapilla: "camel" };
-    expect(validarPedido({ ...base, lineas: [{ ...linea, cantidad: 2 }] }, obtenerProducto).ok).toBe(false);
+    const r = validarPedido({ ...base, lineas: [{ ...linea, cantidad: 50 }] }, obtenerProducto);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.pedido.lineas[0].cantidad).toBe(50);
+    expect(validarPedido({ ...base, lineas: [{ ...linea, cantidad: 0 }] }, obtenerProducto).ok).toBe(false);
     expect(validarPedido({ ...base, lineas: [{ ...linea, cantidad: 1, tapilla: "roja" }] }, obtenerProducto).ok).toBe(false);
   });
 

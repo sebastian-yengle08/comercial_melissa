@@ -72,6 +72,17 @@ test("armar una docena y subir el contador del carrito", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Ver mi pedido, 1 producto" })).toBeVisible();
 });
 
+test("50 docenas iguales desde el mismo armador, en una sola línea del pedido", async ({ page }) => {
+  await page.goto("/producto/taco-544");
+  await page.getByRole("button", { name: "Usar serie normal (un toque)" }).click();
+  await page.getByLabel("¿Cuántas docenas iguales?").fill("50");
+  await expect(page.getByText("50 docenas = 600 pares")).toBeVisible();
+  await page.getByRole("button", { name: /^Agregar 50 docenas a mi pedido/ }).click();
+  await expect(page.getByText("50 docenas agregadas a tu pedido")).toBeVisible();
+  await page.getByRole("link", { name: "Ir a mi pedido" }).click();
+  await expect(page.getByText(/50 docenas, cada una/)).toBeVisible();
+});
+
 test("pedido: errores accesibles y confirmación con código", async ({ page }) => {
   await agregarDocena(page);
   await page.getByRole("link", { name: "Ir a mi pedido" }).click();

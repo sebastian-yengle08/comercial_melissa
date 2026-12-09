@@ -112,11 +112,16 @@ export function useCarrito(): readonly LineaCarrito[] {
 
 export function agregarAlCarrito(linea: Omit<LineaCarrito, "id">) {
   const actuales = leer();
-  // Planchas, unidades y docenas de huella (por marca) se acumulan en una sola línea;
-  // cada docena armada por pares es su propia línea.
-  if (!linea.composicion) {
+  // Planchas, unidades, docenas de huella (por marca) y docenas armadas iguales
+  // (mismo producto, tapilla y composición) se acumulan en una sola línea.
+  {
+    const clave = (c?: Composicion) => JSON.stringify(Object.entries(c ?? {}).sort());
     const existente = actuales.find(
-      (l) => l.slug === linea.slug && !l.composicion && l.marca === linea.marca,
+      (l) =>
+        l.slug === linea.slug &&
+        l.marca === linea.marca &&
+        l.tapilla === linea.tapilla &&
+        clave(l.composicion) === clave(linea.composicion),
     );
     if (existente) {
       guardar(
@@ -133,11 +138,11 @@ export function agregarAlCarrito(linea: Omit<LineaCarrito, "id">) {
   guardar([...actuales, { ...linea, id }]);
 }
 
-/** Sube o baja la cantidad de una línea de planchas o unidades (nunca por debajo de 1). */
+/** Sube o baja la cantidad de una línea (planchas, unidades o docenas; nunca por debajo de 1). */
 export function cambiarCantidad(id: string, delta: number) {
   guardar(
     leer().map((l) =>
-      l.id === id && !l.composicion
+      l.id === id
         ? { ...l, cantidad: Math.max(1, Math.min(tope(l.slug), l.cantidad + delta)) }
         : l,
     ),

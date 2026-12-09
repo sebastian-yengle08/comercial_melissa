@@ -16,14 +16,13 @@ import {
 } from "@/domain/pedido";
 import { formatearSoles, PRECIO_PENDIENTE, subtotalLinea, totalPedido } from "@/domain/precios";
 import {
-  agregarAlCarrito,
   cambiarCantidad,
   quitarDelCarrito,
   useCarrito,
   vaciarCarrito,
   type LineaCarrito,
 } from "@/lib/carrito";
-import { CUENTA_TRANSFERENCIA, YAPE_NUMERO } from "@/lib/config";
+import { CUENTA_TRANSFERENCIA, NEGOCIO, YAPE_NUMERO } from "@/lib/config";
 import { IconoAviso, IconoMas, IconoMenos } from "./Iconos";
 import { ImagenProducto } from "./ImagenProducto";
 
@@ -180,8 +179,8 @@ export function PedidoCliente() {
           const nombreProd = nombreProducto(p);
           const l = ls[0];
           const esDocena = !!l.composicion && !!p.eje;
-          // cada docena es su propia línea en el carrito; aquí las iguales se muestran juntas
-          const n = esDocena ? ls.length : l.cantidad;
+          // las docenas iguales se suman (pedidos viejos pueden traerlas en varias líneas)
+          const n = ls.reduce((suma, x) => suma + x.cantidad, 0);
           const palabra = palabraUnidad(p.unidadVenta, n);
           const singular = palabraUnidad(p.unidadVenta, 1);
           const detalle =
@@ -194,20 +193,14 @@ export function PedidoCliente() {
                 : null;
 
           function menos() {
-            if (esDocena) {
-              if (n === 1) return quitar(ls.map((x) => x.id), nombreProd);
-              quitarDelCarrito(ls[n - 1].id);
-            } else {
-              cambiarCantidad(l.id, -1);
-            }
+            if (n === 1) return quitar(ls.map((x) => x.id), nombreProd);
+            const ultima = ls[ls.length - 1];
+            if (ultima.cantidad > 1) cambiarCantidad(ultima.id, -1);
+            else quitarDelCarrito(ultima.id);
             setAnuncio(`${n - 1} ${palabra} de ${nombreProd}.`);
           }
           function mas() {
-            if (esDocena) {
-              agregarAlCarrito({ slug: l.slug, cantidad: 1, composicion: l.composicion, tapilla: l.tapilla });
-            } else {
-              cambiarCantidad(l.id, 1);
-            }
+            cambiarCantidad(l.id, 1);
             setAnuncio(`${n + 1} ${palabra} de ${nombreProd}.`);
           }
 
@@ -333,7 +326,7 @@ export function PedidoCliente() {
                 marcada={entrega === id}
                 onElegir={() => setEntrega(id)}
                 titulo={ETIQUETA_ENTREGA[id]}
-                nota={id === "recojo" ? "Sin costo, en nuestra tienda" : "Te contactamos para coordinar"}
+                nota={id === "recojo" ? `Sin costo, en ${NEGOCIO.direccion}` : "Delivery: te contactamos para coordinar"}
               />
             ))}
           </div>

@@ -157,8 +157,8 @@ export function validarPedido(
         errores.lineas = "Hay un producto con datos que no corresponden. Revisa tu pedido.";
         break;
       } else if (p.eje) {
-        // cada docena armada es su propia línea: una sola docena, de exactamente 12 pares
-        if (cantidad !== 1 || !validarComposicion(l.composicion, p.valoresEje).ok) {
+        // la línea es una docena de exactamente 12 pares; `cantidad` son docenas iguales (50 docenas = una línea)
+        if (!validarComposicion(l.composicion, p.valoresEje).ok) {
           errores.lineas = `La docena de ${p.modelo || p.slug} no suma 12 pares. Revisa tu pedido.`;
           break;
         }

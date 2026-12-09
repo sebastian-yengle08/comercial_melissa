@@ -22,7 +22,7 @@ const albert = Instrument_Sans({
 export const metadata: Metadata = {
   title: "Consorcio Majoer · Insumos para calzado por docena",
   description:
-    "Tacos, falsas, plataformas, microporoso, cartones y pegamento para calzado. Arma tu docena y recoge en tienda, en El Porvenir, Trujillo.",
+    "Tacos, falsas, plataformas, microporoso, cartones y pegamento para calzado. Arma tu docena y recógela en tienda, en El Porvenir, Trujillo, o pídela por delivery.",
 };
 
 export const viewport: Viewport = {

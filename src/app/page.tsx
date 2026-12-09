@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Cabecera } from "@/components/Cabecera";
-import { GlifoProducto } from "@/components/GlifoProducto";
+import { ImagenProducto } from "@/components/ImagenProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { CATEGORIAS, PRODUCTOS } from "@/data/muestras";
@@ -10,13 +10,19 @@ import { TarjetaProducto } from "@/components/TarjetaProducto";
 const PASOS = [
   { n: "1", titulo: "Elige", texto: "Modelo y medida a la vista. El precio te lo confirmamos antes de pagar." },
   { n: "2", titulo: "Arma tu docena", texto: "Serie normal con un toque, o par por par." },
-  { n: "3", titulo: "Paga y recoge", texto: "Yape o transferencia. Te avisamos cuando esté listo." },
+  { n: "3", titulo: "Paga y recibe", texto: "Yape o transferencia. Recoge en tienda o pide delivery." },
 ] as const;
 
 const CUENTA = new Map<string, number>();
 for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0) + 1);
 
-const ATAJOS = CATEGORIAS.map((c) => ({ cat: c.id, texto: c.etiqueta, n: CUENTA.get(c.id) ?? 0 }));
+const ATAJOS = CATEGORIAS.map((c) => ({
+  cat: c.id,
+  texto: c.etiqueta,
+  n: CUENTA.get(c.id) ?? 0,
+  // la foto real del primer producto que la tiene; sin foto, el dibujo de la categoría
+  foto: PRODUCTOS.find((p) => p.categoria === c.id && p.fotoUrl)?.fotoUrl ?? null,
+}));
 
 const ICONO = {
   catalogo: (
@@ -52,7 +58,7 @@ const BENEFICIOS = [
   { icono: "catalogo", titulo: `${PRODUCTOS.length} productos`, texto: `en ${CATEGORIAS.length} categorías` },
   { icono: "docena", titulo: "12 pares por docena", texto: "Arma la serie o par por par" },
   { icono: "pago", titulo: "Yape o transferencia", texto: "Te avisamos cuando esté listo" },
-  { icono: "tienda", titulo: "Recoge en tienda", texto: "El Porvenir, Trujillo" },
+  { icono: "tienda", titulo: "Tienda o delivery", texto: "Sánchez Carrión 861 A, El Porvenir" },
 ] as const;
 
 /** Las tres categorías que más se arman por docena, con sus primeros modelos. */
@@ -75,12 +81,12 @@ export default function Inicio() {
           {/* En móvil el arte va arriba y se desvanece hacia el texto; en escritorio llena la derecha. */}
           <div className="entra relative aspect-[16/10] w-full md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[72%]">
             <Image
-              src="/hero-taller-marca.webp"
-              alt="Taller de calzado con luz cálida: tacón de aguja, planta con el logo CM, suela, tapas de tacón, calibrador y taco de plataforma sobre la mesa de trabajo, junto al logo de Consorcio Majoer."
+              src="/hero-banco.jpg"
+              alt="Banco de taller de calzado con luz cálida: horma de madera, cinta métrica, tacos y plataformas, plantillas de corcho y retazos de cuero."
               fill
               priority
               sizes="(min-width: 768px) 72vw, 100vw"
-              className="object-cover object-[100%_50%] [mask-image:linear-gradient(to_bottom,#000_58%,transparent)] md:[mask-image:linear-gradient(to_right,transparent_0%,#000_46%)]"
+              className="object-cover object-[75%_50%] [mask-image:linear-gradient(to_bottom,#000_58%,transparent)] md:[mask-image:linear-gradient(to_right,transparent_0%,#000_46%)]"
             />
           </div>
           {/* velo oscuro bajo el texto: asegura el contraste donde el arte aún se ve */}
@@ -98,7 +104,7 @@ export default function Inicio() {
               </h1>
               <p className="entra mt-6 max-w-[470px] text-[18px] leading-relaxed text-claro/90" style={{ "--i": 2 } as React.CSSProperties}>
                 Tacos, falsas, plataformas, huellas, microporoso, cartón y pegamento. Una docena son 12 pares. Paga con Yape o
-                transferencia y recoge en tienda, en El Porvenir, Trujillo.
+                transferencia. Recoge en tienda, en El Porvenir, Trujillo, o pide delivery.
               </p>
               <div className="entra mt-8 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
                 <Link href="/catalogo" className="btn btn-lg bg-oro text-vino">
@@ -152,9 +158,15 @@ export default function Inicio() {
                 style={{ "--i": i % 5 } as React.CSSProperties}
                 className={`cat-${a.cat} revela tarjeta-enlace overflow-hidden border border-linea bg-tarjeta transition-transform duration-200 hover:-translate-y-0.5`}
               >
-                <div className="grid h-[120px] place-items-center bg-[var(--cat-fondo)]">
-                  <GlifoProducto categoria={a.cat} ancho={104} />
-                </div>
+                <ImagenProducto
+                  src={a.foto}
+                  alt={a.texto}
+                  categoria={a.cat}
+                  decorativa
+                  glifo={104}
+                  sizes="(min-width: 768px) 20vw, 50vw"
+                  className="h-[140px] w-full"
+                />
                 <div className="flex items-center justify-between px-3.5 py-3">
                   <span>
                     <span className="block font-display text-[20px] leading-none">{a.texto}</span>

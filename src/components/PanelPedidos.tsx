@@ -179,7 +179,7 @@ export function PanelPedidos() {
                       <span className="text-suave">
                         {" — "}
                         {l.composicion && prod?.eje
-                          ? `1 docena: ${fraseComposicion(l.composicion, prod.eje, { conTotal: prod.eje === "talla" })}${
+                          ? `${l.cantidad} ${l.cantidad === 1 ? "docena" : "docenas"}: ${fraseComposicion(l.composicion, prod.eje, { conTotal: prod.eje === "talla" })}${
                               l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                             }`
                           : nombreUnidad(prod?.unidadVenta ?? "unidad", l.cantidad)}

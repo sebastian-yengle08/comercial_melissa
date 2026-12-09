@@ -18,6 +18,7 @@ import {
   type Composicion,
 } from "@/domain/docena";
 import { fraseComposicion } from "@/domain/frases";
+import { cantidadMaxima } from "@/domain/pedido";
 import { formatearSoles } from "@/domain/precios";
 import { agregarAlCarrito } from "@/lib/carrito";
 import { urlWhatsApp } from "@/lib/config";
@@ -42,6 +43,10 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const serieNormal = serieNormalPara(producto.eje, producto.valoresEje);
 
   const [c, setC] = useState<Composicion>({});
+  // cuántas docenas iguales se piden (50 docenas = una sola línea); el texto se guarda aparte para poder teclearlo
+  const maxDocenas = cantidadMaxima(producto);
+  const [docenasTxt, setDocenasTxt] = useState("1");
+  const docenas = Math.min(maxDocenas, Math.max(1, Number.parseInt(docenasTxt, 10) || 1));
   const [enviando, setEnviando] = useState(false);
   const [agregada, setAgregada] = useState(false);
   const avisoRef = useRef<HTMLDivElement>(null);
@@ -65,7 +70,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
     setEnviando(true); // un doble toque no debe crear dos docenas
     agregarAlCarrito({
       slug: producto.slug,
-      cantidad: 1,
+      cantidad: docenas,
       composicion: c,
       tapilla: esTaco ? tapilla : undefined,
     });
@@ -81,8 +86,15 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
     setEnviando(false);
   }
 
+  function cambiarDocenas(n: number) {
+    setDocenasTxt(String(Math.min(maxDocenas, Math.max(1, n))));
+    setAgregada(false);
+    setEnviando(false);
+  }
+
   function armarOtra() {
     setC({});
+    setDocenasTxt("1");
     setAgregada(false);
     setEnviando(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -363,7 +375,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
         >
           <div className="mb-2 flex items-center justify-between gap-3">
             <p className="flex-1 text-[14px] leading-snug text-suave">
-              {total > 0 ? `1 docena: ${resumen}` : "Elige cómo armar tu docena"}
+              {total > 0
+                ? `${docenas} ${docenas === 1 ? "docena" : "docenas"}: ${resumen}`
+                : "Elige cómo armar tu docena"}
             </p>
             <p className="whitespace-nowrap font-display text-[22px] leading-none tabular-nums">
               {formatearSoles(producto.precioCentimos, "Por confirmar")}
@@ -372,7 +386,8 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           {agregada ? (
             <div ref={avisoRef} tabIndex={-1} role="status" className="outline-none">
               <p className="mb-2 flex items-center gap-2 text-[15px] font-bold" style={{ color: "var(--color-exito)" }}>
-                <IconoCheck size={18} />1 docena agregada a tu pedido
+                <IconoCheck size={18} />
+                {docenas === 1 ? "1 docena agregada" : `${docenas} docenas agregadas`} a tu pedido
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={armarOtra} className="btn btn-borde">
@@ -391,14 +406,59 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               Agotado por ahora
             </button>
           ) : completa ? (
+            <>
+              <div className="mb-2.5 flex items-center justify-between gap-3">
+                <label htmlFor="docenas-iguales" className="text-[15px] font-bold">
+                  ¿Cuántas docenas iguales?
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="contador-btn"
+                    aria-label="Quitar una docena"
+                    aria-disabled={docenas <= 1}
+                    onClick={() => cambiarDocenas(docenas - 1)}
+                  >
+                    <IconoMenos />
+                  </button>
+                  <input
+                    id="docenas-iguales"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={docenasTxt}
+                    onChange={(e) => {
+                      setDocenasTxt(e.target.value.replace(/\D/g, "").slice(0, 3));
+                      setAgregada(false);
+                      setEnviando(false);
+                    }}
+                    onBlur={() => setDocenasTxt(String(docenas))}
+                    aria-describedby="docenas-pares"
+                    className="caja !min-h-11 !w-[72px] text-center font-display text-[22px] tabular-nums"
+                  />
+                  <button
+                    type="button"
+                    className="contador-btn mas"
+                    aria-label="Agregar una docena"
+                    aria-disabled={docenas >= maxDocenas}
+                    onClick={() => cambiarDocenas(docenas + 1)}
+                  >
+                    <IconoMas />
+                  </button>
+                </div>
+              </div>
+              <p id="docenas-pares" className="mb-2.5 text-[14px] tabular-nums text-suave">
+                {docenas} {docenas === 1 ? "docena" : "docenas"} = {docenas * PARES_POR_DOCENA} pares. Máximo {maxDocenas}.
+              </p>
             <button
               type="button"
               onClick={agregarAlPedido}
               disabled={enviando}
               className="btn btn-vino btn-lg w-full"
             >
-              Agregar a mi pedido{esTaco ? ` · tapilla ${tapillaNombre}` : ""}
+              Agregar {docenas === 1 ? "a mi pedido" : `${docenas} docenas a mi pedido`}
+              {esTaco ? ` · tapilla ${tapillaNombre}` : ""}
             </button>
+            </>
           ) : (
             <button type="button" aria-disabled="true" className="btn btn-suave btn-lg w-full">
               {falta === 1 ? "Falta 1 par" : `Faltan ${falta} pares`}
