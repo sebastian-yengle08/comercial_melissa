@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ETIQUETA_UNIDAD, nombreProducto, type Producto } from "@/data/muestras";
 import { formatearSoles } from "@/domain/precios";
+import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { BotonAgregar } from "./BotonAgregar";
 import { ImagenProducto } from "./ImagenProducto";
@@ -64,8 +65,16 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
               →
             </span>
           </Link>
-        ) : (
+        ) : VENTA_EN_LINEA ? (
           <BotonAgregar slug={producto.slug} nombre={nombre} />
+        ) : (
+          <a
+            href={urlWhatsApp(`Hola, quiero consultar por ${nombre}.`) ?? "#"}
+            className="btn btn-vino mt-1"
+          >
+            Consultar
+            <span className="sr-only"> {nombre} por WhatsApp</span>
+          </a>
         )}
       </div>
     </article>

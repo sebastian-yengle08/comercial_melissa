@@ -1,9 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 
-// Sustituta de Sana Sans: grotesca limpia, pesos variables 400–500
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// "Taller de calzado": Fraunces (serifa blanda, como sello sobre cuero) + Instrument Sans.
+// (Se conservan los nombres de variable para no tocar el resto del sistema.)
+const besley = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
+  variable: "--font-besley",
+  display: "swap",
+});
+
+const albert = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-albert",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Consorcio Majoer · Insumos para calzado por docena",
@@ -12,15 +26,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f5f4",
+  themeColor: "#f6efe4",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
-      <body className={inter.variable}>
+    <html lang="es" className={`${besley.variable} ${albert.variable}`}>
+      <body>
         <a href="#contenido" className="saltar">
           Saltar al contenido
         </a>

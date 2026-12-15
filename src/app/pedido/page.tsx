@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { VENTA_EN_LINEA } from "@/lib/config";
 import { Cabecera } from "@/components/Cabecera";
 import { NavInferior } from "@/components/NavInferior";
 import { PedidoCliente } from "@/components/PedidoCliente";
@@ -6,6 +8,8 @@ import { PedidoCliente } from "@/components/PedidoCliente";
 export const metadata: Metadata = { title: "Mi pedido · Consorcio Majoer" };
 
 export default function PaginaPedido() {
+  // sin venta en línea, el pedido se cierra por WhatsApp: no hay carrito que mostrar
+  if (!VENTA_EN_LINEA) redirect("/catalogo");
   return (
     <>
       <Cabecera />

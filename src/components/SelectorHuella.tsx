@@ -6,6 +6,7 @@ import { CATEGORIAS, nombreProducto, type Producto } from "@/data/muestras";
 import { MAX_DOCENAS_HUELLA, SIN_PREFERENCIA_MARCA } from "@/domain/pedido";
 import { formatearSoles } from "@/domain/precios";
 import { agregarAlCarrito } from "@/lib/carrito";
+import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { useMarcas } from "@/lib/marcas";
 import { ContadorCarrito } from "./ContadorCarrito";
@@ -60,7 +61,7 @@ export function SelectorHuella({ producto }: { producto: Producto }) {
           <IconoAtras />
         </Link>
         <p className="font-display text-[22px]">Pedir huella</p>
-        <ContadorCarrito />
+        {VENTA_EN_LINEA ? <ContadorCarrito /> : <span aria-hidden="true" className="w-11" />}
       </div>
 
       <div className="mx-auto w-full max-w-[560px] flex-1 px-5 pb-8 pt-5">
@@ -195,6 +196,17 @@ export function SelectorHuella({ producto }: { producto: Producto }) {
             <button type="button" aria-disabled="true" className="btn btn-suave btn-lg w-full">
               Agotado por ahora
             </button>
+          ) : !VENTA_EN_LINEA && !falta && !cargando ? (
+            <a
+              href={
+                urlWhatsApp(
+                  `Hola, quiero ${docenas === 1 ? "1 docena" : `${docenas} docenas`} de ${nombre}, marca: ${marca}. ¿Me confirman precio y disponibilidad?`,
+                ) ?? "#"
+              }
+              className="btn btn-vino btn-lg w-full"
+            >
+              Pedir por WhatsApp
+            </a>
           ) : (
             <button
               type="button"

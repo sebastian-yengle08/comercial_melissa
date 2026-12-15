@@ -1,28 +1,5 @@
 @import "tailwindcss";
 
-/* Adaptación visual: canvas monocromo y controles de producto inspirados en shadcn. */
-:root {
-  --color-fondo: #f5f5f4; /* lienzo off-white continuo */
-  --color-tinta: #000000;
-  --color-claro: #ffffff;
-  --color-vino: #000000;
-  --color-vino-claro: #313131;
-  --color-vino-oscuro: #000000;
-  --color-beige: #626262;
-  --color-oro: #ffffff;
-  --color-tarjeta: #ffffff;
-  --color-linea: #e6e6e6;
-  --color-suave: #626262; /* tinta atenuada al 60% */
-  --color-ilustracion: #f5f5f5;
-  --color-vino-10: #f5f5f5;
-  --color-vino-20: #e5e5e5;
-  --color-arena: #f5f5f5;
-  --color-vino-lado: #000000;
-  --color-borde-campo: #a3a3a3;
-  --font-display: var(--font-inter), Inter, system-ui, sans-serif;
-  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
-}
-
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
@@ -622,123 +599,6 @@ header.bg-fondo {
   }
 }
 
-/* ── shadcn adaptation ───────────────────────────────────────────────── */
-html {
-  background: #fff;
-  background-attachment: initial;
-}
-
-body {
-  background: #fff;
-}
-
-header.bg-fondo {
-  background: rgb(255 255 255 / 0.94);
-  border-bottom: 1px solid #e5e5e5;
-  backdrop-filter: blur(12px);
-}
-
-.fondo-pie,
-.fondo-marca {
-  background: #000;
-}
-
-.fondo-arena {
-  background: #f5f5f5;
-}
-
-.btn,
-.chip,
-.caja,
-.tarjeta,
-.tarjeta-enlace {
-  border-radius: 10px;
-}
-
-.btn {
-  min-height: 36px;
-  padding-inline: 14px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.btn-lg {
-  min-height: 40px;
-  font-size: 14px;
-}
-
-.btn-vino {
-  background: #000;
-  color: #fafafa;
-  border: 1px solid #000;
-  box-shadow: none;
-}
-
-.btn-vino::before,
-.btn-vino::after,
-.tarjeta::after {
-  display: none;
-}
-
-.btn-borde,
-.btn-suave {
-  border: 1px solid #e5e5e5;
-  background: #f5f5f5;
-  color: #171717;
-}
-
-.tarjeta,
-.bg-tarjeta {
-  background: #fff;
-  border-color: #e5e5e5;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  background-image: none;
-}
-
-.cat-tacos,
-.cat-falsas,
-.cat-plataformas,
-.cat-microporoso,
-.cat-cartones,
-.cat-pegamentos,
-.cat-huellas,
-.cat-bolsas,
-.cat-accesorios,
-.cat-acabados {
-  --cat: #171717;
-  --cat-fondo: #f5f5f5;
-}
-
-.punto-cat {
-  background: #171717;
-}
-
-.fondo-marca::before,
-.fondo-marca::after {
-  display: none;
-}
-
-.shadcn-hero {
-  background: #fff;
-  color: #000;
-}
-
-.shadcn-hero-art {
-  opacity: 0.9;
-  filter: grayscale(1) contrast(1.02);
-}
-
-.shadcn-proof {
-  background: #f5f5f5;
-  border-top: 1px solid #e5e5e5;
-}
-
-@media (min-width: 768px) {
-  .shadcn-hero {
-    min-height: 500px;
-  }
-}
-
 .sin-barra {
   scrollbar-width: none;
 }
@@ -788,78 +648,155 @@ header.bg-fondo {
   border: 1px solid var(--color-linea);
 }
 
-/* ── Sana: cine a volumen de conversación ───────────────────────────────
-   Lienzo off-white, tinta negra, pesos 400–500 y pastillas de tinta.
-   El color vive en las fotos y en los escenarios degradados, no en la interfaz. */
-html,
-body {
-  background: var(--color-fondo);
+/* ── Taller vivo: cuero, caramelo y verde botella, siempre en degradado ───────── */
+
+/* Fondo de cuero: tres luces (caramelo, verde botella, cobre) sobre un degradado oscuro. */
+.cuero {
+  color: var(--color-claro);
+  background:
+    radial-gradient(ellipse 70% 60% at 88% 8%, rgb(217 138 43 / 0.55), transparent 62%),
+    radial-gradient(ellipse 55% 70% at 0% 100%, rgb(31 74 64 / 0.7), transparent 66%),
+    radial-gradient(ellipse 40% 40% at 50% 120%, rgb(166 74 31 / 0.5), transparent 70%),
+    linear-gradient(165deg, #402818 0%, #24160e 52%, #130b07 100%);
 }
-h1,
-h2,
-h3 {
-  font-weight: 450;
-  letter-spacing: -0.015em;
+
+/* Banda de caramelo: del oro claro al cobre. */
+.caramelo {
+  color: #1d130d;
+  background: linear-gradient(105deg, #f7d08a 0%, #f0b45c 28%, #d98a2b 62%, #b8651f 100%);
 }
-header.bg-fondo {
-  background: #fff;
-  border-bottom: 1px solid transparent;
-  backdrop-filter: none;
+
+/* Papel cálido con dos manchas de luz, para las secciones claras. */
+.papel {
+  background:
+    radial-gradient(ellipse 60% 45% at 100% 0%, rgb(240 180 92 / 0.28), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, rgb(31 74 64 / 0.1), transparent 70%),
+    linear-gradient(180deg, #f9f2e6 0%, #f3e8d6 100%);
 }
-/* Acción de tinta: pastilla compacta, texto blanco en frase normal; leve degradado, nunca liso */
-.btn,
-.chip {
-  border-radius: 32px;
+
+/* Texto en oro degradado, para la palabra que se quiere recordar. */
+.texto-oro {
+  background: linear-gradient(100deg, #fbdc9c 0%, #f0b45c 45%, #d98a2b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
 }
-.btn {
-  min-height: 38px;
-  padding: 0 16px;
-  font-size: 14px;
-  font-weight: 500;
-  transition:
-    transform 160ms var(--ease-out),
-    background-color 200ms ease,
-    opacity 200ms ease;
+.texto-cobre {
+  background: linear-gradient(100deg, #b8651f 0%, #a64a1f 60%, #6b2f12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
 }
-.btn-lg {
-  min-height: 44px;
-  font-size: 14px;
+
+/* Botón de oro: acción principal sobre cuero. */
+.btn-oro {
+  color: #1d130d;
+  background: linear-gradient(110deg, #fbdc9c 0%, #f0b45c 45%, #d98a2b 100%);
+  border: 0;
+  box-shadow: 0 10px 28px -10px rgb(240 180 92 / 0.7);
 }
-.btn-vino {
-  background: linear-gradient(170deg, #2b2b2b 0%, #000 70%);
-  border-color: #000;
-}
-.btn-borde,
-.btn-suave {
-  background: rgb(0 0 0 / 0.05);
-  border-color: transparent;
-}
-.caja {
-  border-radius: 12px;
-}
-.tarjeta,
-.tarjeta-enlace {
-  border-radius: 16px;
+.btn-claro {
+  color: var(--color-claro);
+  background: rgb(255 250 242 / 0.08);
+  border: 1.5px solid rgb(255 250 242 / 0.4);
 }
 @media (hover: hover) and (pointer: fine) {
-  .btn-vino:hover:not(:disabled) {
-    filter: none;
-    opacity: 0.6;
+  .btn-oro:hover {
+    filter: brightness(1.06) saturate(1.1);
+  }
+  .btn-claro:hover {
+    background: rgb(255 250 242 / 0.16);
   }
 }
 
-/* Título de película: blanco sobre una sombra radial. La mezcla de diferencia se probó
-   y sobre una foto cargada pierde legibilidad, así que el contraste va por la sombra. */
-.titulo-cine {
-  color: #fff;
-  text-wrap: balance;
+/* Marco de degradado: el contorno va del oro al cuero; el contenido va dentro. */
+.marco-grad {
+  padding: 1.5px;
+  background: linear-gradient(145deg, #f0b45c 0%, #b8651f 45%, #2a1a11 100%);
 }
 
-/* Escenario de demostración: azul pálido con lavanda, rosa y cielo (degradado, sin bordes duros) */
-.marco-pastel {
+/* Arco de escaparate: arriba redondo, abajo casi recto. */
+.arco {
+  border-radius: 999px 999px 28px 28px;
+}
+
+/* Marquesina de categorías */
+@keyframes marquesina {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquesina-pista {
+  display: flex;
+  width: max-content;
+  animation: marquesina 38s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquesina-pista {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+/* Barra superior: papel con un hilo de oro debajo. */
+.barra-superior {
+  background: linear-gradient(180deg, #fbf6ee 0%, #f6efe4 100%);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, #d98a2b 20%, #f0b45c 50%, #d98a2b 80%, transparent) 1;
+}
+
+/* Numeral grande de los pasos */
+.numeral {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100;
+  line-height: 0.85;
+  background: linear-gradient(170deg, #fbdc9c 0%, #f0b45c 40%, #a64a1f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Acción principal: grande, con flecha que avanza al pasar el puntero y se hunde al pulsar. */
+.cta {
+  min-height: 56px;
+  padding: 0 1.75rem;
+  font-size: 16px;
+  gap: 0.75rem;
+}
+.cta::after {
+  content: "→";
+  font-weight: 700;
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover {
+    transform: translateY(-2px);
+  }
+  .cta:hover::after {
+    transform: translateX(4px);
+  }
+  .cta:active {
+    transform: scale(0.97);
+  }
+  /* la foto se acerca un poco dentro de su marco */
+  .zoom-foto img {
+    transition: transform 420ms var(--ease-out);
+  }
+  .zoom-foto:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* Escenario del producto: luz cálida y verde botella detrás de la pieza. */
+.escenario {
   background:
-    radial-gradient(ellipse 60% 70% at 12% 20%, rgb(196 181 253 / 0.65), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 52% 0%, rgb(251 182 206 / 0.6), transparent 70%),
-    radial-gradient(ellipse 55% 70% at 92% 60%, rgb(125 190 255 / 0.55), transparent 70%),
-    #e4ecf8;
+    radial-gradient(ellipse 55% 65% at 30% 25%, rgb(251 220 156 / 0.9), transparent 70%),
+    radial-gradient(ellipse 55% 70% at 85% 80%, rgb(31 74 64 / 0.35), transparent 70%),
+    linear-gradient(150deg, #f6e7cc, #e9cf9f);
 }

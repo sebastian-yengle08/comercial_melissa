@@ -9,6 +9,13 @@ export function urlWhatsApp(mensaje?: string): string | null {
     : `https://wa.me/${WHATSAPP}`;
 }
 
+/**
+ * Por seguridad con los precios, por ahora la página muestra el catálogo y el pedido se cierra
+ * por WhatsApp. Para volver a vender en la página (carrito y pedido), poner
+ * NEXT_PUBLIC_VENTA_EN_LINEA=1.
+ */
+export const VENTA_EN_LINEA = process.env.NEXT_PUBLIC_VENTA_EN_LINEA === "1";
+
 /** Número de Yape de Erika. Vacío hasta que lo entregue: nunca se inventa. */
 export const YAPE_NUMERO = (process.env.NEXT_PUBLIC_YAPE ?? "").replace(/\D/g, "");
 

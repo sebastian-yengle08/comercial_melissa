@@ -1,28 +1,34 @@
 import Link from "next/link";
-import { NEGOCIO, urlWhatsApp } from "@/lib/config";
+import { NEGOCIO, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 
-const enlace = "text-suave transition-colors hover:text-tinta";
+const enlace = "text-claro/70 transition-colors hover:text-oro";
 
-/** Directorio: mismo lienzo, mitad izquierda casi vacía y tres columnas de enlaces a la derecha. */
+/** Pie de cuero: nombre y dirección a la izquierda, tres columnas de enlaces a la derecha. */
 export function Pie() {
-  const wa = urlWhatsApp();
+  const wa = urlWhatsApp("Hola, quiero hacer un pedido.");
   const tel = `tel:+51${NEGOCIO.telefono.replace(/\s/g, "")}`;
   return (
-    <footer className="px-5 pb-[104px] pt-10 md:px-8 md:pb-6">
-      <div className="mx-auto grid max-w-[1496px] gap-10 md:grid-cols-2">
+    <footer className="cuero px-5 pb-[104px] pt-14 md:px-8 md:pb-8">
+      <div className="mx-auto grid max-w-[1320px] gap-12 md:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col justify-between gap-8">
-          <p className="text-[16px] font-medium leading-tight">
-            {NEGOCIO.nombre}
-            <span className="block font-normal text-suave">Insumos para calzado por docena</span>
-          </p>
-          <p className="max-w-[320px] text-[14px] leading-[1.4] text-suave">
-            {NEGOCIO.direccion}. Recoge en tienda o pide delivery.
-          </p>
-        </div>
-        <nav aria-label="Directorio" className="grid grid-cols-3 gap-5 text-[14px] leading-[1.4]">
           <div>
-            <p className="font-medium">Tienda</p>
-            <ul role="list" className="mt-2 flex flex-col gap-2">
+            <p className="font-display text-[30px] leading-[1.05] md:text-[40px]">
+              Consorcio <span className="texto-oro">Majoer</span>
+            </p>
+            <p className="mt-3 max-w-[360px] text-[15px] leading-[1.5] text-claro/70">
+              Insumos para calzado por docena. {NEGOCIO.direccion}.
+            </p>
+          </div>
+          {wa ? (
+            <a href={wa} className="btn btn-oro btn-lg w-fit">
+              Escríbenos por WhatsApp
+            </a>
+          ) : null}
+        </div>
+        <nav aria-label="Directorio" className="grid grid-cols-3 gap-5 text-[15px] leading-[1.4]">
+          <div>
+            <p className="font-semibold text-oro">Tienda</p>
+            <ul role="list" className="mt-3 flex flex-col gap-2.5">
               <li>
                 <Link href="/catalogo" className={enlace}>
                   Catálogo
@@ -33,28 +39,30 @@ export function Pie() {
                   Armar docena
                 </Link>
               </li>
-              <li>
-                <Link href="/pedido" className={enlace}>
-                  Mi pedido
-                </Link>
-              </li>
+              {VENTA_EN_LINEA ? (
+                <li>
+                  <Link href="/pedido" className={enlace}>
+                    Mi pedido
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
           <div>
-            <p className="font-medium">Comprar</p>
-            <ul role="list" className="mt-2 flex flex-col gap-2">
+            <p className="font-semibold text-oro">Pedir</p>
+            <ul role="list" className="mt-3 flex flex-col gap-2.5">
               <li>
                 <Link href="/#como-comprar" className={enlace}>
-                  Cómo comprar
+                  Cómo pedir
                 </Link>
               </li>
-              <li className="text-suave">Yape o transferencia</li>
-              <li className="text-suave">Tienda o delivery</li>
+              <li className="text-claro/70">Por WhatsApp</li>
+              <li className="text-claro/70">Tienda o delivery</li>
             </ul>
           </div>
           <div>
-            <p className="font-medium">Contacto</p>
-            <ul role="list" className="mt-2 flex flex-col gap-2">
+            <p className="font-semibold text-oro">Contacto</p>
+            <ul role="list" className="mt-3 flex flex-col gap-2.5">
               {wa ? (
                 <li>
                   <a href={wa} className={enlace}>
@@ -67,12 +75,13 @@ export function Pie() {
                   {NEGOCIO.telefono}
                 </a>
               </li>
-              <li className="text-suave">El Porvenir, Trujillo</li>
+              <li className="text-claro/70">El Porvenir, Trujillo</li>
             </ul>
           </div>
         </nav>
       </div>
-      <p className="mx-auto mt-10 max-w-[1496px] text-[14px] leading-[1.4] text-suave md:mt-16">
+      <div aria-hidden="true" className="cinta mx-auto mt-12 max-w-[1320px] text-claro/25" />
+      <p className="mx-auto mt-4 max-w-[1320px] text-[14px] leading-[1.4] text-claro/60">
         © {new Date().getFullYear()} {NEGOCIO.nombre} S.A.C.
       </p>
     </footer>

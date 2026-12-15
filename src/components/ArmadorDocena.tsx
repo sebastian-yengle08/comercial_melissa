@@ -21,7 +21,7 @@ import { fraseComposicion } from "@/domain/frases";
 import { cantidadMaxima } from "@/domain/pedido";
 import { formatearSoles } from "@/domain/precios";
 import { agregarAlCarrito } from "@/lib/carrito";
-import { urlWhatsApp } from "@/lib/config";
+import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { ContadorCarrito } from "./ContadorCarrito";
 import { IconoAtras, IconoCheck, IconoMas, IconoMenos } from "./Iconos";
@@ -120,7 +120,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           <IconoAtras />
         </Link>
         <p className="font-display text-[22px]">Armar mi docena</p>
-        <ContadorCarrito />
+        {VENTA_EN_LINEA ? <ContadorCarrito /> : <span aria-hidden="true" className="w-11" />}
       </div>
 
       <div className="mx-auto w-full max-w-[1100px] flex-1 md:grid md:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] md:items-start md:gap-x-12 md:px-5 md:pt-6">
@@ -477,15 +477,28 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               <p id="docenas-pares" className="mb-2.5 text-[14px] tabular-nums text-suave">
                 {docenas} {docenas === 1 ? "docena" : "docenas"} = {docenas * PARES_POR_DOCENA} pares. Máximo {maxDocenas}.
               </p>
-            <button
-              type="button"
-              onClick={agregarAlPedido}
-              disabled={enviando}
-              className="btn btn-vino btn-lg w-full"
-            >
-              Agregar {docenas === 1 ? "a mi pedido" : `${docenas} docenas a mi pedido`}
-              {esTaco ? ` · tapilla ${tapillaNombre}` : ""}
-            </button>
+            {VENTA_EN_LINEA ? (
+              <button
+                type="button"
+                onClick={agregarAlPedido}
+                disabled={enviando}
+                className="btn btn-vino btn-lg w-full"
+              >
+                Agregar {docenas === 1 ? "a mi pedido" : `${docenas} docenas a mi pedido`}
+                {esTaco ? ` · tapilla ${tapillaNombre}` : ""}
+              </button>
+            ) : (
+              <a
+                href={
+                  urlWhatsApp(
+                    `Hola, quiero ${docenas === 1 ? "1 docena" : `${docenas} docenas`} de ${nombre}: ${resumen}. ¿Me confirman precio y disponibilidad?`,
+                  ) ?? "#"
+                }
+                className="btn btn-vino btn-lg w-full"
+              >
+                Pedir {docenas === 1 ? "esta docena" : `${docenas} docenas`} por WhatsApp
+              </a>
+            )}
             </>
           ) : (
             <button type="button" aria-disabled="true" className="btn btn-suave btn-lg w-full">

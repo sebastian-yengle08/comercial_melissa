@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { urlWhatsApp } from "@/lib/config";
+import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 import { IconoBolsa, IconoChat, IconoCuadricula, IconoMas } from "./Iconos";
 
 /** Navegación inferior, solo en celular. */
@@ -31,11 +31,13 @@ export function NavInferior() {
     >
       {item("/catalogo", "Catálogo", <IconoCuadricula />)}
       {item("/armar", "Armar", <IconoMas />)}
-      {item("/pedido", "Mi pedido", <IconoBolsa />)}
+      {VENTA_EN_LINEA && item("/pedido", "Mi pedido", <IconoBolsa />)}
       {wa ? (
         <a
           href={wa}
-          className="flex min-h-11 min-w-[72px] flex-col items-center justify-center gap-0.5 text-xs font-semibold text-suave"
+          className={`flex min-h-11 min-w-[72px] flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
+            VENTA_EN_LINEA ? "text-suave" : "text-vino"
+          }`}
         >
           <IconoChat />
           WhatsApp
