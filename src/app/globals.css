@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* Adaptación visual: canvas monocromo y controles de producto inspirados en shadcn. */
+:root {
+  --color-fondo: #f5f5f4; /* lienzo off-white continuo */
+  --color-tinta: #000000;
+  --color-claro: #ffffff;
+  --color-vino: #000000;
+  --color-vino-claro: #313131;
+  --color-vino-oscuro: #000000;
+  --color-beige: #626262;
+  --color-oro: #ffffff;
+  --color-tarjeta: #ffffff;
+  --color-linea: #e6e6e6;
+  --color-suave: #626262; /* tinta atenuada al 60% */
+  --color-ilustracion: #f5f5f5;
+  --color-vino-10: #f5f5f5;
+  --color-vino-20: #e5e5e5;
+  --color-arena: #f5f5f5;
+  --color-vino-lado: #000000;
+  --color-borde-campo: #a3a3a3;
+  --font-display: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */
@@ -599,6 +622,123 @@ header.bg-fondo {
   }
 }
 
+/* ── shadcn adaptation ───────────────────────────────────────────────── */
+html {
+  background: #fff;
+  background-attachment: initial;
+}
+
+body {
+  background: #fff;
+}
+
+header.bg-fondo {
+  background: rgb(255 255 255 / 0.94);
+  border-bottom: 1px solid #e5e5e5;
+  backdrop-filter: blur(12px);
+}
+
+.fondo-pie,
+.fondo-marca {
+  background: #000;
+}
+
+.fondo-arena {
+  background: #f5f5f5;
+}
+
+.btn,
+.chip,
+.caja,
+.tarjeta,
+.tarjeta-enlace {
+  border-radius: 10px;
+}
+
+.btn {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.btn-lg {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.btn-vino {
+  background: #000;
+  color: #fafafa;
+  border: 1px solid #000;
+  box-shadow: none;
+}
+
+.btn-vino::before,
+.btn-vino::after,
+.tarjeta::after {
+  display: none;
+}
+
+.btn-borde,
+.btn-suave {
+  border: 1px solid #e5e5e5;
+  background: #f5f5f5;
+  color: #171717;
+}
+
+.tarjeta,
+.bg-tarjeta {
+  background: #fff;
+  border-color: #e5e5e5;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  background-image: none;
+}
+
+.cat-tacos,
+.cat-falsas,
+.cat-plataformas,
+.cat-microporoso,
+.cat-cartones,
+.cat-pegamentos,
+.cat-huellas,
+.cat-bolsas,
+.cat-accesorios,
+.cat-acabados {
+  --cat: #171717;
+  --cat-fondo: #f5f5f5;
+}
+
+.punto-cat {
+  background: #171717;
+}
+
+.fondo-marca::before,
+.fondo-marca::after {
+  display: none;
+}
+
+.shadcn-hero {
+  background: #fff;
+  color: #000;
+}
+
+.shadcn-hero-art {
+  opacity: 0.9;
+  filter: grayscale(1) contrast(1.02);
+}
+
+.shadcn-proof {
+  background: #f5f5f5;
+  border-top: 1px solid #e5e5e5;
+}
+
+@media (min-width: 768px) {
+  .shadcn-hero {
+    min-height: 500px;
+  }
+}
+
 .sin-barra {
   scrollbar-width: none;
 }
@@ -646,4 +786,80 @@ header.bg-fondo {
 .sombra-pieza {
   box-shadow: none;
   border: 1px solid var(--color-linea);
+}
+
+/* ── Sana: cine a volumen de conversación ───────────────────────────────
+   Lienzo off-white, tinta negra, pesos 400–500 y pastillas de tinta.
+   El color vive en las fotos y en los escenarios degradados, no en la interfaz. */
+html,
+body {
+  background: var(--color-fondo);
+}
+h1,
+h2,
+h3 {
+  font-weight: 450;
+  letter-spacing: -0.015em;
+}
+header.bg-fondo {
+  background: #fff;
+  border-bottom: 1px solid transparent;
+  backdrop-filter: none;
+}
+/* Acción de tinta: pastilla compacta, texto blanco en frase normal; leve degradado, nunca liso */
+.btn,
+.chip {
+  border-radius: 32px;
+}
+.btn {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    opacity 200ms ease;
+}
+.btn-lg {
+  min-height: 44px;
+  font-size: 14px;
+}
+.btn-vino {
+  background: linear-gradient(170deg, #2b2b2b 0%, #000 70%);
+  border-color: #000;
+}
+.btn-borde,
+.btn-suave {
+  background: rgb(0 0 0 / 0.05);
+  border-color: transparent;
+}
+.caja {
+  border-radius: 12px;
+}
+.tarjeta,
+.tarjeta-enlace {
+  border-radius: 16px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-vino:hover:not(:disabled) {
+    filter: none;
+    opacity: 0.6;
+  }
+}
+
+/* Título de película: blanco sobre una sombra radial. La mezcla de diferencia se probó
+   y sobre una foto cargada pierde legibilidad, así que el contraste va por la sombra. */
+.titulo-cine {
+  color: #fff;
+  text-wrap: balance;
+}
+
+/* Escenario de demostración: azul pálido con lavanda, rosa y cielo (degradado, sin bordes duros) */
+.marco-pastel {
+  background:
+    radial-gradient(ellipse 60% 70% at 12% 20%, rgb(196 181 253 / 0.65), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 52% 0%, rgb(251 182 206 / 0.6), transparent 70%),
+    radial-gradient(ellipse 55% 70% at 92% 60%, rgb(125 190 255 / 0.55), transparent 70%),
+    #e4ecf8;
 }

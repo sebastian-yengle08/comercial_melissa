@@ -41,6 +41,8 @@ export type Producto = {
   valoresEje: readonly number[];
   precioCentimos: number | null;
   fotoUrl: string | null;
+  /** otras fotos del mismo producto; la portada sigue siendo `fotoUrl` */
+  fotosExtra: readonly string[];
   detalle: string;
 };
 
@@ -113,6 +115,7 @@ function nuevo(
     valoresEje: extra.valores ?? [],
     precioCentimos: null,
     fotoUrl: null,
+    fotosExtra: [],
     detalle: extra.detalle ?? "",
   };
 }
@@ -352,8 +355,20 @@ const FOTOS: Record<string, string> = {
   "plataforma-pl-punta-al-peso": "plataforma-punta-al-peso",
 };
 
+/** Productos con varias fotos: la primera es la portada, las demás se ven en su página. */
+const FOTOS_VARIAS: Record<string, string[]> = {
+  "falsa-falsaplast-sandalera": ["falsasx3", "falsasx5", "falsasx7"],
+};
+
 const CON_FOTO = (lista: Producto[]): Producto[] =>
-  lista.map((p) => (FOTOS[p.slug] ? { ...p, fotoUrl: `/fotos/${FOTOS[p.slug]}.jpeg` } : p));
+  lista.map((p) => {
+    const varias = FOTOS_VARIAS[p.slug];
+    if (varias) {
+      const [portada, ...otras] = varias.map((f) => `/fotos/${f}.jpeg`);
+      return { ...p, fotoUrl: portada, fotosExtra: otras };
+    }
+    return FOTOS[p.slug] ? { ...p, fotoUrl: `/fotos/${FOTOS[p.slug]}.jpeg` } : p;
+  });
 
 export const PRODUCTOS: readonly Producto[] = CON_FOTO([
   ...TACOS,

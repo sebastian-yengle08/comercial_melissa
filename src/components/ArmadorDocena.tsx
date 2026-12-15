@@ -43,6 +43,8 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const serieNormal = serieNormalPara(producto.eje, producto.valoresEje);
 
   const [c, setC] = useState<Composicion>({});
+  const fotos = producto.fotoUrl ? [producto.fotoUrl, ...producto.fotosExtra] : [];
+  const [fotoSel, setFotoSel] = useState(0);
   // cuántas docenas iguales se piden (50 docenas = una sola línea); el texto se guarda aparte para poder teclearlo
   const maxDocenas = cantidadMaxima(producto);
   const [docenasTxt, setDocenasTxt] = useState("1");
@@ -152,13 +154,39 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           )}
 
           {producto.fotoUrl && (
-            <ImagenProducto
-              src={producto.fotoUrl}
-              alt={nombre}
-              categoria={producto.categoria}
-              prioridad
-              className="mt-4 h-[150px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
-            />
+            <>
+              <ImagenProducto
+                src={fotos[Math.min(fotoSel, fotos.length - 1)]}
+                alt={nombre}
+                categoria={producto.categoria}
+                prioridad
+                className="mt-4 h-[150px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
+              />
+              {fotos.length > 1 && (
+                <ul role="list" className="mt-2 flex gap-2">
+                  {fotos.map((f, i) => (
+                    <li key={f}>
+                      <button
+                        type="button"
+                        aria-label={`Ver foto ${i + 1} de ${fotos.length}`}
+                        aria-pressed={i === fotoSel}
+                        onClick={() => setFotoSel(i)}
+                        className={`block overflow-hidden rounded-xl border-2 ${i === fotoSel ? "border-vino" : "border-transparent opacity-70"}`}
+                      >
+                        <ImagenProducto
+                          src={f}
+                          alt=""
+                          decorativa
+                          categoria={producto.categoria}
+                          sizes="64px"
+                          className="h-12 w-16"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
 
           {/* Tablero de la docena: 12 casillas que se llenan con cada par */}
