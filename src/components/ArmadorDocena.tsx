@@ -160,6 +160,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                 alt={nombre}
                 categoria={producto.categoria}
                 prioridad
+                sizes="(min-width: 1024px) 600px, 100vw"
                 className="mt-4 h-[150px] w-full rounded-2xl md:aspect-[4/3] md:h-auto"
               />
               {fotos.length > 1 && (

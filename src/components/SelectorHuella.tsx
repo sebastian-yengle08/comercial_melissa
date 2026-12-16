@@ -84,6 +84,7 @@ export function SelectorHuella({ producto }: { producto: Producto }) {
               alt={nombre}
               categoria={producto.categoria}
               prioridad
+              sizes="(min-width: 768px) 600px, 100vw"
               className="mt-4 h-[230px] w-full rounded-2xl"
             />
           )}
