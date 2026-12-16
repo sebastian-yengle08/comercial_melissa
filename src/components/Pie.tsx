@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { NEGOCIO, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { MENSAJE_INTERES, NEGOCIO, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 
 const enlace = "text-claro/70 transition-colors hover:text-oro";
 
 /** Pie de cuero: nombre y dirección a la izquierda, tres columnas de enlaces a la derecha. */
 export function Pie() {
-  const wa = urlWhatsApp("Hola, quiero hacer un pedido.");
+  const wa = urlWhatsApp(MENSAJE_INTERES);
   const tel = `tel:+51${NEGOCIO.telefono.replace(/\s/g, "")}`;
   return (
     <footer className="cuero px-5 pb-[104px] pt-14 md:px-8 md:pb-8">
@@ -56,22 +56,14 @@ export function Pie() {
                   Cómo pedir
                 </Link>
               </li>
-              <li className="text-claro/70">Por WhatsApp</li>
-              <li className="text-claro/70">Tienda o delivery</li>
+              <li className="text-claro/70">Recojo en tienda o delivery</li>
             </ul>
           </div>
           <div>
             <p className="font-semibold text-oro">Contacto</p>
             <ul role="list" className="mt-3 flex flex-col gap-2.5">
-              {wa ? (
-                <li>
-                  <a href={wa} className={enlace}>
-                    WhatsApp
-                  </a>
-                </li>
-              ) : null}
               <li>
-                <a href={tel} className={enlace}>
+                <a href={wa ?? tel} className={enlace}>
                   {NEGOCIO.telefono}
                 </a>
               </li>

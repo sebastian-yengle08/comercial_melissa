@@ -408,7 +408,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                 : "Elige cómo armar tu docena"}
             </p>
             <p className="whitespace-nowrap font-display text-[22px] leading-none tabular-nums">
-              {formatearSoles(producto.precioCentimos, "Por confirmar")}
+              {formatearSoles(producto.precioCentimos, "Te lo cotizamos por WhatsApp")}
             </p>
           </div>
           {agregada ? (

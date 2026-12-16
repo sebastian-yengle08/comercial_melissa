@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ETIQUETA_UNIDAD, nombreProducto, type Producto } from "@/data/muestras";
+import { nombreProducto, type Producto } from "@/data/muestras";
 import { formatearSoles } from "@/domain/precios";
 import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
 import { useDisponibilidad } from "@/lib/disponibilidad";
@@ -29,9 +29,6 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           sizes="(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw"
           className="aspect-[4/3] w-full"
         />
-        <span className="absolute left-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[14px] font-bold text-oro">
-          {ETIQUETA_UNIDAD[producto.unidadVenta]}
-        </span>
         {agotado && (
           <span className="absolute right-2 top-2 rounded-[10px] bg-vino px-2 py-[3px] text-[14px] font-bold text-white">
             Agotado
@@ -44,12 +41,14 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
         )}
         <h3 className="line-clamp-2 break-words font-display text-[21px] leading-[1.05]">{nombre}</h3>
         <p className="line-clamp-2 text-[14px] leading-snug text-suave">{producto.detalle}</p>
-        {producto.precioCentimos == null && !porDocena ? null : (
-          <p className="text-base font-bold">
-            {producto.precioCentimos == null ? null : precio}
-            {porDocena ? <span className="block text-[14px] font-semibold text-suave">por docena</span> : null}
-          </p>
-        )}
+        <p className="text-base font-bold">
+          {producto.precioCentimos == null ? (
+            <span className="text-[15px] font-semibold text-suave">Precio por WhatsApp</span>
+          ) : (
+            precio
+          )}
+          {porDocena ? <span className="block text-[14px] font-semibold text-suave">por docena</span> : null}
+        </p>
         {agotado ? (
           <p className="btn btn-suave mt-auto !px-3 !font-bold text-suave">
             Agotado por ahora
@@ -69,10 +68,10 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
           <BotonAgregar slug={producto.slug} nombre={nombre} />
         ) : (
           <a
-            href={urlWhatsApp(`Hola, quiero consultar por ${nombre}.`) ?? "#"}
+            href={urlWhatsApp(`Hola, quiero el precio de ${nombre}.`) ?? "#"}
             className="btn btn-vino mt-1"
           >
-            Consultar
+            Cotizar
             <span className="sr-only"> {nombre} por WhatsApp</span>
           </a>
         )}

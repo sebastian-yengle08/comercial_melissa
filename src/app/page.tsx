@@ -6,7 +6,7 @@ import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
 import { CATEGORIAS, PRODUCTOS } from "@/data/muestras";
-import { NEGOCIO, urlWhatsApp } from "@/lib/config";
+import { MENSAJE_INTERES, NEGOCIO, urlWhatsApp } from "@/lib/config";
 
 const CUENTA = new Map<string, number>();
 for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0) + 1);
@@ -19,17 +19,10 @@ const ATAJOS = CATEGORIAS.map((c) => ({
   foto: PRODUCTOS.find((p) => p.categoria === c.id && p.fotoUrl)?.fotoUrl ?? null,
 }));
 
-/** Cifras reales del negocio, bajo el titular. */
-const CIFRAS = [
-  { valor: String(PRODUCTOS.length), texto: "productos en catálogo" },
-  { valor: "12", texto: "pares por docena" },
-  { valor: String(CATEGORIAS.length), texto: "categorías" },
-] as const;
-
 const PASOS = [
-  { n: "1", titulo: "Elige", texto: "Mira el catálogo y arma tu docena: modelo, medida y pares." },
-  { n: "2", titulo: "Escríbenos", texto: "Tu docena llega a nuestro WhatsApp ya armada. Te confirmamos precio y disponibilidad." },
-  { n: "3", titulo: "Recoge o recibe", texto: "En tienda, en El Porvenir, o por delivery." },
+  { titulo: "Elige", texto: "Mira el catálogo y arma tu docena: modelo, medida y pares." },
+  { titulo: "Escríbenos", texto: "Tu docena llega a nuestro WhatsApp ya armada. Te confirmamos precio y disponibilidad." },
+  { titulo: "Recoge o recibe", texto: "En tienda, en El Porvenir, o por delivery." },
 ] as const;
 
 /** Las tres categorías que más se arman por docena, con sus primeros modelos. */
@@ -42,78 +35,85 @@ const FILAS = CATEGORIAS.filter((c) => ["tacos", "falsas", "plataformas"].includ
     .slice(0, 4),
 }));
 
+/** Una foto real por categoría para el primer paso: tacos, falsas y plataformas. */
+const FOTOS_PASO = FILAS.map((f) => ({
+  cat: f.id,
+  foto: f.productos.find((p) => p.fotoUrl)?.fotoUrl ?? null,
+}));
+
+/** El mismo mensaje que genera el armador al pedir una docena de Taco 544. */
+const MENSAJE_EJEMPLO =
+  "Hola, quiero 1 docena de Taco 544: 2 pares de base 4, 6 de base 6 y 4 de base 8 · tapilla camel. ¿Me confirman precio y disponibilidad?";
+const FOTO_EJEMPLO = PRODUCTOS.find((p) => p.slug === "taco-544")?.fotoUrl ?? null;
+
 export default function Inicio() {
-  const wa = urlWhatsApp("Hola, quiero hacer un pedido.");
+  const wa = urlWhatsApp(MENSAJE_INTERES);
+  const waEjemplo = urlWhatsApp(MENSAJE_EJEMPLO);
   return (
     <>
       <Cabecera />
       <main id="contenido">
-        {/* Apertura: cuero con luces de caramelo y verde botella; titular grande y un arco de escaparate con la foto. */}
-        <section className="cuero relative isolate overflow-hidden">
-          <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 pb-16 pt-10 md:grid-cols-[1.1fr_0.9fr] md:gap-8 md:px-8 md:pb-24 md:pt-16">
-            <div>
-              <p className="entra flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.16em] text-oro">
-                <span aria-hidden="true" className="h-px w-10 bg-[linear-gradient(90deg,#f0b45c,transparent)]" />
-                El Porvenir · Trujillo
-              </p>
-              <h1 style={{ "--i": 1 } as React.CSSProperties} className="entra mt-6 font-display text-[46px] font-semibold leading-[0.98] tracking-[-0.025em] md:text-[88px]">
-                Insumos para calzado, <span className="texto-oro">por docena.</span>
-              </h1>
-              <p
-                style={{ "--i": 2 } as React.CSSProperties}
-                className="entra mt-6 max-w-[520px] text-[17px] leading-[1.55] text-claro/80 md:text-[19px]"
-              >
-                Tacos, falsas, plataformas, huellas, microporoso, cartones y más. Mira el catálogo, arma tu docena y
-                escríbenos por WhatsApp: te confirmamos precio y disponibilidad.
-              </p>
-              <div style={{ "--i": 3 } as React.CSSProperties} className="entra mt-8 flex flex-wrap gap-3">
-                {wa ? (
-                  <a href={wa} className="btn btn-oro cta">
-                    Escríbenos por WhatsApp
-                  </a>
-                ) : null}
-                <Link href="/catalogo" className="btn btn-claro cta">
-                  Mirar el catálogo
-                </Link>
-              </div>
-              <ul role="list" className="mt-12 grid max-w-[560px] grid-cols-3 gap-4 border-t border-claro/20 pt-6">
-                {CIFRAS.map((c) => (
-                  <li key={c.texto}>
-                    <p className="numeral text-[40px] md:text-[52px]">{c.valor}</p>
-                    <p className="mt-1 text-[13px] leading-[1.3] text-claro/70 md:text-[14px]">{c.texto}</p>
-                  </li>
-                ))}
-              </ul>
+        {/* Apertura: la foto del taller a pantalla completa y el titular encima, enorme. */}
+        <section className="relative isolate flex min-h-[calc(100svh-64px)] flex-col justify-end overflow-hidden bg-vino-oscuro">
+          <Image
+            src="/hero-banco.jpg"
+            alt="Banco de taller de calzado con luz cálida: horma de madera, cinta métrica, tacos y plataformas, plantillas de corcho y retazos de cuero."
+            fill
+            priority
+            sizes="100vw"
+            className="kenburns object-cover object-[70%_50%]"
+          />
+          {/* cuero por la izquierda para leer, luz de caramelo por la derecha para que la foto respire */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(100deg,rgb(19_11_7/0.94)_0%,rgb(19_11_7/0.6)_46%,rgb(19_11_7/0.05)_100%),linear-gradient(to_top,rgb(19_11_7/0.9)_0%,transparent_55%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_88%_18%,rgb(217_138_43/0.4),transparent_70%)]"
+          />
+          {/* en celular el texto ocupa toda la foto: más cuero detrás para que se lea */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_top,rgb(19_11_7/0.88)_0%,rgb(19_11_7/0.5)_55%,transparent_85%)] md:hidden"
+          />
+          <div className="relative mx-auto w-full max-w-[1320px] px-5 pb-10 pt-24 md:px-8 md:pb-14">
+            <h1 className="entra max-w-[1000px] font-display text-[52px] font-semibold leading-[0.94] tracking-[-0.03em] text-claro md:text-[124px]">
+              Insumos para calzado, <span className="texto-oro">por docena.</span>
+            </h1>
+            <p
+              style={{ "--i": 1 } as React.CSSProperties}
+              className="entra mt-6 max-w-[540px] text-[17px] leading-[1.55] text-claro/85 md:text-[20px]"
+            >
+              Tacos, falsas, plataformas, huellas, microporoso, cartones y pegamentos para fabricantes y talleres de
+              calzado. Mira el catálogo y escríbenos por WhatsApp.
+            </p>
+            <div style={{ "--i": 2 } as React.CSSProperties} className="entra mt-8 flex flex-wrap gap-3">
+              {wa ? (
+                <a href={wa} className="btn btn-oro cta">
+                  Escríbenos por WhatsApp
+                </a>
+              ) : null}
+              <Link href="/catalogo" className="btn btn-claro cta">
+                Mirar el catálogo
+              </Link>
             </div>
-
-            <div className="relative mx-auto w-full max-w-[440px]">
-              <div className="marco-grad arco">
-                <div className="arco relative aspect-[4/5] overflow-hidden">
-                  <Image
-                    src="/hero-banco.jpg"
-                    alt="Banco de taller de calzado con luz cálida: horma de madera, cinta métrica, tacos y plataformas, plantillas de corcho y retazos de cuero."
-                    fill
-                    priority
-                    sizes="(min-width: 768px) 440px, 90vw"
-                    className="object-cover object-[68%_50%]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-[linear-gradient(to_top,rgb(19_11_7/0.55),transparent_45%)]"
-                  />
-                </div>
-              </div>
-              <div
-                role="img"
-                aria-label="Una docena son 12 pares"
-                className="sello absolute -bottom-5 -left-2 !h-[112px] !w-[112px] bg-[linear-gradient(145deg,#3a2517,#130b07)] text-oro md:-left-8"
-              >
-                <span>
-                  <span className="block font-display text-[38px] font-semibold">12</span>
-                  <span className="block text-[11px] uppercase tracking-[0.12em]">pares</span>
-                </span>
-              </div>
-            </div>
+            <p
+              style={{ "--i": 3 } as React.CSSProperties}
+              className="entra mt-8 max-w-[620px] border-t border-claro/25 pt-4 text-[15px] text-claro/80"
+            >
+              {PRODUCTOS.length} productos en {CATEGORIAS.length} categorías. Cada docena son 12 pares.
+            </p>
+          </div>
+          <div
+            role="img"
+            aria-label="Una docena son 12 pares"
+            className="sello absolute bottom-14 right-10 hidden !h-[132px] !w-[132px] bg-[linear-gradient(145deg,#3a2517,#130b07)] text-oro md:grid"
+          >
+            <span>
+              <span className="block font-display text-[48px] font-semibold">12</span>
+              <span className="block text-[12px] uppercase tracking-[0.14em]">pares</span>
+            </span>
           </div>
         </section>
 
@@ -138,13 +138,12 @@ export default function Inicio() {
           <div className="mx-auto max-w-[1320px]">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-[640px]">
-                <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-beige">Catálogo</p>
-                <h2 id="por-producto" className="mt-3 font-display text-[40px] font-semibold leading-[1] tracking-[-0.02em] md:text-[64px]">
+                <h2 id="por-producto" className="font-display text-[40px] font-semibold leading-[1] tracking-[-0.02em] md:text-[64px]">
                   Elige por <span className="texto-cobre">producto</span>
                 </h2>
                 <p className="mt-4 text-[17px] leading-[1.55] text-suave">
-                  Tacos, falsas, plataformas, huellas, microporoso, cartones y pegamentos. Cada modelo con su medida a la
-                  vista; el precio te lo confirmamos por WhatsApp.
+                  Cada modelo con su medida a la vista. El precio te lo confirmamos por WhatsApp, según la cantidad que
+                  pidas.
                 </p>
               </div>
               <Link href="/catalogo" className="btn btn-vino cta w-fit">
@@ -153,7 +152,7 @@ export default function Inicio() {
             </div>
 
             <nav aria-label="Ir a un producto" className="mt-14 grid grid-cols-2 gap-4 pb-10 sm:grid-cols-3 md:grid-cols-5 md:gap-x-5 md:gap-y-14">
-              {ATAJOS.map((a, i) => (
+              {ATAJOS.map((a) => (
                 <Link
                   key={a.cat}
                   href={`/catalogo?cat=${a.cat}`}
@@ -171,9 +170,6 @@ export default function Inicio() {
                         className="h-[150px] w-full"
                       />
                       <div className="px-4 pb-4 pt-3">
-                        <span className="text-[12px] font-bold tracking-[0.14em] text-beige">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
                         <span className="block font-display text-[22px] font-semibold leading-tight">{a.texto}</span>
                         <span className="mt-1 flex items-center justify-between text-[14px] text-suave">
                           {a.n} {a.n === 1 ? "producto" : "productos"}
@@ -190,70 +186,167 @@ export default function Inicio() {
           </div>
         </section>
 
-        {/* Los modelos más armados */}
-        {FILAS.map((f) => (
-          <section
-            key={f.id}
-            aria-labelledby={`fila-${f.id}`}
-            className={`cat-${f.id} mx-auto max-w-[1320px] px-5 pt-16 md:px-8`}
-          >
-            <div className="flex items-end justify-between gap-4 pb-4">
-              <h2 id={`fila-${f.id}`} className="font-display text-[30px] font-semibold leading-none tracking-[-0.02em] md:text-[40px]">
+        {/* Los modelos más armados: cada categoría con su palabra enorme y su propia invitación a WhatsApp */}
+        {FILAS.map((f) => {
+          const consulta = urlWhatsApp(`Hola, quiero ver el catálogo y los precios de ${f.etiqueta.toLowerCase()}.`);
+          return (
+            <section
+              key={f.id}
+              aria-labelledby={`fila-${f.id}`}
+              className={`cat-${f.id} mx-auto max-w-[1320px] px-5 pt-16 md:px-8 md:pt-24`}
+            >
+              <h2
+                id={`fila-${f.id}`}
+                className="font-display text-[30px] font-semibold leading-none tracking-[-0.02em] md:text-[40px]"
+              >
                 {f.etiqueta}
               </h2>
-              <Link href={`/catalogo?cat=${f.id}`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-vino-claro">
-                Ver los {f.total}
-                <span aria-hidden="true">&nbsp;→</span>
-              </Link>
-            </div>
-            <div aria-hidden="true" className="mb-5 h-[3px] rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f_40%,transparent)]" />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-              {f.productos.map((p, i) => (
-                <TarjetaProducto key={p.slug} producto={p} indice={i} />
-              ))}
-            </div>
-          </section>
-        ))}
-
-        {/* Cómo pedir */}
-        <section id="como-comprar" aria-labelledby="como" className="cuero mt-24 scroll-mt-16 overflow-hidden">
-          <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-5 py-20 md:grid-cols-2 md:gap-16 md:px-8 md:py-28">
-            <div>
-              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-oro">Cómo pedir</p>
-              <h2 id="como" className="mt-3 font-display text-[40px] font-semibold leading-[1] tracking-[-0.02em] md:text-[64px]">
-                Tres pasos y <span className="texto-oro">listo.</span>
-              </h2>
-              <ol role="list" className="mt-10 flex flex-col gap-7">
-                {PASOS.map((p) => (
-                  <li key={p.n} className="flex gap-5">
-                    <span className="numeral w-12 flex-none text-[64px] md:text-[76px]" aria-hidden="true">
-                      {p.n}
-                    </span>
-                    <div className="border-t border-claro/20 pt-3">
-                      <p className="font-display text-[24px] font-semibold leading-tight">
-                        <span className="sr-only">{p.n}. </span>
-                        {p.titulo}
-                      </p>
-                      <p className="mt-1 max-w-[420px] text-[16px] leading-[1.55] text-claro/75">{p.texto}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <Link href="/armar" className="btn btn-oro cta mt-10 w-fit">
-                Armar mi docena
-              </Link>
-            </div>
-            <div className="marco-grad rounded-[36px]">
-              <div className="escenario relative aspect-[4/5] overflow-hidden rounded-[34.5px] md:aspect-square">
-                <Image
-                  src="/fotos/taco9t752alpeso.jpeg"
-                  alt="Taco negro de tacón alto con tapilla marrón"
-                  fill
-                  sizes="(min-width: 768px) 520px, 100vw"
-                  className="object-contain p-10 mix-blend-multiply"
-                />
+              <div className="mb-4 mt-2 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[15px] font-semibold text-suave">{f.total} modelos, por docena</p>
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link href={`/catalogo?cat=${f.id}`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-vino-claro">
+                    Ver los {f.total}
+                    <span aria-hidden="true">&nbsp;→</span>
+                  </Link>
+                  {consulta ? (
+                    <a href={consulta} className="btn btn-oro">
+                      Preguntar por {f.etiqueta.toLowerCase()}
+                    </a>
+                  ) : null}
+                </div>
               </div>
-            </div>
+              <div aria-hidden="true" className="mb-5 h-[3px] rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f_40%,transparent)]" />
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+                {f.productos.map((p, i) => (
+                  <TarjetaProducto key={p.slug} producto={p} indice={i} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+
+        {/* Cómo pedir: los tres pasos y un mensaje de ejemplo, tal como llega a nuestro WhatsApp */}
+        <section id="como-comprar" aria-labelledby="como" className="cuero relative mt-24 scroll-mt-16 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_85%_35%,rgb(31_74_64/0.6),transparent_70%)]"
+          />
+          <div className="relative mx-auto max-w-[1320px] px-5 py-20 md:px-8 md:py-28">
+            <h2 id="como" className="font-display text-[40px] font-semibold leading-[1] tracking-[-0.02em] md:text-[64px]">
+              Tres pasos y <span className="texto-oro">listo.</span>
+            </h2>
+            <p className="mt-4 max-w-[560px] text-[17px] leading-[1.55] text-claro/80">
+              Sin carrito ni registro: armas tu docena y el pedido llega a nuestro WhatsApp ya escrito.
+            </p>
+
+            {/* Los tres pasos van sobre una cinta de medir continua */}
+            <ol role="list" className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+              {PASOS.map((p, i) => (
+                <li key={p.titulo}>
+                  <div
+                    className={`cinta-medir flex items-start px-4 pt-2 rounded-xl md:rounded-none ${
+                      i === 0 ? "md:rounded-l-xl" : ""
+                    } ${i === PASOS.length - 1 ? "md:rounded-r-xl" : ""}`}
+                  >
+                    <span aria-hidden="true" className="font-display text-[34px] font-semibold leading-none">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <div className="pt-6 md:pr-8">
+                    <p className="font-display text-[26px] font-semibold leading-tight">
+                      <span className="sr-only">{i + 1}. </span>
+                      {p.titulo}
+                    </p>
+                    <p className="mt-2 max-w-[360px] text-[16px] leading-[1.55] text-claro/80">{p.texto}</p>
+
+                    {i === 0 ? (
+                      <div className="mt-5 grid h-[130px] max-w-[420px] grid-cols-3 gap-3 md:h-auto md:min-h-[200px]">
+                        {FOTOS_PASO.map((f) => (
+                          <div key={f.cat} className="marco-grad rounded-2xl">
+                            <div className="h-full overflow-hidden rounded-[14.5px] bg-tarjeta">
+                              <ImagenProducto
+                                src={f.foto}
+                                alt=""
+                                categoria={f.cat}
+                                decorativa
+                                glifo={40}
+                                sizes="140px"
+                                className="h-full w-full"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    {i === 1 ? (
+                      /* Ejemplo del mensaje que genera el armador: ilustra el flujo y abre WhatsApp con ese texto */
+                      <a
+                        href={waEjemplo ?? "#"}
+                        aria-label="Abrir WhatsApp con este pedido de ejemplo: una docena de Taco 544"
+                        className="marco-grad group mt-5 block min-h-[200px] max-w-[420px] rounded-[22px] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                      >
+                        <div
+                          aria-hidden="true"
+                          className="flex min-h-[197px] flex-col justify-between gap-2.5 rounded-[20.5px] bg-[radial-gradient(ellipse_80%_60%_at_80%_0%,rgb(0_92_75/0.4),transparent_70%),#0b141a] p-3"
+                        >
+                          <div className="flex gap-2.5 rounded-[14px] rounded-tr-[4px] bg-[linear-gradient(140deg,#0a7a63,#005c4b)] p-1.5 text-claro">
+                            <div className="w-[64px] flex-none overflow-hidden rounded-[10px] bg-tarjeta">
+                              <ImagenProducto
+                                src={FOTO_EJEMPLO}
+                                alt=""
+                                categoria="tacos"
+                                decorativa
+                                glifo={28}
+                                sizes="64px"
+                                className="size-full min-h-[64px]"
+                              />
+                            </div>
+                            <p className="py-0.5 pr-1.5 text-[13px] leading-[1.4]">{MENSAJE_EJEMPLO}</p>
+                          </div>
+                          <p className="max-w-[88%] rounded-[14px] rounded-tl-[4px] bg-[#202c33] px-3 py-2 text-[13px] leading-[1.4] text-claro/90">
+                            Te confirmamos precio y disponibilidad, y coordinamos recojo en tienda o delivery.
+                          </p>
+                          <p className="text-[13px] font-semibold text-oro">
+                            Escribir un pedido así
+                            <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">&nbsp;→</span>
+                          </p>
+                        </div>
+                      </a>
+                    ) : null}
+
+                    {i === 2 ? (
+                      <div className="marco-grad mt-5 max-w-[420px] rounded-[22px]">
+                        <div className="flex min-h-[197px] flex-col overflow-hidden rounded-[20.5px] bg-[#16100b]">
+                          <iframe
+                            title={`Mapa: ${NEGOCIO.direccion}`}
+                            src={`https://www.google.com/maps?q=${encodeURIComponent(NEGOCIO.direccion)}&output=embed`}
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            className="min-h-[140px] w-full flex-1 border-0"
+                          />
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(NEGOCIO.direccion)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-11 items-center bg-[linear-gradient(110deg,#fbdc9c,#f0b45c)] px-4 text-[14px] font-semibold text-vino-oscuro"
+                          >
+                            Cómo llegar
+                            <span aria-hidden="true">&nbsp;→</span>
+                            <span className="sr-only"> (abre Google Maps)</span>
+                          </a>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+
+            <Link href="/armar" className="btn btn-oro cta mt-10 w-fit">
+              Armar mi docena
+            </Link>
           </div>
         </section>
 
@@ -265,7 +358,7 @@ export default function Inicio() {
                 ¿Listo para tu docena?
               </h2>
               <p className="mt-3 max-w-[520px] text-[17px] leading-[1.5]">
-                Escríbenos al {NEGOCIO.telefono} y te confirmamos precio y disponibilidad. {NEGOCIO.direccion}.
+                Respondemos por WhatsApp. Estamos en {NEGOCIO.direccion}.
               </p>
             </div>
             {wa ? (

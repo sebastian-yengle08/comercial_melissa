@@ -15,7 +15,7 @@
   --color-oro: #f0b45c; /* caramelo claro: texto sobre cuero (>=4.5:1) */
   --color-tarjeta: #fffaf2;
   --color-linea: #dccbb5;
-  --color-suave: #61503f;
+  --color-suave: #52422f;
   --color-ilustracion: #f1e7d8;
   --color-vino-10: #f1e7d8;
   --color-vino-20: #e6d6c0;
@@ -94,10 +94,12 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
-  /* sobre las bandas azules el anillo azul no se vería: va en cuero */
+  /* sobre fondos oscuros (portada, pasos y pie en cuero) el anillo marrón no se vería: va en oro */
   .fondo-marca :focus-visible,
-  .fondo-pie :focus-visible {
-    outline-color: var(--color-beige);
+  .fondo-pie :focus-visible,
+  .cuero :focus-visible,
+  .bg-vino-oscuro :focus-visible {
+    outline-color: var(--color-oro);
   }
   input {
     font-size: 16px;
@@ -681,6 +683,11 @@ header.bg-fondo {
   background-clip: text;
   color: transparent;
   font-style: italic;
+  /* el fondo recortado en texto solo pinta dentro de su caja: sin este margen se corta el rabito de la p y la coma */
+  padding: 0.04em 0.08em 0.2em;
+  margin: -0.04em -0.08em -0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .texto-cobre {
   background: linear-gradient(100deg, #b8651f 0%, #a64a1f 60%, #6b2f12 100%);
@@ -688,6 +695,10 @@ header.bg-fondo {
   background-clip: text;
   color: transparent;
   font-style: italic;
+  padding: 0.04em 0.08em 0.2em;
+  margin: -0.04em -0.08em -0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Botón de oro: acción principal sobre cuero. */
@@ -736,11 +747,26 @@ header.bg-fondo {
   width: max-content;
   animation: marquesina 38s linear infinite;
 }
+/* quien quiera leerla puede pararla: al pasar el puntero o al enfocar algo dentro */
+.caramelo:hover .marquesina-pista,
+.caramelo:focus-within .marquesina-pista {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .marquesina-pista {
     animation: none;
     flex-wrap: wrap;
     width: auto;
+  }
+}
+/* modo de alto contraste: el texto con degradado recortado se vuelve texto normal */
+@media (forced-colors: active) {
+  .texto-oro,
+  .texto-cobre,
+  .numeral {
+    color: CanvasText;
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 }
 
@@ -749,6 +775,24 @@ header.bg-fondo {
   background: linear-gradient(180deg, #fbf6ee 0%, #f6efe4 100%);
   border-bottom: 1px solid transparent;
   border-image: linear-gradient(90deg, transparent, #d98a2b 20%, #f0b45c 50%, #d98a2b 80%, transparent) 1;
+}
+
+/* Cinta de medir del zapatero: amarilla, con marcas cada 10 px y cada 50 px. Los pasos van sobre ella. */
+.cinta-medir {
+  position: relative;
+  height: 56px;
+  color: #1d130d;
+  background: linear-gradient(180deg, #fbdc9c 0%, #f0b45c 55%, #d98a2b 100%);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+.cinta-medir::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 18px;
+  background:
+    repeating-linear-gradient(90deg, rgb(29 19 13 / 0.7) 0 1.5px, transparent 1.5px 10px) left bottom / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, rgb(29 19 13 / 0.75) 0 2px, transparent 2px 50px) left bottom / 100% 18px no-repeat;
 }
 
 /* Numeral grande de los pasos */
@@ -790,6 +834,24 @@ header.bg-fondo {
   }
   .zoom-foto:hover img {
     transform: scale(1.04);
+  }
+}
+
+/* La foto de apertura se acerca despacio; con movimiento reducido se queda quieta. */
+@keyframes acercar {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+.kenburns {
+  animation: acercar 24s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kenburns {
+    animation: none;
   }
 }
 

@@ -63,7 +63,7 @@ test("armar docena: el botón de la barra deja elegir tacos, plataformas o falsa
 test("producto con foto: taco-544", async ({ page }) => {
   await page.goto("/producto/taco-544");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("544");
-  await expect(page.getByText(/S\/\s?\d|Por confirmar|Precio por confirmar/).first()).toBeVisible();
+  await expect(page.getByText(/S\/\s?\d|Por confirmar|Precio por confirmar|cotizamos por WhatsApp/).first()).toBeVisible();
   // el cliente nunca debe ver un marcador interno entre corchetes
   await expect(page.getByText(/\[S\//)).toHaveCount(0);
 });
@@ -228,7 +228,7 @@ test("tarjeta de producto suelto: consulta por WhatsApp en vez de agregar", asyn
   test.skip(VENTA, "solo aplica cuando la venta es por WhatsApp");
   await page.goto("/catalogo?cat=pegamentos");
   await expect(page.getByRole("button", { name: /Agregar/ })).toHaveCount(0);
-  const consultar = page.getByRole("link", { name: /Consultar/ }).first();
+  const consultar = page.getByRole("link", { name: /Cotizar/ }).first();
   await expect(consultar).toBeVisible();
   expect((await consultar.getAttribute("href")) ?? "").toMatch(/^https:\/\/wa\.me\//);
 });
@@ -240,7 +240,16 @@ test("falsaplast sandalera: tres fotos con miniaturas", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Ver foto 3 de 3" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("por WhatsApp: el servidor no crea pedidos aunque se llame directo", async ({ request }) => {
+  test.skip(VENTA, "Con la venta en línea encendida el servidor sí recibe pedidos.");
+  const r = await request.post("/api/pedidos", {
+    data: { nombre: "Prueba E2E", telefono: "900000000", entrega: "recojo", pago: "yape", lineas: [{ slug: "taco-544", cantidad: 1 }] },
+  });
+  expect(r.status()).toBe(404);
+});
+
 test("huella: el pedido llega al servidor con la marca y la API rechaza una huella sin marca", async ({ page, request }) => {
+  test.skip(!VENTA, MOTIVO_VENTA);
   const base = { nombre: "Prueba E2E", telefono: "900000000", entrega: "recojo", pago: "yape" };
   const sinMarca = await request.post("/api/pedidos", {
     data: { ...base, lineas: [{ slug: "huella-negra-cuadrada", cantidad: 1 }] },

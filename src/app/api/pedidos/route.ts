@@ -2,6 +2,7 @@ import { nombreProducto, nombreUnidad, obtenerProducto } from "@/data/muestras";
 import { totalesPorProducto } from "@/domain/inventario";
 import { validarPedido } from "@/domain/pedido";
 import { repoCatalogo } from "@/lib/catalogo-repo";
+import { VENTA_EN_LINEA } from "@/lib/config";
 import { repoPedidos } from "@/lib/pedidos-repo";
 
 /**
@@ -12,6 +13,11 @@ import { repoPedidos } from "@/lib/pedidos-repo";
 const MAX_BYTES = 20_000;
 
 export async function POST(request: Request) {
+  // Con la venta apagada (se pide por WhatsApp) no se crean pedidos, ni llamando al servidor directo.
+  if (!VENTA_EN_LINEA) {
+    return Response.json({ error: "Los pedidos se hacen por WhatsApp." }, { status: 404 });
+  }
+
   const texto = await request.text();
   if (texto.length > MAX_BYTES) {
     return Response.json({ error: "El pedido es demasiado grande." }, { status: 413 });

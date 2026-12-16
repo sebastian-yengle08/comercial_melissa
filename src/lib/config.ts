@@ -1,5 +1,5 @@
 /** Datos del negocio que aún no existen: se dejan vacíos, nunca inventados. */
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP ?? "51906708188").replace(/\D/g, "");
+const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP || "51924303858").replace(/\D/g, "");
 
 /** null mientras Erika no entregue su número: el botón simplemente no aparece. */
 export function urlWhatsApp(mensaje?: string): string | null {
@@ -27,5 +27,9 @@ export const NEGOCIO = {
   zona: "Sánchez Carrión, El Porvenir, Trujillo",
   direccion: "Calle Sánchez Carrión 861 A, El Porvenir, Trujillo",
   /** el mismo número de WhatsApp, para escribirlo como texto */
-  telefono: "906 708 188",
+  telefono: "924 303 858",
 } as const;
+
+/** Mensaje con el que se abre el chat cuando la persona entra desde un botón general de WhatsApp. */
+export const MENSAJE_INTERES =
+  "Hola, estoy interesado en sus productos. ¿Me pueden enviar el catálogo y los precios, por favor?";
