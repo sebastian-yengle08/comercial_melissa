@@ -104,7 +104,7 @@ function FilaProducto({ fila, marcas, gamas }: { fila: Fila; marcas: Item[]; gam
       <form onSubmit={guardar} className="flex flex-col gap-3" noValidate>
         <div>
           <h2 className="text-2xl">{fila.nombre}</h2>
-          <p className="text-[13px] text-suave">Se vende por {fila.unidad.toLowerCase()}</p>
+          <p className="text-[14px] text-suave">Se vende por {fila.unidad.toLowerCase()}</p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>

@@ -14,7 +14,7 @@ const pedido = (() => {
       telefono: "987654321",
       entrega: "recojo",
       pago: "yape",
-      lineas: [{ slug: "microporoso", cantidad: 2 }],
+      lineas: [{ slug: "microporoso-respira-4-5", cantidad: 2 }],
     },
     obtenerProducto,
   );
@@ -57,7 +57,7 @@ describe("repositorio de pedidos (memoria)", () => {
 describe("acceso al panel", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
-    (globalThis as { __fallosPanel?: number[] }).__fallosPanel = [];
+    (globalThis as { __fallosPanelIp?: Map<string, number[]> }).__fallosPanelIp = new Map();
   });
 
   it("sin PANEL_CLAVE queda cerrado para todos", () => {
@@ -97,5 +97,20 @@ describe("acceso al panel", () => {
     for (let i = 0; i < 5; i++) auth.anotarFallo(t0);
     expect(auth.demasiadosIntentos(t0 + 1000)).toBe(true);
     expect(auth.demasiadosIntentos(t0 + 16 * 60 * 1000)).toBe(false);
+  });
+
+  it("el bloqueo es por dirección: los fallos de una no dejan fuera a las demás", () => {
+    const t0 = 1_000_000;
+    for (let i = 0; i < 5; i++) auth.anotarFallo(t0, "1.1.1.1");
+    expect(auth.demasiadosIntentos(t0 + 1000, "1.1.1.1")).toBe(true);
+    expect(auth.demasiadosIntentos(t0 + 1000, "2.2.2.2")).toBe(false);
+  });
+
+  it("la sesión caduca a las 8 horas", () => {
+    vi.stubEnv("PANEL_CLAVE", "clave-de-prueba");
+    const t0 = 1_700_000_000_000;
+    const t = auth.tokenPanel(t0) as string;
+    expect(auth.esTokenValido(t, t0 + 7 * 60 * 60 * 1000)).toBe(true);
+    expect(auth.esTokenValido(t, t0 + 9 * 60 * 60 * 1000)).toBe(false);
   });
 });

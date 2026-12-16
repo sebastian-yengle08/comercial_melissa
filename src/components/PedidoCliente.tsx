@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto, obtenerProducto, palabraUnidad } from "@/data/muestras";
 import { etiquetaTapilla } from "@/domain/docena";
 import { fraseComposicion } from "@/domain/frases";
 import {
@@ -14,16 +14,15 @@ import {
   type ErroresPedido,
   type Pago,
 } from "@/domain/pedido";
-import { formatearSoles, subtotalLinea, totalPedido } from "@/domain/precios";
+import { formatearSoles, PRECIO_PENDIENTE, subtotalLinea, totalPedido } from "@/domain/precios";
 import {
-  agregarAlCarrito,
   cambiarCantidad,
   quitarDelCarrito,
   useCarrito,
   vaciarCarrito,
   type LineaCarrito,
 } from "@/lib/carrito";
-import { CUENTA_TRANSFERENCIA, YAPE_NUMERO } from "@/lib/config";
+import { CUENTA_TRANSFERENCIA, NEGOCIO, YAPE_NUMERO } from "@/lib/config";
 import { IconoAviso, IconoMas, IconoMenos } from "./Iconos";
 import { ImagenProducto } from "./ImagenProducto";
 
@@ -91,11 +90,12 @@ export function PedidoCliente() {
           entrega,
           direccion: entrega === "envio" ? direccion : undefined,
           pago,
-          lineas: lineas.map(({ slug, cantidad, composicion, tapilla }) => ({
+          lineas: lineas.map(({ slug, cantidad, composicion, tapilla, marca }) => ({
             slug,
             cantidad,
             composicion,
             tapilla,
+            marca,
           })),
         }),
       });
@@ -179,36 +179,28 @@ export function PedidoCliente() {
           const nombreProd = nombreProducto(p);
           const l = ls[0];
           const esDocena = !!l.composicion && !!p.eje;
-          // cada docena es su propia línea en el carrito; aquí las iguales se muestran juntas
-          const n = esDocena ? ls.length : l.cantidad;
-          const palabra = esDocena
-            ? n === 1 ? "docena" : "docenas"
-            : p.unidadVenta === "plancha"
-              ? n === 1 ? "plancha" : "planchas"
-              : n === 1 ? "unidad" : "unidades";
-          const singular = esDocena ? "docena" : p.unidadVenta === "plancha" ? "plancha" : "unidad";
+          // las docenas iguales se suman (pedidos viejos pueden traerlas en varias líneas)
+          const n = ls.reduce((suma, x) => suma + x.cantidad, 0);
+          const palabra = palabraUnidad(p.unidadVenta, n);
+          const singular = palabraUnidad(p.unidadVenta, 1);
           const detalle =
             esDocena && l.composicion && p.eje
               ? `${n === 1 ? "1 docena" : `${n} docenas, cada una`}: ${fraseComposicion(l.composicion, p.eje, { conTotal: p.eje === "talla" })}${
                   l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                 }`
-              : null;
+              : l.marca
+                ? `Marca: ${l.marca}`
+                : null;
 
           function menos() {
-            if (esDocena) {
-              if (n === 1) return quitar(ls.map((x) => x.id), nombreProd);
-              quitarDelCarrito(ls[n - 1].id);
-            } else {
-              cambiarCantidad(l.id, -1);
-            }
+            if (n === 1) return quitar(ls.map((x) => x.id), nombreProd);
+            const ultima = ls[ls.length - 1];
+            if (ultima.cantidad > 1) cambiarCantidad(ultima.id, -1);
+            else quitarDelCarrito(ultima.id);
             setAnuncio(`${n - 1} ${palabra} de ${nombreProd}.`);
           }
           function mas() {
-            if (esDocena) {
-              agregarAlCarrito({ slug: l.slug, cantidad: 1, composicion: l.composicion, tapilla: l.tapilla });
-            } else {
-              cambiarCantidad(l.id, 1);
-            }
+            cambiarCantidad(l.id, 1);
             setAnuncio(`${n + 1} ${palabra} de ${nombreProd}.`);
           }
 
@@ -225,9 +217,9 @@ export function PedidoCliente() {
               />
               <div className="min-w-0 flex-1">
                 <p className="break-words font-display text-xl leading-tight">{nombreProd}</p>
-                {detalle && <p className="mt-0.5 text-[13px] text-suave">{detalle}</p>}
-                <p className="mt-1 text-sm font-bold">
-                  {formatearSoles(subtotalLinea(p.precioCentimos, n))}
+                {detalle && <p className="mt-0.5 text-[14px] text-suave">{detalle}</p>}
+                <p className="mt-1 text-sm font-bold tabular-nums">
+                  {formatearSoles(subtotalLinea(p.precioCentimos, n), PRECIO_PENDIENTE)}
                 </p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2" role="group" aria-label={`Cantidad de ${nombreProd}`}>
@@ -238,7 +230,7 @@ export function PedidoCliente() {
                       aria-label={
                         esDocena && n === 1
                           ? `Quitar ${nombreProd} del pedido`
-                          : `Una ${singular} menos de ${nombreProd}`
+                          : `Quitar 1 ${singular} de ${nombreProd}`
                       }
                       aria-disabled={!esDocena && n === 1}
                     >
@@ -246,13 +238,13 @@ export function PedidoCliente() {
                     </button>
                     <div className="min-w-14 text-center leading-none">
                       <div className="font-display text-[26px] tabular-nums">{n}</div>
-                      <div className="mt-0.5 text-[13px] text-suave">{palabra}</div>
+                      <div className="mt-0.5 text-[14px] text-suave">{palabra}</div>
                     </div>
                     <button
                       type="button"
                       className="contador-btn mas"
                       onClick={mas}
-                      aria-label={`Una ${singular} más de ${nombreProd}`}
+                      aria-label={`Agregar 1 ${singular} de ${nombreProd}`}
                     >
                       <IconoMas />
                     </button>
@@ -278,7 +270,7 @@ export function PedidoCliente() {
         className="flex items-baseline justify-between rounded-[22px] bg-ilustracion px-5 py-4 outline-none"
       >
         <span className="text-sm font-semibold text-suave">Total</span>
-        <span className="font-display text-3xl">{formatearSoles(total, "[S/ total]")}</span>
+        <span className="font-display text-3xl tabular-nums">{formatearSoles(total, "Por confirmar")}</span>
       </div>
 
       <form onSubmit={confirmar} noValidate className="mt-4 flex flex-col gap-6">
@@ -334,7 +326,7 @@ export function PedidoCliente() {
                 marcada={entrega === id}
                 onElegir={() => setEntrega(id)}
                 titulo={ETIQUETA_ENTREGA[id]}
-                nota={id === "recojo" ? "Sin costo, en nuestra tienda" : "Te contactamos para coordinar"}
+                nota={id === "recojo" ? `Sin costo, en ${NEGOCIO.direccion}` : "Delivery: te contactamos para coordinar"}
               />
             ))}
           </div>
@@ -396,7 +388,7 @@ export function PedidoCliente() {
           {/* el total se repite aquí: se ve cuánto es justo antes de confirmar */}
           <div className="mb-3 flex items-baseline justify-between px-1">
             <span className="text-sm font-semibold text-suave">Total a pagar</span>
-            <span className="font-display text-[28px] leading-none">{formatearSoles(total, "[S/ total]")}</span>
+            <span className="font-display text-[28px] leading-none tabular-nums">{formatearSoles(total, "Por confirmar")}</span>
           </div>
           <button
             type="submit"
@@ -479,7 +471,7 @@ function Opcion({
       />
       <span>
         <span className="block font-bold">{titulo}</span>
-        <span className="block text-[13px] text-suave">{nota}</span>
+        <span className="block text-[14px] text-suave">{nota}</span>
       </span>
     </label>
   );

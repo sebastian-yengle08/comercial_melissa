@@ -2,6 +2,7 @@ import { nombreProducto, PRODUCTOS, ETIQUETA_UNIDAD } from "@/data/muestras";
 import { AJUSTE_VACIO } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { panelAutorizado } from "@/lib/panel-auth";
+import { registrarError } from "@/lib/seguridad-api";
 
 /** Productos con su marca, gama y stock, más las listas para elegir. */
 export async function GET(request: Request) {
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
     }));
     return Response.json({ modo: repo.modo, productos, marcas, gamas }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
-    console.error("No se pudieron leer los productos", e);
+    registrarError("No se pudieron leer los productos", e);
     return Response.json({ error: "No pudimos leer los productos." }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Reglas de la docena. Lógica pura: sin React ni base de datos.
- * 1 docena = 12 PARES. Se arma por base (tacos) o por talla (falsas).
+ * 1 docena = 12 PARES. Se arma por base (tacos) o por talla (falsas y plataformas).
+ * Un par siempre lleva izquierda y derecha: todo se cuenta en pares completos.
  */
 export const PARES_POR_DOCENA = 12;
 
@@ -12,6 +13,19 @@ export const TALLAS_FALSA = [5, 6, 7, 8, 9] as const;
 
 export const SERIE_NORMAL_TACOS: Composicion = { 4: 2, 6: 6, 8: 4 };
 export const SERIE_NORMAL_FALSAS: Composicion = { 5: 2, 6: 2, 7: 4, 8: 2, 9: 2 };
+
+/**
+ * Serie normal ofrecida para un producto, o null si no la tiene.
+ * Solo se ofrece si todos sus valores existen en el producto.
+ */
+export function serieNormalPara(
+  eje: "base" | "talla" | null,
+  valoresEje: readonly number[],
+): Composicion | null {
+  const serie = eje === "base" ? SERIE_NORMAL_TACOS : eje === "talla" ? SERIE_NORMAL_FALSAS : null;
+  if (!serie) return null;
+  return Object.keys(serie).every((k) => valoresEje.includes(Number(k))) ? serie : null;
+}
 
 export type DocenaArmada = {
   id: string;

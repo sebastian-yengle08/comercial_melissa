@@ -75,45 +75,45 @@ describe("repositorio de catálogo (memoria)", () => {
     const r = repoCatalogoMemoria();
     const m = await r.crear("marcas", "Gucci");
     if (!m.ok) throw new Error();
-    await r.guardarAjuste("taco-gucci-x5", { marcaId: m.valor.id, gamaId: null, stock: 4 });
+    await r.guardarAjuste("taco-329-gucci", { marcaId: m.valor.id, gamaId: null, stock: 4 });
     expect(await r.eliminar("marcas", m.valor.id)).toBe(true);
-    expect((await r.ajustes())["taco-gucci-x5"]).toEqual({ marcaId: null, gamaId: null, stock: 4 });
+    expect((await r.ajustes())["taco-329-gucci"]).toEqual({ marcaId: null, gamaId: null, stock: 4 });
     expect(await r.eliminar("marcas", m.valor.id)).toBe(false);
   });
 
   it("no acepta una marca que no existe", async () => {
     const r = repoCatalogoMemoria();
-    expect((await r.guardarAjuste("microporoso", { marcaId: 42, gamaId: null, stock: null })).ok).toBe(false);
+    expect((await r.guardarAjuste("microporoso-respira-4-5", { marcaId: 42, gamaId: null, stock: null })).ok).toBe(false);
   });
 
   it("sin stock controlado, descontar siempre pasa y no cambia nada", async () => {
     const r = repoCatalogoMemoria();
-    expect(await r.descontar([{ slug: "microporoso", cantidad: 500 }])).toEqual({ ok: true });
-    expect((await r.ajustes())["microporoso"]).toBeUndefined();
+    expect(await r.descontar([{ slug: "microporoso-respira-4-5", cantidad: 500 }])).toEqual({ ok: true });
+    expect((await r.ajustes())["microporoso-respira-4-5"]).toBeUndefined();
   });
 
   it("con stock, descuenta y rechaza lo que no alcanza sin descontar nada", async () => {
     const r = repoCatalogoMemoria();
-    await r.guardarAjuste("microporoso", { marcaId: null, gamaId: null, stock: 5 });
-    await r.guardarAjuste("carton", { marcaId: null, gamaId: null, stock: 1 });
+    await r.guardarAjuste("microporoso-respira-4-5", { marcaId: null, gamaId: null, stock: 5 });
+    await r.guardarAjuste("carton-teflex-1", { marcaId: null, gamaId: null, stock: 1 });
 
     const falla = await r.descontar([
-      { slug: "microporoso", cantidad: 3 },
-      { slug: "carton", cantidad: 2 },
+      { slug: "microporoso-respira-4-5", cantidad: 3 },
+      { slug: "carton-teflex-1", cantidad: 2 },
     ]);
-    expect(falla).toEqual({ ok: false, slug: "carton", disponible: 1 });
-    expect((await r.ajustes())["microporoso"].stock).toBe(5); // todo o nada
+    expect(falla).toEqual({ ok: false, slug: "carton-teflex-1", disponible: 1 });
+    expect((await r.ajustes())["microporoso-respira-4-5"].stock).toBe(5); // todo o nada
 
-    expect(await r.descontar([{ slug: "microporoso", cantidad: 5 }])).toEqual({ ok: true });
-    expect((await r.ajustes())["microporoso"].stock).toBe(0);
-    expect((await r.descontar([{ slug: "microporoso", cantidad: 1 }])).ok).toBe(false);
+    expect(await r.descontar([{ slug: "microporoso-respira-4-5", cantidad: 5 }])).toEqual({ ok: true });
+    expect((await r.ajustes())["microporoso-respira-4-5"].stock).toBe(0);
+    expect((await r.descontar([{ slug: "microporoso-respira-4-5", cantidad: 1 }])).ok).toBe(false);
   });
 
   it("devolver repone el stock controlado", async () => {
     const r = repoCatalogoMemoria();
-    await r.guardarAjuste("microporoso", { marcaId: null, gamaId: null, stock: 2 });
-    await r.descontar([{ slug: "microporoso", cantidad: 2 }]);
-    await r.devolver([{ slug: "microporoso", cantidad: 2 }]);
-    expect((await r.ajustes())["microporoso"].stock).toBe(2);
+    await r.guardarAjuste("microporoso-respira-4-5", { marcaId: null, gamaId: null, stock: 2 });
+    await r.descontar([{ slug: "microporoso-respira-4-5", cantidad: 2 }]);
+    await r.devolver([{ slug: "microporoso-respira-4-5", cantidad: 2 }]);
+    expect((await r.ajustes())["microporoso-respira-4-5"].stock).toBe(2);
   });
 });

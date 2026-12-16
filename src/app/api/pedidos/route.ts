@@ -1,8 +1,10 @@
-import { nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto, nombreUnidad, obtenerProducto } from "@/data/muestras";
 import { totalesPorProducto } from "@/domain/inventario";
 import { validarPedido } from "@/domain/pedido";
 import { repoCatalogo } from "@/lib/catalogo-repo";
+import { VENTA_EN_LINEA } from "@/lib/config";
 import { repoPedidos } from "@/lib/pedidos-repo";
+import { registrarError } from "@/lib/seguridad-api";
 
 /**
  * Crea un pedido. El navegador solo dice QUÉ quiere; aquí se valida todo, se
@@ -12,6 +14,11 @@ import { repoPedidos } from "@/lib/pedidos-repo";
 const MAX_BYTES = 20_000;
 
 export async function POST(request: Request) {
+  // Con la venta apagada (se pide por WhatsApp) no se crean pedidos, ni llamando al servidor directo.
+  if (!VENTA_EN_LINEA) {
+    return Response.json({ error: "Los pedidos se hacen por WhatsApp." }, { status: 404 });
+  }
+
   const texto = await request.text();
   if (texto.length > MAX_BYTES) {
     return Response.json({ error: "El pedido es demasiado grande." }, { status: 413 });
@@ -44,11 +51,10 @@ export async function POST(request: Request) {
     if (!d.ok) {
       const p = obtenerProducto(d.slug);
       const nombre = p ? nombreProducto(p) : "un producto";
-      const unidad = p?.unidadVenta === "docena" ? "docena" : p?.unidadVenta === "plancha" ? "plancha" : "unidad";
       const quedan =
         d.disponible === 0
           ? "Está agotado."
-          : `Solo quedan ${d.disponible} ${d.disponible === 1 ? unidad : unidad === "docena" ? "docenas" : unidad === "plancha" ? "planchas" : "unidades"}.`;
+          : `Solo ${d.disponible === 1 ? "queda" : "quedan"} ${nombreUnidad(p?.unidadVenta ?? "unidad", d.disponible)}.`;
       return Response.json(
         { errores: { lineas: `No alcanza el stock de ${nombre}. ${quedan} Ajusta tu pedido.` } },
         { status: 422 },
@@ -69,11 +75,11 @@ export async function POST(request: Request) {
       );
     } catch (e) {
       // el pedido no se guardó: el stock descontado vuelve a su lugar
-      await catalogo.devolver(pedidos).catch((x) => console.error("No se pudo devolver el stock", x));
+      await catalogo.devolver(pedidos).catch((x) => registrarError("No se pudo devolver el stock", x));
       throw e;
     }
   } catch (e) {
-    console.error("No se pudo guardar el pedido", e);
+    registrarError("No se pudo guardar el pedido", e);
     return Response.json(
       { error: "No pudimos guardar tu pedido. Inténtalo otra vez en un momento." },
       { status: 500 },

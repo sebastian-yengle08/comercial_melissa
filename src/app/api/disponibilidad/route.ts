@@ -1,5 +1,6 @@
 import { PRODUCTOS } from "@/data/muestras";
 import { repoCatalogo } from "@/lib/catalogo-repo";
+import { registrarError } from "@/lib/seguridad-api";
 
 /**
  * Lo único del inventario que ve el público: la marca, la gama y si está agotado.
@@ -25,7 +26,7 @@ export async function GET() {
     }
     return Response.json(datos, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
-    console.error("No se pudo leer la disponibilidad", e);
+    registrarError("No se pudo leer la disponibilidad", e);
     // sin datos el catálogo se ve igual: nada aparece como agotado
     return Response.json({}, { status: 200, headers: { "Cache-Control": "no-store" } });
   }

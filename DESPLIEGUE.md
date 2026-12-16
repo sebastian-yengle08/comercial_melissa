@@ -1,4 +1,4 @@
-# Despliegue de Comercial Melissa (Supabase + Vercel)
+# Despliegue de Consorcio Majoer (Supabase + Vercel)
 
 Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú: nada de esto se hace desde el código.
 
