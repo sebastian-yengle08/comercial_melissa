@@ -4,6 +4,7 @@ import { validarPedido } from "@/domain/pedido";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { VENTA_EN_LINEA } from "@/lib/config";
 import { repoPedidos } from "@/lib/pedidos-repo";
+import { registrarError } from "@/lib/seguridad-api";
 
 /**
  * Crea un pedido. El navegador solo dice QUÉ quiere; aquí se valida todo, se
@@ -74,11 +75,11 @@ export async function POST(request: Request) {
       );
     } catch (e) {
       // el pedido no se guardó: el stock descontado vuelve a su lugar
-      await catalogo.devolver(pedidos).catch((x) => console.error("No se pudo devolver el stock", x));
+      await catalogo.devolver(pedidos).catch((x) => registrarError("No se pudo devolver el stock", x));
       throw e;
     }
   } catch (e) {
-    console.error("No se pudo guardar el pedido", e);
+    registrarError("No se pudo guardar el pedido", e);
     return Response.json(
       { error: "No pudimos guardar tu pedido. Inténtalo otra vez en un momento." },
       { status: 500 },
