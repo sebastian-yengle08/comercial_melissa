@@ -5,7 +5,7 @@ import { ImagenProducto } from "@/components/ImagenProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
-import { CATEGORIAS, PRODUCTOS } from "@/data/muestras";
+import { CATEGORIAS, PRODUCTOS, nombreProducto } from "@/data/muestras";
 import { MENSAJE_INTERES, NEGOCIO, urlWhatsApp } from "@/lib/config";
 
 const CUENTA = new Map<string, number>();
@@ -45,6 +45,11 @@ const FOTOS_PASO = FILAS.map((f) => ({
 const MENSAJE_EJEMPLO =
   "Hola, quiero 1 docena de Taco 544: 2 pares de base 4, 6 de base 6 y 4 de base 8 · tapilla camel. ¿Me confirman precio y disponibilidad?";
 const FOTO_EJEMPLO = PRODUCTOS.find((p) => p.slug === "taco-544")?.fotoUrl ?? null;
+
+/** Doce tacos con foto, sin repetir la misma imagen, para el mosaico. */
+const GALERIA = PRODUCTOS.filter((p) => p.categoria === "tacos" && p.fotoUrl)
+  .filter((p, i, todos) => todos.findIndex((q) => q.fotoUrl === p.fotoUrl) === i)
+  .slice(0, 12);
 
 export default function Inicio() {
   const wa = urlWhatsApp(MENSAJE_INTERES);
@@ -132,6 +137,51 @@ export default function Inicio() {
             ))}
           </div>
         </div>
+
+        {/* Galería de tacos y a qué acompañan */}
+        <section aria-labelledby="galeria" className="cuero relative overflow-hidden px-5 py-16 md:px-8 md:py-24">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_50%_70%_at_0%_100%,rgb(184_101_31/0.4),transparent_70%)]"
+          />
+          <div className="relative mx-auto grid max-w-[1320px] gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-16">
+            <div>
+              <h2 id="galeria" className="font-display text-[40px] font-semibold leading-[1] tracking-[-0.02em] md:text-[56px]">
+                Tacos de todas las <span className="texto-oro">bases.</span>
+              </h2>
+              <p className="mt-4 max-w-[460px] text-[17px] leading-[1.55] text-claro/80">
+                Y todo lo que va con ellos: falsas, plataformas, huellas, microporoso, cartones y pegamentos. Por
+                docena, para tu taller.
+              </p>
+              <Link href="/catalogo?cat=tacos" className="btn btn-oro cta mt-8 w-fit">
+                Ver los tacos
+              </Link>
+            </div>
+            <ul role="list" className="grid grid-cols-3 gap-3 pb-4 sm:grid-cols-4">
+              {GALERIA.map((p, i) => (
+                <li key={p.slug} className={i % 2 ? "sm:translate-y-4" : ""}>
+                  <Link
+                    href={`/producto/${p.slug}`}
+                    aria-label={nombreProducto(p)}
+                    className="marco-grad zoom-foto block rounded-2xl"
+                  >
+                    <div className="overflow-hidden rounded-[14.5px] bg-tarjeta">
+                      <ImagenProducto
+                        src={p.fotoUrl}
+                        alt=""
+                        categoria="tacos"
+                        decorativa
+                        glifo={32}
+                        sizes="(min-width: 768px) 160px, 30vw"
+                        className="aspect-square w-full"
+                      />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         {/* Catálogo por producto */}
         <section aria-labelledby="por-producto" className="papel px-5 pb-20 pt-20 md:px-8 md:pb-28 md:pt-28">

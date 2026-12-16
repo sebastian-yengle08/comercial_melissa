@@ -18,10 +18,19 @@ export function panelConfigurado(): boolean {
   return clave() !== null;
 }
 
-/** Valor de la cookie: derivado de la clave, así la clave misma nunca viaja de vuelta. */
-export function tokenPanel(): string | null {
+/** La sesión del panel caduca en el servidor a las 8 horas, no solo en la cookie. */
+const SESION_MS = 8 * 60 * 60 * 1000;
+
+function firma(c: string, exp: string): string {
+  return createHmac("sha256", c).update(`cm-panel-v2.${exp}`).digest("hex");
+}
+
+/** Valor de la cookie: "caducidad.firma", derivado de la clave; la clave misma nunca viaja de vuelta. */
+export function tokenPanel(ahora = Date.now()): string | null {
   const c = clave();
-  return c ? createHmac("sha256", c).update("cm-panel-v1").digest("hex") : null;
+  if (!c) return null;
+  const exp = String(ahora + SESION_MS);
+  return `${exp}.${firma(c, exp)}`;
 }
 
 function iguales(a: string, b: string): boolean {
@@ -47,26 +56,45 @@ export function valorCookie(cookies: string | null, nombre = COOKIE_PANEL): stri
   return null;
 }
 
-export function esTokenValido(valor: string | null | undefined): boolean {
-  const t = tokenPanel();
-  return !!t && !!valor && iguales(valor, t);
+export function esTokenValido(valor: string | null | undefined, ahora = Date.now()): boolean {
+  const c = clave();
+  if (!c || !valor) return false;
+  const i = valor.indexOf(".");
+  if (i <= 0) return false;
+  const exp = valor.slice(0, i);
+  if (!/^\d{10,15}$/.test(exp) || Number(exp) <= ahora) return false;
+  return iguales(valor.slice(i + 1), firma(c, exp));
 }
 
 export function panelAutorizado(request: Request): boolean {
   return esTokenValido(valorCookie(request.headers.get("cookie")));
 }
 
-/* Freno simple a los intentos: 5 fallos cada 15 minutos (por proceso). */
+/*
+ * Freno a los intentos (por proceso): 5 fallos cada 15 minutos por dirección IP, para que
+ * alguien que adivina desde afuera no deje fuera a la dueña. Además un tope general más alto
+ * por si el ataque viene desde muchas direcciones.
+ */
 const VENTANA_MS = 15 * 60 * 1000;
 const MAX_FALLOS = 5;
-const g = globalThis as unknown as { __fallosPanel?: number[] };
+const MAX_FALLOS_GENERAL = 50;
+const GENERAL = "*";
+const g = globalThis as unknown as { __fallosPanelIp?: Map<string, number[]> };
 
-export function demasiadosIntentos(ahora = Date.now()): boolean {
-  const fallos = (g.__fallosPanel ??= []).filter((t) => ahora - t < VENTANA_MS);
-  g.__fallosPanel = fallos;
-  return fallos.length >= MAX_FALLOS;
+function recientes(quien: string, ahora: number): number[] {
+  const mapa = (g.__fallosPanelIp ??= new Map<string, number[]>());
+  return (mapa.get(quien) ?? []).filter((t) => ahora - t < VENTANA_MS);
 }
 
-export function anotarFallo(ahora = Date.now()) {
-  (g.__fallosPanel ??= []).push(ahora);
+export function demasiadosIntentos(ahora = Date.now(), quien = "?"): boolean {
+  return recientes(quien, ahora).length >= MAX_FALLOS || recientes(GENERAL, ahora).length >= MAX_FALLOS_GENERAL;
+}
+
+export function anotarFallo(ahora = Date.now(), quien = "?") {
+  const mapa = (g.__fallosPanelIp ??= new Map<string, number[]>());
+  for (const k of [quien, GENERAL]) mapa.set(k, [...recientes(k, ahora), ahora]);
+  // limpieza: sin esto el mapa crecería con cada dirección distinta
+  if (mapa.size > 2000) {
+    for (const [k, v] of mapa) if (v.every((t) => ahora - t >= VENTANA_MS)) mapa.delete(k);
+  }
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BandaFoto } from "@/components/BandaFoto";
 import { Cabecera } from "@/components/Cabecera";
 import { ImagenProducto } from "@/components/ImagenProducto";
 import { NavInferior } from "@/components/NavInferior";
@@ -45,14 +46,14 @@ export default function PaginaArmar() {
     <>
       <Cabecera />
       <main id="contenido" className="pb-28 md:pb-12">
-        <div className="mx-auto max-w-[1180px] px-5 pt-8 md:pt-12">
-          <h1 className="entra text-[38px] leading-[1.05] md:text-6xl">¿Qué vas a armar?</h1>
-          <p className="entra mt-2 max-w-xl text-[16px] text-suave" style={{ "--i": 1 } as React.CSSProperties}>
+        <BandaFoto titulo="¿Qué vas a armar?">
+          <p className="entra mt-2 max-w-xl text-[17px] text-claro/85" style={{ "--i": 1 } as React.CSSProperties}>
             Una docena son 12 pares, siempre completos: izquierda y derecha. Elige el tipo y
             reparte los pares como necesites.
           </p>
-
-          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+        </BandaFoto>
+        <div className="mx-auto max-w-[1180px] px-5 pt-8">
+          <ul className="grid gap-4 md:grid-cols-3">
             {OPCIONES.map((o) => {
               const foto = PRODUCTOS.find((p) => p.categoria === o.id && p.fotoUrl)?.fotoUrl ?? null;
               return (

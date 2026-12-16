@@ -19,7 +19,9 @@ export async function POST(request: Request) {
   if (!panelConfigurado()) {
     return Response.json({ error: "El panel todavía no está activado." }, { status: 503 });
   }
-  if (demasiadosIntentos()) {
+  // en Vercel la plataforma fija esta cabecera; el primer valor es la dirección del visitante
+  const quien = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
+  if (demasiadosIntentos(Date.now(), quien)) {
     return Response.json(
       { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." },
       { status: 429 },
@@ -27,7 +29,7 @@ export async function POST(request: Request) {
   }
   const cuerpo = await request.json().catch(() => null);
   if (!claveCorrecta(cuerpo?.clave)) {
-    anotarFallo();
+    anotarFallo(Date.now(), quien);
     return Response.json({ error: "La clave no es correcta." }, { status: 401 });
   }
   return Response.json(

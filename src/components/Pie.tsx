@@ -73,9 +73,23 @@ export function Pie() {
         </nav>
       </div>
       <div aria-hidden="true" className="cinta mx-auto mt-12 max-w-[1320px] text-claro/25" />
-      <p className="mx-auto mt-4 max-w-[1320px] text-[14px] leading-[1.4] text-claro/60">
-        © {new Date().getFullYear()} {NEGOCIO.nombre} S.A.C.
-      </p>
+      <div className="mx-auto mt-4 flex max-w-[1320px] flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[14px] leading-[1.4] text-claro/60">
+        <p>
+          © {new Date().getFullYear()} {NEGOCIO.nombre} S.A.C.
+        </p>
+        <ul role="list" className="flex gap-5">
+          <li>
+            <Link href="/terminos" className="inline-flex min-h-11 items-center transition-colors hover:text-oro">
+              Términos y condiciones
+            </Link>
+          </li>
+          <li>
+            <Link href="/privacidad" className="inline-flex min-h-11 items-center transition-colors hover:text-oro">
+              Privacidad
+            </Link>
+          </li>
+        </ul>
+      </div>
     </footer>
   );
 }

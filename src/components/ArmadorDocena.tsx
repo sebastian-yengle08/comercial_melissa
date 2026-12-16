@@ -192,7 +192,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           {/* Tablero de la docena: 12 casillas que se llenan con cada par */}
           <ul
             aria-hidden="true"
-            className="mt-5 grid grid-cols-6 gap-2 rounded-[20px] bg-[var(--cat-fondo)] p-3 md:gap-2.5 md:p-4"
+            className="mt-5 grid grid-cols-12 gap-1 rounded-[16px] bg-[var(--cat-fondo)] p-2.5 md:gap-1.5 md:p-3"
           >
             {Array.from({ length: PARES_POR_DOCENA }, (_, i) => {
               const v = celdas[i];
@@ -202,12 +202,12 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               return (
                 <li
                   key={i}
-                  className="relative flex aspect-[3/5] items-end rounded-xl border-[1.5px] border-dashed border-[var(--cat)]/35 p-1"
+                  className="relative flex aspect-[1/2.2] items-end rounded-md border-[1.5px] border-dashed border-[var(--cat)]/35 p-[2px]"
                 >
                   {v !== undefined && (
                     <span
                       key={`${i}-${v}`}
-                      className={`celda-llena flex w-full items-start justify-center rounded-lg pt-1 text-[14px] font-bold ${letra}`}
+                      className={`celda-llena flex w-full items-start justify-center rounded-[4px] pt-0.5 text-[12px] font-bold ${letra}`}
                       style={{ height: `${alto}%`, background: fondo }}
                     >
                       {v}
@@ -225,12 +225,17 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             aria-valuemax={PARES_POR_DOCENA}
             aria-valuenow={total}
             aria-valuetext={`${total} de ${PARES_POR_DOCENA} pares`}
-            className="mt-4 h-1.5 overflow-hidden rounded-full bg-linea"
+            className="relative mt-4 h-9"
           >
+            {/* cinta de medir del zapatero: cada par pinta un tramo y los 12 completan la medida */}
+            <div aria-hidden="true" className="cinta-medir !h-9 rounded-md opacity-25" />
             <div
-              className="h-full origin-left rounded-full bg-gradient-to-r from-vino-claro to-beige transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
-              style={{ transform: `scaleX(${total / PARES_POR_DOCENA})` }}
-            />
+              aria-hidden="true"
+              className="absolute inset-0 transition-[clip-path] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+              style={{ clipPath: `inset(0 ${100 - (total / PARES_POR_DOCENA) * 100}% 0 0)` }}
+            >
+              <div className="cinta-medir !h-9 rounded-md" />
+            </div>
           </div>
           <p role="status" className="sr-only">
             Llevas {total} de {PARES_POR_DOCENA} pares.{" "}
@@ -399,15 +404,25 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
         {/* Resumen y acción */}
         <section
           aria-label="Resumen de la docena"
-          className="sticky bottom-0 mt-5 border-t border-linea bg-tarjeta px-5 pb-3 pt-2.5 md:static md:mt-5 md:rounded-[22px] md:border md:px-5"
+          className={`sticky bottom-0 mt-5 border-t px-5 pb-3 pt-2.5 transition-colors duration-300 md:static md:mt-5 md:rounded-[22px] md:border md:px-5 ${
+            completa
+              ? "border-oro/60 bg-[linear-gradient(120deg,#fbdc9c,#f0b45c_60%,#d98a2b)] text-vino-oscuro"
+              : "border-transparent bg-[linear-gradient(120deg,#1f4a40,#2a1a11)] text-claro"
+          }`}
         >
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="flex-1 text-[14px] leading-snug text-suave">
+            <p className={`flex-1 text-[14px] leading-snug ${completa ? "text-vino-oscuro/80" : "text-claro/80"}`}>
               {total > 0
                 ? `${docenas} ${docenas === 1 ? "docena" : "docenas"}: ${resumen}`
                 : "Elige cómo armar tu docena"}
             </p>
-            <p className="whitespace-nowrap font-display text-[22px] leading-none tabular-nums">
+            <p
+              className={`text-right tabular-nums ${
+                producto.precioCentimos == null
+                  ? "max-w-[36%] font-sans text-[14px] font-semibold leading-tight"
+                  : "whitespace-nowrap font-display text-[22px] leading-none"
+              }`}
+            >
               {formatearSoles(producto.precioCentimos, "Te lo cotizamos por WhatsApp")}
             </p>
           </div>
@@ -501,7 +516,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             )}
             </>
           ) : (
-            <button type="button" aria-disabled="true" className="btn btn-suave btn-lg w-full">
+            <button type="button" aria-disabled="true" className="btn btn-lg w-full !bg-claro/15 !text-claro">
               {falta === 1 ? "Falta 1 par" : `Faltan ${falta} pares`}
             </button>
           )}

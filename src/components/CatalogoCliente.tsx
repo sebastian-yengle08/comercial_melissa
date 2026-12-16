@@ -179,7 +179,7 @@ export function CatalogoCliente({
           <div
             role="group"
             aria-label="Categorías"
-            className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5 pb-3.5 pt-4 lg:hidden"
+            className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5 pb-3.5 pt-4 [mask-image:linear-gradient(to_right,black_88%,transparent)] lg:hidden"
           >
             {CATEGORIAS.map((c) => (
               <button
@@ -194,25 +194,35 @@ export function CatalogoCliente({
               </button>
             ))}
           </div>
-          {unidades.length > 1 && (
-            <div role="group" aria-label="Se vende por" className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5 pb-3.5 lg:hidden">
-              <button type="button" className="chip" aria-pressed={unidad === "todas"} onClick={() => setUnidad("todas")}>
-                Todas
-              </button>
-              {unidades.map(([u, n]) => (
-                <button key={u} type="button" className="chip" aria-pressed={unidad === u} onClick={() => setUnidad(u)}>
-                  {ETIQUETA_UNIDAD[u]} <span className="ml-1.5 text-[14px] opacity-70">{n}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           {/* Barra de resultados */}
           <div className="flex items-baseline justify-between gap-3 border-b border-linea pb-3 lg:pt-1">
             <h2 className="font-display text-[26px] leading-none">{nombreCategoria}</h2>
-            <p className="text-[15px] tabular-nums text-suave">
-              {visibles.length} {visibles.length === 1 ? "producto" : "productos"}
-            </p>
+            <div className="flex items-baseline gap-3">
+              {unidades.length > 1 && (
+                // celular: un solo selector en vez de una segunda fila de botones
+                <div className="lg:hidden">
+                  <label htmlFor={`${idBuscador}-unidad`} className="sr-only">
+                    Se vende por
+                  </label>
+                  <select
+                    id={`${idBuscador}-unidad`}
+                    value={unidad}
+                    onChange={(e) => setUnidad(e.target.value as "todas" | UnidadVenta)}
+                    className="min-h-11 rounded-[10px] border border-borde-campo bg-[var(--color-tarjeta)] px-2.5 text-[14px] text-tinta"
+                  >
+                    <option value="todas">Todas</option>
+                    {unidades.map(([u, n]) => (
+                      <option key={u} value={u}>
+                        {ETIQUETA_UNIDAD[u]} ({n})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <p className="text-[15px] tabular-nums text-suave">
+                {visibles.length} {visibles.length === 1 ? "producto" : "productos"}
+              </p>
+            </div>
           </div>
 
           <p role="status" className="sr-only">
