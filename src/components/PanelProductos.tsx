@@ -90,6 +90,16 @@ export function PanelProductos() {
           Sube la foto de cada producto y marca los que se agotaron. Los cambios se ven en el catálogo al instante.
         </p>
       </div>
+      {filas && (
+        <ProgresoFotos
+          conFoto={filas.length - sinFoto}
+          total={filas.length}
+          alVerFaltantes={() => {
+            elegirFiltro("sin-foto");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
       {error && (
         <p role="alert" className="rounded-2xl bg-vino-10 px-4 py-3 text-sm font-semibold text-vino">
           {error}
@@ -99,9 +109,10 @@ export function PanelProductos() {
         <p className="text-suave">Cargando productos…</p>
       ) : (
         <>
-          <div className="flex flex-col gap-3">
+          {/* solo el buscador se queda arriba al bajar: con 209 productos no puede perderse, y deja sitio a la lista */}
+          <div className="sticky top-0 z-20 -mx-5 bg-[color-mix(in_oklab,var(--color-fondo)_94%,transparent)] px-5 py-2 shadow-[0_8px_14px_-12px_rgb(42_26_17/0.45)] backdrop-blur">
             <div>
-              <label htmlFor="buscar-producto" className="mb-1 block text-sm font-semibold">
+              <label htmlFor="buscar-producto" className="sr-only">
                 Buscar producto
               </label>
               <input
@@ -116,6 +127,8 @@ export function PanelProductos() {
                 className="caja"
               />
             </div>
+          </div>
+          <div className="flex flex-col gap-3">
             <div role="group" aria-label="Mostrar" className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5">
               <button type="button" className="chip" aria-pressed={filtro === "todos"} onClick={() => elegirFiltro("todos")}>
                 Todos ({filas.length})
@@ -179,6 +192,57 @@ export function PanelProductos() {
         </>
       )}
     </div>
+  );
+}
+
+/** Cuántos productos ya tienen foto: es el trabajo grande de la dueña, así que se ve de un vistazo. */
+function ProgresoFotos({
+  conFoto,
+  total,
+  alVerFaltantes,
+}: {
+  conFoto: number;
+  total: number;
+  alVerFaltantes: () => void;
+}) {
+  const porcentaje = total ? Math.round((conFoto / total) * 100) : 0;
+  const faltan = total - conFoto;
+  return (
+    <section
+      aria-label="Avance de las fotos"
+      className="rounded-2xl bg-[linear-gradient(135deg,var(--color-vino-claro),var(--color-vino)_55%,var(--color-vino-oscuro))] p-4 text-[#f6efe4]"
+    >
+      <div className="flex items-end justify-between gap-3">
+        <p className="font-display text-[30px] leading-none">
+          {conFoto} <span className="text-[18px] opacity-80">de {total} con foto</span>
+        </p>
+        <p className="text-[15px] font-bold tabular-nums">{porcentaje}%</p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Productos con foto"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={conFoto}
+        className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/20"
+      >
+        <div
+          className="h-full rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f)] transition-[width] duration-500"
+          style={{ width: `${porcentaje}%` }}
+        />
+      </div>
+      {faltan > 0 ? (
+        <button
+          type="button"
+          onClick={alVerFaltantes}
+          className="mt-3 inline-flex min-h-11 items-center font-bold text-[#f0b45c] underline underline-offset-4"
+        >
+          Ver los {faltan} que faltan
+        </button>
+      ) : (
+        <p className="mt-3 text-[15px] font-bold text-[#f0b45c]">Todos tienen foto.</p>
+      )}
+    </section>
   );
 }
 
@@ -300,8 +364,9 @@ function FilaProducto({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {/* sin foto: acción principal (oscura); con foto: secundaria, para que destaquen las que faltan */}
         <label
-          className={`btn btn-vino cursor-pointer focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-vino ${ocupado ? "opacity-60" : ""}`}
+          className={`btn ${fila.fotoUrl ? "btn-suave" : "btn-vino"} cursor-pointer focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-vino ${ocupado ? "opacity-60" : ""}`}
         >
           {fila.fotoUrl ? "Cambiar foto" : "Subir foto"}
           <span className="sr-only"> de {fila.nombre}</span>
@@ -337,7 +402,7 @@ function FilaProducto({
         </button>
       </div>
 
-      <p role="status" className={`min-h-5 text-sm font-semibold ${esError ? "text-vino" : "text-exito"}`}>
+      <p role="status" className={`text-sm font-semibold empty:hidden ${esError ? "text-vino" : "text-exito"}`}>
         {mensaje}
       </p>
 

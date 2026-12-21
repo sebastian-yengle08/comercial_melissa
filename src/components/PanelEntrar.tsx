@@ -35,7 +35,10 @@ export function PanelEntrar() {
 
   return (
     <form onSubmit={entrar} className="tarjeta mx-auto mt-10 flex max-w-[420px] flex-col gap-4 p-6">
-      <h1 className="text-4xl">Panel de pedidos</h1>
+      <div>
+        <h1 className="text-4xl">Panel de la dueña</h1>
+        <p className="mt-1 text-sm text-suave">Aquí subes las fotos del catálogo y marcas lo que se agotó.</p>
+      </div>
       <div>
         <label htmlFor="clave" className="mb-1.5 block text-sm font-semibold">
           Clave
