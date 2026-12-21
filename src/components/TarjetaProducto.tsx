@@ -71,6 +71,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
         ) : (
           <a
             href={urlWhatsApp(`Hola, quiero el precio de ${nombre}.`) ?? "#"}
+            data-producto={producto.slug}
             className="btn btn-vino mt-1"
           >
             Cotizar

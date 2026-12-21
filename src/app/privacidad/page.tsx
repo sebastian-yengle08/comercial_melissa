@@ -18,6 +18,10 @@ export default async function PaginaPrivacidad() {
           Este sitio no te pide cuenta ni registro. Solo recibimos los datos que tú nos escribes por WhatsApp: tu nombre,
           tu número y el detalle de lo que quieres pedir.
         </p>
+        <p>
+          Además contamos, sin saber quién eres, cuántas veces se toca un botón de WhatsApp y desde qué página o producto.
+          No guardamos tu dirección de internet, tu nombre ni tu número.
+        </p>
       </Apartado>
       <Apartado titulo="Para qué los usamos">
         <p>

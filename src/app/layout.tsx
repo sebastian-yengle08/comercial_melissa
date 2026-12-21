@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { NegocioProvider } from "@/components/NegocioContext";
+import { RastreoWhatsApp } from "@/components/RastreoWhatsApp";
 import { leerNegocio } from "@/lib/negocio";
 
 // "Taller de calzado": Fraunces (serifa blanda, como sello sobre cuero) + Instrument Sans.
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
         <NegocioProvider datos={negocio}>{children}</NegocioProvider>
+        <RastreoWhatsApp />
       </body>
     </html>
   );

@@ -40,6 +40,13 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     texto: ["Aparecerá el aviso «Guardado.» cuando el cambio se haya hecho."],
   },
   {
+    titulo: "Ver cuántos tocan el botón de WhatsApp",
+    pasos: ["Entra a Consultas.", "Mira el resumen de hoy, el día por día y los productos que más consultan."],
+    texto: [
+      "Cuenta los toques a los botones de WhatsApp del sitio. No sabe quién fue ni si llegó a escribirte, así que no es lo mismo que los mensajes que recibes. Sirve para ver qué productos despiertan más interés.",
+    ],
+  },
+  {
     titulo: "Cambiar el WhatsApp, la dirección o el horario",
     pasos: [
       "Entra a Negocio.",

@@ -18,6 +18,7 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
    4. `supabase/migrations/0004_permisos_servicio.sql` (da permisos al rol de servicio: los proyectos nuevos de Supabase no los traen y sin esto el servidor recibe "permission denied")
    5. `supabase/migrations/0005_intentos_panel.sql` (guarda los intentos fallidos de entrada al panel, para limitarlos)
    6. `supabase/migrations/0006_negocio.sql` (teléfono de WhatsApp, dirección, mensaje y horario que la dueña edita en la sección Negocio; sin esta tabla el sitio usa los valores del código)
+   7. `supabase/migrations/0007_consultas_whatsapp.sql` (cuenta, sin datos personales, los toques a los botones de WhatsApp para la sección Consultas; sin esta tabla esa sección queda con error y el sitio sigue igual)
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`
