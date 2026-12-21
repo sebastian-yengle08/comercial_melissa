@@ -1,4 +1,5 @@
 import { PRODUCTOS } from "@/data/muestras";
+import { estaAgotado } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { registrarError } from "@/lib/seguridad-api";
 
@@ -6,7 +7,13 @@ import { registrarError } from "@/lib/seguridad-api";
  * Lo único del inventario que ve el público: la marca, la gama y si está agotado.
  * Nunca se publican las cantidades de stock.
  */
-export type Disponibilidad = { marca: string | null; gama: string | null; agotado: boolean };
+export type Disponibilidad = {
+  marca: string | null;
+  gama: string | null;
+  agotado: boolean;
+  /** foto subida desde el panel; null = el producto usa la de su ficha en el catálogo */
+  fotoUrl: string | null;
+};
 
 export async function GET() {
   try {
@@ -21,7 +28,8 @@ export async function GET() {
       datos[p.slug] = {
         marca: a ? nombre(marcas, a.marcaId) : null,
         gama: a ? nombre(gamas, a.gamaId) : null,
-        agotado: a?.stock === 0,
+        agotado: estaAgotado(a),
+        fotoUrl: a?.fotoUrl ?? null,
       };
     }
     return Response.json(datos, { headers: { "Cache-Control": "no-store" } });

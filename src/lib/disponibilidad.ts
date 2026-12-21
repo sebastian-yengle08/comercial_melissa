@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 
-export type DatosProducto = { marca: string | null; gama: string | null; agotado: boolean };
+export type DatosProducto = {
+  marca: string | null;
+  gama: string | null;
+  agotado: boolean;
+  /** foto subida desde el panel; si es null se usa la del catálogo */
+  fotoUrl: string | null;
+};
 type Mapa = Record<string, DatosProducto>;
 
-const SIN_DATOS: DatosProducto = { marca: null, gama: null, agotado: false };
+const SIN_DATOS: DatosProducto = { marca: null, gama: null, agotado: false, fotoUrl: null };
 
 /** Una sola consulta por carga de página, compartida por todas las tarjetas. */
 let promesa: Promise<Mapa> | null = null;

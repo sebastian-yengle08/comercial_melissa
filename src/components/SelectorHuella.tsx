@@ -16,7 +16,8 @@ import { ImagenProducto } from "./ImagenProducto";
 
 /** Huellas: se venden por docena y por color (el color va en el nombre); el cliente elige la marca. */
 export function SelectorHuella({ producto }: { producto: Producto }) {
-  const { agotado } = useDisponibilidad(producto.slug);
+  const { agotado, fotoUrl: fotoPanel } = useDisponibilidad(producto.slug);
+  const portada = fotoPanel ?? producto.fotoUrl;
   const { cargando, marcas } = useMarcas();
   const nombre = nombreProducto(producto);
   const etiquetaCategoria = CATEGORIAS.find((x) => x.id === producto.categoria)?.etiqueta ?? "";
@@ -78,9 +79,9 @@ export function SelectorHuella({ producto }: { producto: Producto }) {
               Este producto está agotado por ahora. Vuelve pronto.
             </p>
           )}
-          {producto.fotoUrl && (
+          {portada && (
             <ImagenProducto
-              src={producto.fotoUrl}
+              src={portada}
               alt={nombre}
               categoria={producto.categoria}
               prioridad

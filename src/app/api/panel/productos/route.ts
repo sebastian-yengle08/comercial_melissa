@@ -10,12 +10,22 @@ export async function GET(request: Request) {
   try {
     const repo = repoCatalogo();
     const [ajustes, marcas, gamas] = await Promise.all([repo.ajustes(), repo.listar("marcas"), repo.listar("gamas")]);
-    const productos = PRODUCTOS.map((p) => ({
-      slug: p.slug,
-      nombre: nombreProducto(p),
-      unidad: ETIQUETA_UNIDAD[p.unidadVenta],
-      ...(ajustes[p.slug] ?? AJUSTE_VACIO),
-    }));
+    const productos = PRODUCTOS.map((p) => {
+      const a = ajustes[p.slug] ?? AJUSTE_VACIO;
+      return {
+        slug: p.slug,
+        nombre: nombreProducto(p),
+        categoria: p.categoria,
+        unidad: ETIQUETA_UNIDAD[p.unidadVenta],
+        marcaId: a.marcaId,
+        gamaId: a.gamaId,
+        stock: a.stock,
+        agotado: a.agotado,
+        // la que subió la dueña gana; si no hay, la del catálogo (puede no haber ninguna)
+        fotoUrl: a.fotoUrl ?? p.fotoUrl,
+        fotoPropia: a.fotoUrl !== null,
+      };
+    });
     return Response.json({ modo: repo.modo, productos, marcas, gamas }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     registrarError("No se pudieron leer los productos", e);

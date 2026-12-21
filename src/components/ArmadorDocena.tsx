@@ -35,7 +35,7 @@ const COLOR_BASE: Record<number, string> = {
 };
 
 export function ArmadorDocena({ producto }: { producto: Producto }) {
-  const { marca, gama, agotado } = useDisponibilidad(producto.slug);
+  const { marca, gama, agotado, fotoUrl: fotoPanel } = useDisponibilidad(producto.slug);
   const eje = producto.eje ?? "base";
   const esTaco = eje === "base";
   const nombre = nombreProducto(producto);
@@ -43,7 +43,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const serieNormal = serieNormalPara(producto.eje, producto.valoresEje);
 
   const [c, setC] = useState<Composicion>({});
-  const fotos = producto.fotoUrl ? [producto.fotoUrl, ...producto.fotosExtra] : [];
+  // la foto que subió la dueña pasa a ser la portada; las extras del catálogo siguen detrás
+  const portada = fotoPanel ?? producto.fotoUrl;
+  const fotos = portada ? [portada, ...producto.fotosExtra.filter((f) => f !== portada)] : [];
   const [fotoSel, setFotoSel] = useState(0);
   // cuántas docenas iguales se piden (50 docenas = una sola línea); el texto se guarda aparte para poder teclearlo
   const maxDocenas = cantidadMaxima(producto);
@@ -153,7 +155,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             </p>
           )}
 
-          {producto.fotoUrl && (
+          {portada && (
             <>
               <ImagenProducto
                 src={fotos[Math.min(fotoSel, fotos.length - 1)]}

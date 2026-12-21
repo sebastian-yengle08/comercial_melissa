@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-import { leerJson, origenPermitido, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
+import { leerBytes, leerJson, origenPermitido, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 import { tokenPanel } from "@/lib/panel-auth";
 
 const pet = (cabeceras: Record<string, string>, cuerpo?: string) =>
@@ -55,6 +55,19 @@ describe("leerJson", () => {
   it("corta aunque el Content-Length mienta", async () => {
     const grande = JSON.stringify({ x: "a".repeat(5000) });
     expect(await leerJson(pet({ "content-length": "10" }, grande), 1000)).toBeNull();
+  });
+});
+
+describe("leerBytes", () => {
+  it("devuelve los bytes tal cual si caben en el tope", async () => {
+    const r = await leerBytes(pet({}, "abc"), 10);
+    expect(r?.toString()).toBe("abc");
+  });
+
+  it("devuelve null si el cuerpo está vacío o pasa del tope, aunque el Content-Length mienta", async () => {
+    expect(await leerBytes(pet({}), 10)).toBeNull();
+    expect(await leerBytes(pet({}, "a".repeat(50)), 10)).toBeNull();
+    expect(await leerBytes(pet({ "content-length": "5" }, "a".repeat(50)), 10)).toBeNull();
   });
 });
 

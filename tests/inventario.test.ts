@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  estaAgotado,
   hayRepetido,
   totalesPorProducto,
+  validarAgotado,
   validarIdOpcional,
   validarNombre,
   validarStock,
@@ -43,6 +45,21 @@ describe("stock", () => {
   });
 });
 
+describe("agotado", () => {
+  it("figura agotado si se marcó a mano o si el stock controlado llegó a cero", () => {
+    expect(estaAgotado({ agotado: true, stock: null })).toBe(true);
+    expect(estaAgotado({ agotado: false, stock: 0 })).toBe(true);
+    expect(estaAgotado({ agotado: false, stock: 3 })).toBe(false);
+    expect(estaAgotado({ agotado: false, stock: null })).toBe(false); // stock sin controlar
+    expect(estaAgotado(undefined)).toBe(false);
+  });
+  it("el interruptor solo acepta true o false", () => {
+    expect(validarAgotado(true)).toEqual({ ok: true, valor: true });
+    expect(validarAgotado(false)).toEqual({ ok: true, valor: false });
+    for (const x of ["true", 1, null, undefined]) expect(validarAgotado(x).ok).toBe(false);
+  });
+});
+
 describe("totales por producto", () => {
   it("junta las líneas del mismo producto", () => {
     expect(
@@ -77,8 +94,48 @@ describe("repositorio de catálogo (memoria)", () => {
     if (!m.ok) throw new Error();
     await r.guardarAjuste("taco-329-gucci", { marcaId: m.valor.id, gamaId: null, stock: 4 });
     expect(await r.eliminar("marcas", m.valor.id)).toBe(true);
-    expect((await r.ajustes())["taco-329-gucci"]).toEqual({ marcaId: null, gamaId: null, stock: 4 });
+    expect((await r.ajustes())["taco-329-gucci"]).toEqual({
+      marcaId: null,
+      gamaId: null,
+      stock: 4,
+      fotoUrl: null,
+      agotado: false,
+    });
     expect(await r.eliminar("marcas", m.valor.id)).toBe(false);
+  });
+
+  it("la foto y el agotado a mano no se pisan al guardar marca, gama y stock", async () => {
+    const r = repoCatalogoMemoria();
+    await r.guardarFoto("taco-329-gucci", "https://ejemplo/foto.webp");
+    await r.marcarAgotado("taco-329-gucci", true);
+    await r.guardarAjuste("taco-329-gucci", { marcaId: null, gamaId: null, stock: 3 });
+    expect((await r.ajustes())["taco-329-gucci"]).toEqual({
+      marcaId: null,
+      gamaId: null,
+      stock: 3,
+      fotoUrl: "https://ejemplo/foto.webp",
+      agotado: true,
+    });
+    await r.guardarFoto("taco-329-gucci", null);
+    expect((await r.ajustes())["taco-329-gucci"].fotoUrl).toBeNull();
+  });
+
+  it("un producto agotado a mano no se descuenta aunque no controle el stock", async () => {
+    const r = repoCatalogoMemoria();
+    await r.marcarAgotado("carton-teflex-1", true);
+    expect(await r.descontar([{ slug: "carton-teflex-1", cantidad: 1 }])).toEqual({
+      ok: false,
+      slug: "carton-teflex-1",
+      disponible: 0,
+    });
+    await r.marcarAgotado("carton-teflex-1", false);
+    expect(await r.descontar([{ slug: "carton-teflex-1", cantidad: 1 }])).toEqual({ ok: true });
+  });
+
+  it("sube la foto y devuelve una dirección que el navegador puede abrir", async () => {
+    const r = repoCatalogoMemoria();
+    const url = await r.subirFoto("taco-329-gucci", new Uint8Array([1, 2, 3]));
+    expect(url.startsWith("data:image/webp;base64,")).toBe(true);
   });
 
   it("no acepta una marca que no existe", async () => {

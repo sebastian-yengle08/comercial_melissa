@@ -9,7 +9,7 @@ import { BotonAgregar } from "./BotonAgregar";
 import { ImagenProducto } from "./ImagenProducto";
 
 export function TarjetaProducto({ producto, indice }: { producto: Producto; indice: number }) {
-  const { marca, gama, agotado } = useDisponibilidad(producto.slug);
+  const { marca, gama, agotado, fotoUrl } = useDisponibilidad(producto.slug);
   const nombre = nombreProducto(producto);
   const precio = formatearSoles(producto.precioCentimos);
   const porDocena = producto.unidadVenta === "docena";
@@ -22,7 +22,7 @@ export function TarjetaProducto({ producto, indice }: { producto: Producto; indi
       {/* la foto va a ras de la tarjeta: sin marco propio */}
       <div className="relative">
         <ImagenProducto
-          src={producto.fotoUrl}
+          src={fotoUrl ?? producto.fotoUrl}
           alt={nombre}
           categoria={producto.categoria}
           decorativa

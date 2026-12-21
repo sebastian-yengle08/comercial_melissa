@@ -2,22 +2,24 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { VENTA_EN_LINEA } from "@/lib/config";
 import { PanelListas } from "./PanelListas";
 import { PanelPedidos } from "./PanelPedidos";
 import { PanelProductos } from "./PanelProductos";
 
 type Vista = "pedidos" | "productos" | "listas";
 
+// Sin venta en línea no entran pedidos: la pestaña solo estorbaría, y el panel abre en los productos.
 const VISTAS: readonly { id: Vista; texto: string }[] = [
-  { id: "pedidos", texto: "Pedidos" },
-  { id: "productos", texto: "Productos y stock" },
+  ...(VENTA_EN_LINEA ? [{ id: "pedidos" as const, texto: "Pedidos" }] : []),
+  { id: "productos", texto: VENTA_EN_LINEA ? "Productos y stock" : "Productos" },
   { id: "listas", texto: "Marcas y gamas" },
 ];
 
 /** Cabecera del panel: cambia de vista y cierra la sesión. Sin barra lateral. */
 export function PanelContenedor() {
   const router = useRouter();
-  const [vista, setVista] = useState<Vista>("pedidos");
+  const [vista, setVista] = useState<Vista>(VISTAS[0].id);
 
   async function salir() {
     await fetch("/api/panel/entrar", { method: "DELETE" });

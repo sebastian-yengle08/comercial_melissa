@@ -27,8 +27,8 @@ export function rechazoMutacionPanel(request: Request): Response | null {
   return null;
 }
 
-/** Lee el cuerpo como JSON. Devuelve null si no es JSON válido o pasa del tope (se corta la lectura). */
-export async function leerJson(request: Request, maxBytes = 10_000): Promise<unknown | null> {
+/** Lee el cuerpo entero. Devuelve null si está vacío o pasa del tope (se corta la lectura sin guardar el resto). */
+export async function leerBytes(request: Request, maxBytes: number): Promise<Buffer | null> {
   const declarado = Number(request.headers.get("content-length") ?? 0);
   if (declarado > maxBytes) return null;
   const lector = request.body?.getReader();
@@ -45,8 +45,15 @@ export async function leerJson(request: Request, maxBytes = 10_000): Promise<unk
     }
     trozos.push(value);
   }
+  return total > 0 ? Buffer.concat(trozos) : null;
+}
+
+/** Lee el cuerpo como JSON. Devuelve null si no es JSON válido o pasa del tope (se corta la lectura). */
+export async function leerJson(request: Request, maxBytes = 10_000): Promise<unknown | null> {
+  const bytes = await leerBytes(request, maxBytes);
+  if (!bytes) return null;
   try {
-    return JSON.parse(Buffer.concat(trozos).toString("utf8"));
+    return JSON.parse(bytes.toString("utf8"));
   } catch {
     return null;
   }
