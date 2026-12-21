@@ -3,6 +3,9 @@
  * tiene prioridad; este valor solo se usa mientras no haya nada guardado o si la base no responde.
  */
 const DESDE_ENTORNO = (process.env.NEXT_PUBLIC_WHATSAPP || "51924303858").replace(/\D/g, "");
+/** Quien armó y mantiene el sistema: su contacto aparece en la ayuda del panel de la dueña. */
+export const SOPORTE = { nombre: "Sebastián Yengle", telefono: "989338316", telefonoTexto: "989 338 316" } as const;
+
 export const TELEFONO_POR_DEFECTO =
   DESDE_ENTORNO.length === 11 && DESDE_ENTORNO.startsWith("51") ? DESDE_ENTORNO.slice(2) : DESDE_ENTORNO;
 

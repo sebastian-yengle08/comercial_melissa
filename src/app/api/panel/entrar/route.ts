@@ -1,6 +1,7 @@
-import { COOKIE_PANEL, claveCorrecta, panelConfigurado, tokenPanel } from "@/lib/panel-auth";
+import { COOKIE_PANEL, panelConfigurado, tokenPanel } from "@/lib/panel-auth";
+import { claveVigenteCorrecta } from "@/lib/panel-clave";
 import { intentosAgotados, registrarFallo } from "@/lib/panel-fallos";
-import { direccionDe, leerJson, origenPermitido } from "@/lib/seguridad-api";
+import { direccionDe, leerJson, origenPermitido, registrarError } from "@/lib/seguridad-api";
 
 const OCHO_HORAS = 8 * 60 * 60;
 
@@ -24,7 +25,15 @@ export async function POST(request: Request) {
     );
   }
   const cuerpo = (await leerJson(request, 2_000)) as { clave?: unknown } | null;
-  if (!claveCorrecta(cuerpo?.clave)) {
+  let correcta: boolean;
+  try {
+    correcta = await claveVigenteCorrecta(cuerpo?.clave);
+  } catch (e) {
+    // sin poder consultar la clave guardada no se adivina: se cierra el paso
+    registrarError("No se pudo comprobar la clave del panel", e);
+    return Response.json({ error: "No pudimos comprobar la clave. Inténtalo en un momento." }, { status: 503 });
+  }
+  if (!correcta) {
     await registrarFallo(quien);
     return Response.json({ error: "La clave no es correcta." }, { status: 401 });
   }

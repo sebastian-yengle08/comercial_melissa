@@ -67,6 +67,17 @@ export function IconoLocal({ size = 22, className }: P) {
   );
 }
 
+/** Candado, para la sección Seguridad del panel. */
+export function IconoCandado({ size = 22, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base} strokeWidth={1.9}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      <path d="M12 15v2" />
+    </svg>
+  );
+}
+
 export function IconoChat({ size = 22, className }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base} strokeWidth={1.9}>

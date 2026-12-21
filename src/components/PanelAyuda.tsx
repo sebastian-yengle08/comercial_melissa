@@ -1,3 +1,5 @@
+import { SOPORTE } from "@/lib/config";
+
 const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = [
   {
     titulo: "Subir o cambiar la foto de un producto",
@@ -58,6 +60,17 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     ],
   },
   {
+    titulo: "Cambiar mi clave de acceso",
+    pasos: [
+      "Entra a Seguridad.",
+      "Escribe tu clave actual y, dos veces, la clave nueva que prefieras.",
+      "Toca «Cambiar mi clave» y espera el aviso «Listo».",
+    ],
+    texto: [
+      "Puede ser una frase fácil de recordar. Desde ese momento solo entra quien conozca tu clave nueva. Si la olvidas, no se puede ver: escríbele a Sebastián Yengle y te devuelve el acceso.",
+    ],
+  },
+  {
     titulo: "Si algo no funciona",
     texto: [
       "Si dice «No pudimos cargar», revisa tu internet y vuelve a intentarlo.",
@@ -75,6 +88,31 @@ export function PanelAyuda() {
       <div>
         <h1 className="text-4xl md:text-5xl">Ayuda</h1>
         <p className="mt-1 text-sm text-suave">Pasos cortos para lo que más se hace en el panel.</p>
+      </div>
+      <div className="rounded-[22px] bg-[linear-gradient(135deg,#2a1a11,#5a3a26)] p-5 text-claro">
+        <h2 className="font-display text-2xl leading-snug">¿Necesitas ayuda con el sistema?</h2>
+        <p className="mt-1 text-[15px] text-claro/85">
+          Escríbele o llámale a {SOPORTE.nombre}, quien armó y cuida este sistema.
+        </p>
+        <p className="mt-2 text-lg font-bold">{SOPORTE.telefonoTexto}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <a
+            href={`https://wa.me/51${SOPORTE.telefono}?text=${encodeURIComponent("Hola Sebastián, necesito ayuda con el panel.")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-oro"
+          >
+            Escribir por WhatsApp
+            <span className="sr-only"> a {SOPORTE.nombre}</span>
+          </a>
+          <a
+            href={`tel:+51${SOPORTE.telefono}`}
+            className="btn border border-claro/40 text-claro hover:bg-claro/10"
+          >
+            Llamar
+            <span className="sr-only"> a {SOPORTE.nombre}</span>
+          </a>
+        </div>
       </div>
       <ul role="list" className="flex flex-col border-y border-linea">
         {TEMAS.map((t) => (

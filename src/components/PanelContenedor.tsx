@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { VENTA_EN_LINEA } from "@/lib/config";
-import { IconoBolsa, IconoCasa, IconoChat, IconoCuadricula, IconoLocal } from "./Iconos";
+import { IconoBolsa, IconoCandado, IconoCasa, IconoChat, IconoCuadricula, IconoLocal } from "./Iconos";
+import { PanelClave } from "./PanelClave";
 import { PanelConsultas } from "./PanelConsultas";
 import { PanelAyuda } from "./PanelAyuda";
 import { PanelInicio } from "./PanelInicio";
@@ -12,7 +13,7 @@ import { PanelNegocio } from "./PanelNegocio";
 import { PanelPedidos } from "./PanelPedidos";
 import { type Enfoque, PanelProductos } from "./PanelProductos";
 
-type Vista = "inicio" | "pedidos" | "productos" | "consultas" | "negocio" | "ayuda";
+type Vista = "inicio" | "pedidos" | "productos" | "consultas" | "negocio" | "seguridad" | "ayuda";
 
 // Sin venta en línea no entran pedidos: ese botón solo estorbaría.
 const VISTAS: readonly { id: Vista; texto: string; icono: React.ReactNode }[] = [
@@ -21,6 +22,7 @@ const VISTAS: readonly { id: Vista; texto: string; icono: React.ReactNode }[] = 
   { id: "productos", texto: "Productos", icono: <IconoCuadricula /> },
   { id: "consultas", texto: "Consultas", icono: <IconoChat /> },
   { id: "negocio", texto: "Negocio", icono: <IconoLocal /> },
+  { id: "seguridad", texto: "Seguridad", icono: <IconoCandado /> },
 ];
 
 /**
@@ -106,6 +108,7 @@ export function PanelContenedor() {
       {vista === "pedidos" && <PanelPedidos />}
       {vista === "consultas" && <PanelConsultas />}
       {vista === "negocio" && <PanelNegocio />}
+      {vista === "seguridad" && <PanelClave />}
       {vista === "ayuda" && <PanelAyuda />}
       {vista === "productos" && (
         <>
