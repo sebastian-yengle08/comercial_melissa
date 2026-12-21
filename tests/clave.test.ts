@@ -54,6 +54,27 @@ describe("cifrado de la clave", () => {
   });
 });
 
+describe("PANEL_CLAVE pegada con espacios o salto de línea", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ignora lo sobrante al principio y al final, pero no cambia la clave", async () => {
+    const { claveCorrecta, panelConfigurado } = await import("@/lib/panel-auth");
+    vi.stubEnv("PANEL_CLAVE", "  clave-de-prueba\n");
+    expect(panelConfigurado()).toBe(true);
+    expect(claveCorrecta("clave-de-prueba")).toBe(true);
+    expect(claveCorrecta("clave-de-prueba\n")).toBe(false);
+    expect(claveCorrecta("otra-clave-distinta")).toBe(false);
+  });
+
+  it("una clave de solo espacios o demasiado corta sigue cerrando el panel", async () => {
+    const { panelConfigurado } = await import("@/lib/panel-auth");
+    vi.stubEnv("PANEL_CLAVE", "        \n");
+    expect(panelConfigurado()).toBe(false);
+    vi.stubEnv("PANEL_CLAVE", " corta ");
+    expect(panelConfigurado()).toBe(false);
+  });
+});
+
 describe("clave vigente (sin base de datos)", () => {
   beforeEach(() => {
     delete process.env.SUPABASE_URL;

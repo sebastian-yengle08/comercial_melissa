@@ -10,7 +10,8 @@ export const COOKIE_PANEL = "cm-panel";
 const MIN_CLAVE = 8;
 
 function clave(): string | null {
-  const c = process.env.PANEL_CLAVE;
+  // al pegar la clave en Vercel suele colarse un espacio o un salto de línea al final: no cuenta como parte de la clave
+  const c = process.env.PANEL_CLAVE?.trim();
   return c && c.length >= MIN_CLAVE ? c : null;
 }
 
