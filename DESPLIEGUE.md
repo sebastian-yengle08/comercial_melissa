@@ -19,7 +19,8 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
    5. `supabase/migrations/0005_intentos_panel.sql` (guarda los intentos fallidos de entrada al panel, para limitarlos)
    6. `supabase/migrations/0006_negocio.sql` (teléfono de WhatsApp, dirección, mensaje y horario que la dueña edita en la sección Negocio; sin esta tabla el sitio usa los valores del código)
    7. `supabase/migrations/0007_consultas_whatsapp.sql` (cuenta, sin datos personales, los toques a los botones de WhatsApp para la sección Consultas; sin esta tabla esa sección queda con error y el sitio sigue igual)
-   8. `supabase/migrations/0009_panel_acceso.sql` (guarda, cifrada, la clave que la dueña elige en la sección Seguridad; sin esta tabla el panel sigue con `PANEL_CLAVE` y esa sección no puede guardar). Si ella olvida su clave: `delete from public.panel_acceso;` en el SQL Editor devuelve el acceso a `PANEL_CLAVE`.
+   8. `supabase/migrations/0008_productos.sql` (el catálogo: crea la tabla `productos` con los 209 productos que la dueña agrega, edita u oculta desde Productos; si la tabla no existe o falla, el sitio usa el catálogo del código y nunca queda en blanco)
+   9. `supabase/migrations/0009_panel_acceso.sql` (guarda, cifrada, la clave que la dueña elige en la sección Seguridad; sin esta tabla el panel sigue con `PANEL_CLAVE` y esa sección no puede guardar). Si ella olvida su clave: `delete from public.panel_acceso;` en el SQL Editor devuelve el acceso a `PANEL_CLAVE`.
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`

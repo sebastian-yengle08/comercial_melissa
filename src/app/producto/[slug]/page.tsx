@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArmadorDocena } from "@/components/ArmadorDocena";
 import { SelectorHuella } from "@/components/SelectorHuella";
-import { PRODUCTOS, nombreProducto, obtenerProducto } from "@/data/muestras";
+import { nombreProducto } from "@/data/muestras";
+import { leerCatalogo, obtenerProductoCat } from "@/lib/productos-repo";
 
-export function generateStaticParams() {
-  return PRODUCTOS.filter((p) => p.unidadVenta === "docena").map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await leerCatalogo()).filter((p) => p.unidadVenta === "docena").map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -14,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const p = obtenerProducto(slug);
+  const p = await obtenerProductoCat(slug);
   if (!p) return { title: "Producto" };
   // las huellas no se arman por pares: se piden por docena y marca
   const accion = p.eje ? "Armar docena de" : "Pedir";
@@ -23,7 +24,7 @@ export async function generateMetadata({
 
 export default async function PaginaProducto({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const producto = obtenerProducto(slug);
+  const producto = await obtenerProductoCat(slug);
   if (!producto || producto.unidadVenta !== "docena") notFound();
   // las huellas se piden por docena y marca; lo demás se arma por pares
   if (producto.categoria === "huellas") {

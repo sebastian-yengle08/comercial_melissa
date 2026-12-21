@@ -1,7 +1,8 @@
 /**
  * Catálogo de Consorcio Majoer, tomado de la lista "MOD TACOS" de Erika.
  * Los precios y las fotos todavía no existen: precio null se muestra "[S/ precio]".
- * Cuando exista Supabase, esto se reemplaza por una consulta con la misma forma.
+ * El catálogo vivo está en la tabla `productos` de Supabase (se edita desde el panel). Este archivo es la
+ * siembra original de esa tabla y el respaldo del sitio si la base no responde.
  */
 import { TALLAS_FALSA } from "@/domain/docena";
 import type { Eje } from "@/domain/frases";
@@ -91,6 +92,11 @@ function slugear(texto: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Dirección (slug) de un producto: sale de su categoría, modelo y medida, y no cambia aunque se edite el nombre. */
+export function slugProducto(categoria: Categoria, modelo: string, medida: string | null): string {
+  return slugear([SINGULAR[categoria], modelo, medida ? `x${medida}` : ""].filter(Boolean).join(" "));
+}
+
 type Extra = {
   medida?: string;
   detalle?: string;
@@ -106,7 +112,7 @@ function nuevo(
 ): Producto {
   const medida = extra.medida ?? null;
   return {
-    slug: slugear([SINGULAR[categoria], modelo, medida ? `x${medida}` : ""].filter(Boolean).join(" ")),
+    slug: slugProducto(categoria, modelo, medida),
     categoria,
     modelo,
     medida,

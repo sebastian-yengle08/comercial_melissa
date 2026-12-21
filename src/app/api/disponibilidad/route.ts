@@ -1,6 +1,6 @@
-import { PRODUCTOS } from "@/data/muestras";
 import { estaAgotado } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
+import { leerCatalogo } from "@/lib/productos-repo";
 import { registrarError } from "@/lib/seguridad-api";
 
 /**
@@ -18,12 +18,17 @@ export type Disponibilidad = {
 export async function GET() {
   try {
     const repo = repoCatalogo();
-    const [ajustes, marcas, gamas] = await Promise.all([repo.ajustes(), repo.listar("marcas"), repo.listar("gamas")]);
+    const [ajustes, marcas, gamas, productos] = await Promise.all([
+      repo.ajustes(),
+      repo.listar("marcas"),
+      repo.listar("gamas"),
+      leerCatalogo(),
+    ]);
     const nombre = (lista: { id: number; nombre: string }[], id: number | null) =>
       lista.find((x) => x.id === id)?.nombre ?? null;
 
     const datos: Record<string, Disponibilidad> = {};
-    for (const p of PRODUCTOS) {
+    for (const p of productos) {
       const a = ajustes[p.slug];
       datos[p.slug] = {
         marca: a ? nombre(marcas, a.marcaId) : null,

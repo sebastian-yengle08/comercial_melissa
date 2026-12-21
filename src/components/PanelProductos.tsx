@@ -1,15 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CATEGORIAS, type Categoria } from "@/data/muestras";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { CATEGORIAS, ETIQUETA_UNIDAD, type Categoria, type UnidadVenta } from "@/data/muestras";
 import { claveNombre, FOTO_MAX_BYTES, type Item } from "@/domain/inventario";
+import { LIMITES_PRODUCTO, unidadesElegibles, unidadPorDefecto } from "@/domain/producto-catalogo";
 import { VENTA_EN_LINEA } from "@/lib/config";
 import { ImagenProducto } from "./ImagenProducto";
 
 type Fila = {
   slug: string;
   nombre: string;
+  modelo: string;
+  medida: string | null;
+  detalle: string;
+  activo: boolean;
   categoria: Categoria;
   unidad: string;
   marcaId: number | null;
@@ -20,7 +25,7 @@ type Fila = {
   fotoPropia: boolean;
 };
 
-type Filtro = "todos" | "sin-foto" | "agotados";
+type Filtro = "todos" | "sin-foto" | "agotados" | "ocultos";
 /** Con qué filtro abre la lista (por ejemplo, al llegar desde Inicio). */
 export type Enfoque = { filtro: Filtro; categoria: Categoria | "todas" };
 const POR_PAGINA = 24;
@@ -63,13 +68,15 @@ export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
 
   const sinFoto = filas?.filter((f) => !f.fotoUrl).length ?? 0;
   const agotados = filas?.filter((f) => f.agotado).length ?? 0;
+  const ocultos = filas?.filter((f) => !f.activo).length ?? 0;
 
   const visibles = useMemo(() => {
     const q = claveNombre(busqueda.trim());
     return (filas ?? []).filter(
       (f) =>
         (categoria === "todas" || f.categoria === categoria) &&
-        (filtro === "todos" || (filtro === "sin-foto" ? !f.fotoUrl : f.agotado)) &&
+        (filtro === "todos" ||
+          (filtro === "sin-foto" ? !f.fotoUrl : filtro === "agotados" ? f.agotado : !f.activo)) &&
         (!q || claveNombre(f.nombre).includes(q)),
     );
   }, [filas, busqueda, categoria, filtro]);
@@ -89,9 +96,19 @@ export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
       <div>
         <h1 className="text-4xl md:text-5xl">Productos</h1>
         <p className="mt-1 text-sm text-suave">
-          Sube la foto de cada producto y marca los que se agotaron. Los cambios se ven en el catálogo al instante.
+          Agrega productos, sube la foto de cada uno, marca los que se agotaron u ocúltalos del sitio. Los cambios se
+          ven en el catálogo al instante.
         </p>
       </div>
+      <AgregarProducto
+        alAgregar={(nombre) => {
+          setBusqueda(nombre);
+          setCategoria("todas");
+          setFiltro("todos");
+          setLimite(POR_PAGINA);
+          cargar();
+        }}
+      />
       {error && (
         <p role="alert" className="rounded-2xl bg-vino-10 px-4 py-3 text-sm font-semibold text-vino">
           {error}
@@ -141,6 +158,16 @@ export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
               >
                 Agotados ({agotados})
               </button>
+              {ocultos > 0 && (
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={filtro === "ocultos"}
+                  onClick={() => elegirFiltro("ocultos")}
+                >
+                  Ocultos ({ocultos})
+                </button>
+              )}
             </div>
             <div role="group" aria-label="Categoría" className="sin-barra -mx-5 flex gap-2 overflow-x-auto px-5">
               <button
@@ -173,7 +200,7 @@ export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
 
           <ul role="list" className="grid gap-3 md:grid-cols-2">
             {visibles.slice(0, limite).map((f) => (
-              <FilaProducto key={f.slug} fila={f} marcas={marcas} gamas={gamas} alCambiar={cambiar} />
+              <FilaProducto key={f.slug} fila={f} marcas={marcas} gamas={gamas} alCambiar={cambiar} alRecargar={cargar} />
             ))}
           </ul>
           {visibles.length > limite && (
@@ -211,11 +238,13 @@ function FilaProducto({
   marcas,
   gamas,
   alCambiar,
+  alRecargar,
 }: {
   fila: Fila;
   marcas: Item[];
   gamas: Item[];
   alCambiar: (slug: string, parcial: Partial<Fila>) => void;
+  alRecargar: () => void;
 }) {
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
@@ -301,6 +330,7 @@ function FilaProducto({
           <p className={`mt-1 text-[14px] font-bold ${fila.fotoUrl ? "text-exito" : "text-vino"}`}>
             {fila.fotoUrl ? (fila.fotoPropia ? "Foto subida" : "Con foto") : "Falta la foto"}
           </p>
+          {!fila.activo && <p className="mt-1 text-[14px] font-bold text-vino">Oculto en el sitio</p>}
         </div>
       </div>
 
@@ -348,7 +378,263 @@ function FilaProducto({
       </p>
 
       <DetallesProducto id={id} fila={fila} marcas={marcas} gamas={gamas} alCambiar={alCambiar} />
+      <DatosProducto id={id} fila={fila} alRecargar={alRecargar} />
     </li>
+  );
+}
+
+/** Nombre, medida, detalle y si el producto se muestra en el sitio. Plegado: casi nunca se toca. */
+function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRecargar: () => void }) {
+  const [modelo, setModelo] = useState(fila.modelo);
+  const [medida, setMedida] = useState(fila.medida ?? "");
+  const [detalle, setDetalle] = useState(fila.detalle);
+  const [activo, setActivo] = useState(fila.activo);
+  const [mensaje, setMensaje] = useState("");
+  const [esError, setEsError] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault();
+    if (guardando) return;
+    setGuardando(true);
+    setMensaje("");
+    try {
+      const res = await fetch(`/api/panel/catalogo/${fila.slug}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ modelo, medida: fila.categoria === "tacos" ? medida : "", detalle, activo }),
+      });
+      const d = await res.json().catch(() => ({}));
+      setEsError(!res.ok);
+      setMensaje(res.ok ? "Guardado." : (d.error ?? "No pudimos guardar."));
+      if (res.ok) alRecargar();
+    } catch {
+      setEsError(true);
+      setMensaje("No hay conexión. No se guardó.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <details className="group border-t border-vino-20 pt-2">
+      <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-bold text-vino">
+        Nombre, detalle y visibilidad
+      </summary>
+      <form onSubmit={guardar} className="mt-2 flex flex-col gap-3" noValidate>
+        <div>
+          <label htmlFor={`${id}-modelo`} className="mb-1 block text-sm font-semibold">
+            Nombre o modelo
+          </label>
+          <input
+            id={`${id}-modelo`}
+            value={modelo}
+            maxLength={LIMITES_PRODUCTO.modelo}
+            onChange={(e) => setModelo(e.target.value)}
+            className="caja"
+          />
+        </div>
+        {fila.categoria === "tacos" && (
+          <div>
+            <label htmlFor={`${id}-medida`} className="mb-1 block text-sm font-semibold">
+              Medida (número)
+            </label>
+            <input
+              id={`${id}-medida`}
+              inputMode="numeric"
+              value={medida}
+              maxLength={2}
+              onChange={(e) => setMedida(e.target.value)}
+              className="caja"
+            />
+          </div>
+        )}
+        <div>
+          <label htmlFor={`${id}-detalle`} className="mb-1 block text-sm font-semibold">
+            Detalle (opcional)
+          </label>
+          <input
+            id={`${id}-detalle`}
+            value={detalle}
+            maxLength={LIMITES_PRODUCTO.detalle}
+            onChange={(e) => setDetalle(e.target.value)}
+            className="caja"
+          />
+        </div>
+        <label className="flex min-h-11 items-center gap-2 text-[15px] font-semibold">
+          <input
+            type="checkbox"
+            checked={activo}
+            onChange={(e) => setActivo(e.target.checked)}
+            className="size-5 accent-[#2a1a11]"
+          />
+          Mostrar este producto en el sitio
+        </label>
+        <div className="flex items-center gap-3">
+          <button type="submit" aria-disabled={guardando} className="btn btn-vino">
+            {guardando ? "Guardando…" : "Guardar"}
+          </button>
+          <p role="status" className={`text-sm font-semibold ${esError ? "text-vino" : "text-exito"}`}>
+            {mensaje}
+          </p>
+        </div>
+      </form>
+    </details>
+  );
+}
+
+/** Formulario para sumar un producto nuevo. Sin precio: se cotiza por WhatsApp; la foto se sube después. */
+function AgregarProducto({ alAgregar }: { alAgregar: (nombre: string) => void }) {
+  const id = useId();
+  const [abierto, setAbierto] = useState(false);
+  const [categoria, setCategoria] = useState<Categoria | "">("");
+  const [modelo, setModelo] = useState("");
+  const [medida, setMedida] = useState("");
+  const [unidad, setUnidad] = useState<UnidadVenta | "">("");
+  const [detalle, setDetalle] = useState("");
+  const [mensaje, setMensaje] = useState("");
+  const [esError, setEsError] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const unidades = categoria ? unidadesElegibles(categoria) : [];
+
+  function elegirCategoria(c: Categoria | "") {
+    setCategoria(c);
+    setUnidad(c ? unidadPorDefecto(c) : "");
+    if (c !== "tacos") setMedida("");
+    setMensaje("");
+  }
+
+  async function guardar(e: React.FormEvent) {
+    e.preventDefault();
+    if (guardando) return;
+    setGuardando(true);
+    setMensaje("");
+    try {
+      const res = await fetch("/api/panel/catalogo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoria, modelo, medida, unidadVenta: unidades.length ? unidad : "", detalle }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error ?? "No pudimos guardar.");
+      const nombre = modelo;
+      setModelo("");
+      setMedida("");
+      setDetalle("");
+      setEsError(false);
+      setMensaje("Producto agregado. Búscalo abajo para subirle su foto.");
+      alAgregar(nombre);
+    } catch (err) {
+      setEsError(true);
+      setMensaje(err instanceof Error ? err.message : "No hay conexión. No se guardó.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  if (!abierto) {
+    return (
+      <button type="button" className="btn btn-oro w-fit" onClick={() => setAbierto(true)}>
+        Agregar producto
+      </button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={guardar}
+      noValidate
+      className="tarjeta flex flex-col gap-3 bg-[linear-gradient(160deg,#fffaf0,#f6e9d3)] p-4 md:max-w-[640px]"
+    >
+      <h2 className="text-2xl">Agregar producto</h2>
+      <div>
+        <label htmlFor={`${id}-cat`} className="mb-1 block text-sm font-semibold">
+          Categoría
+        </label>
+        <select
+          id={`${id}-cat`}
+          value={categoria}
+          onChange={(e) => elegirCategoria(e.target.value as Categoria | "")}
+          className="caja"
+        >
+          <option value="">Elige una categoría</option>
+          {CATEGORIAS.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.etiqueta}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label htmlFor={`${id}-modelo`} className="mb-1 block text-sm font-semibold">
+          Nombre o modelo
+        </label>
+        <input
+          id={`${id}-modelo`}
+          value={modelo}
+          maxLength={LIMITES_PRODUCTO.modelo}
+          onChange={(e) => setModelo(e.target.value)}
+          className="caja"
+        />
+      </div>
+      {categoria === "tacos" && (
+        <div>
+          <label htmlFor={`${id}-medida`} className="mb-1 block text-sm font-semibold">
+            Medida (número, opcional)
+          </label>
+          <input
+            id={`${id}-medida`}
+            inputMode="numeric"
+            value={medida}
+            maxLength={2}
+            onChange={(e) => setMedida(e.target.value)}
+            className="caja"
+          />
+        </div>
+      )}
+      {unidades.length > 0 && (
+        <div>
+          <label htmlFor={`${id}-unidad`} className="mb-1 block text-sm font-semibold">
+            Se vende por
+          </label>
+          <select
+            id={`${id}-unidad`}
+            value={unidad}
+            onChange={(e) => setUnidad(e.target.value as UnidadVenta)}
+            className="caja"
+          >
+            {unidades.map((u) => (
+              <option key={u} value={u}>
+                {ETIQUETA_UNIDAD[u]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div>
+        <label htmlFor={`${id}-detalle`} className="mb-1 block text-sm font-semibold">
+          Detalle (opcional)
+        </label>
+        <input
+          id={`${id}-detalle`}
+          value={detalle}
+          maxLength={LIMITES_PRODUCTO.detalle}
+          onChange={(e) => setDetalle(e.target.value)}
+          className="caja"
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" aria-disabled={guardando} className="btn btn-vino">
+          {guardando ? "Guardando…" : "Agregar al catálogo"}
+        </button>
+        <button type="button" className="btn btn-suave" onClick={() => setAbierto(false)}>
+          Cerrar
+        </button>
+      </div>
+      <p role={esError ? "alert" : "status"} className={`text-sm font-semibold empty:hidden ${esError ? "text-vino" : "text-exito"}`}>
+        {mensaje}
+      </p>
+    </form>
   );
 }
 

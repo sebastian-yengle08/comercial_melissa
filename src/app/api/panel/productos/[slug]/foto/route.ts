@@ -1,7 +1,7 @@
-import { obtenerProducto } from "@/data/muestras";
 import { FOTO_MAX_BYTES } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { procesarFoto } from "@/lib/foto";
+import { obtenerProductoAdmin } from "@/lib/productos-repo";
 import { leerBytes, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
 /** Sube la foto de un producto: el cuerpo es la imagen tal cual. Reemplaza la anterior. */
@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const rechazo = rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
-  if (!obtenerProducto(slug)) return Response.json({ error: "No existe ese producto." }, { status: 404 });
+  if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });
 
   const bytes = await leerBytes(request, FOTO_MAX_BYTES);
   if (!bytes) {
@@ -34,7 +34,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ s
   const rechazo = rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
-  const producto = obtenerProducto(slug);
+  const producto = await obtenerProductoAdmin(slug);
   if (!producto) return Response.json({ error: "No existe ese producto." }, { status: 404 });
   try {
     await repoCatalogo().guardarFoto(slug, null);

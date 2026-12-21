@@ -5,20 +5,10 @@ import { ImagenProducto } from "@/components/ImagenProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
-import { CATEGORIAS, PRODUCTOS, nombreProducto } from "@/data/muestras";
+import { CATEGORIAS, nombreProducto, type Producto } from "@/data/muestras";
 import { vistaNegocio } from "@/domain/negocio";
 import { leerNegocio } from "@/lib/negocio";
-
-const CUENTA = new Map<string, number>();
-for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0) + 1);
-
-const ATAJOS = CATEGORIAS.map((c) => ({
-  cat: c.id,
-  texto: c.etiqueta,
-  n: CUENTA.get(c.id) ?? 0,
-  // la foto real del primer producto que la tiene; sin foto, el dibujo de la categoría
-  foto: PRODUCTOS.find((p) => p.categoria === c.id && p.fotoUrl)?.fotoUrl ?? null,
-}));
+import { leerCatalogo } from "@/lib/productos-repo";
 
 const PASOS = [
   { titulo: "Elige", texto: "Mira el catálogo y arma tu docena: modelo, medida y pares." },
@@ -26,34 +16,52 @@ const PASOS = [
   { titulo: "Recoge o recibe", texto: "En tienda, en El Porvenir, o por delivery." },
 ] as const;
 
-/** Las tres categorías que más se arman por docena, con sus primeros modelos. */
-const FILAS = CATEGORIAS.filter((c) => ["tacos", "falsas", "plataformas"].includes(c.id)).map((c) => ({
-  ...c,
-  total: CUENTA.get(c.id) ?? 0,
-  // primero los que tienen foto real: una fila de dibujos genéricos no vende
-  productos: PRODUCTOS.filter((p) => p.categoria === c.id)
-    .sort((a, b) => Number(Boolean(b.fotoUrl)) - Number(Boolean(a.fotoUrl)))
-    .slice(0, 4),
-}));
-
-/** Una foto real por categoría para el primer paso: tacos, falsas y plataformas. */
-const FOTOS_PASO = FILAS.map((f) => ({
-  cat: f.id,
-  foto: f.productos.find((p) => p.fotoUrl)?.fotoUrl ?? null,
-}));
-
 /** El mismo mensaje que genera el armador al pedir una docena de Taco 544. */
 const MENSAJE_EJEMPLO =
   "Hola, quiero 1 docena de Taco 544: 2 pares de base 4, 6 de base 6 y 4 de base 8 · tapilla camel. ¿Me confirman precio y disponibilidad?";
-const FOTO_EJEMPLO = PRODUCTOS.find((p) => p.slug === "taco-544")?.fotoUrl ?? null;
 
-/** Doce tacos con foto, sin repetir la misma imagen, para el mosaico. */
-const GALERIA = PRODUCTOS.filter((p) => p.categoria === "tacos" && p.fotoUrl)
-  .filter((p, i, todos) => todos.findIndex((q) => q.fotoUrl === p.fotoUrl) === i)
-  .slice(0, 12);
+/** Todo lo que la portada saca del catálogo (que ahora viene de la base y puede cambiar). */
+function datosInicio(PRODUCTOS: readonly Producto[]) {
+  const CUENTA = new Map<string, number>();
+  for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0) + 1);
+
+  const ATAJOS = CATEGORIAS.map((c) => ({
+    cat: c.id,
+    texto: c.etiqueta,
+    n: CUENTA.get(c.id) ?? 0,
+    // la foto real del primer producto que la tiene; sin foto, el dibujo de la categoría
+    foto: PRODUCTOS.find((p) => p.categoria === c.id && p.fotoUrl)?.fotoUrl ?? null,
+  }));
+
+  /** Las tres categorías que más se arman por docena, con sus primeros modelos. */
+  const FILAS = CATEGORIAS.filter((c) => ["tacos", "falsas", "plataformas"].includes(c.id)).map((c) => ({
+    ...c,
+    total: CUENTA.get(c.id) ?? 0,
+    // primero los que tienen foto real: una fila de dibujos genéricos no vende
+    productos: PRODUCTOS.filter((p) => p.categoria === c.id)
+      .sort((a, b) => Number(Boolean(b.fotoUrl)) - Number(Boolean(a.fotoUrl)))
+      .slice(0, 4),
+  }));
+
+  /** Una foto real por categoría para el primer paso: tacos, falsas y plataformas. */
+  const FOTOS_PASO = FILAS.map((f) => ({
+    cat: f.id,
+    foto: f.productos.find((p) => p.fotoUrl)?.fotoUrl ?? null,
+  }));
+
+  const FOTO_EJEMPLO = PRODUCTOS.find((p) => p.slug === "taco-544")?.fotoUrl ?? null;
+
+  /** Doce tacos con foto, sin repetir la misma imagen, para el mosaico. */
+  const GALERIA = PRODUCTOS.filter((p) => p.categoria === "tacos" && p.fotoUrl)
+    .filter((p, i, todos) => todos.findIndex((q) => q.fotoUrl === p.fotoUrl) === i)
+    .slice(0, 12);
+
+  return { ATAJOS, FILAS, FOTOS_PASO, FOTO_EJEMPLO, GALERIA, TOTAL: PRODUCTOS.length };
+}
 
 export default async function Inicio() {
   const negocio = vistaNegocio(await leerNegocio());
+  const { ATAJOS, FILAS, FOTOS_PASO, FOTO_EJEMPLO, GALERIA, TOTAL } = datosInicio(await leerCatalogo());
   const { urlWhatsApp, direccion } = negocio;
   const wa = negocio.urlInteres;
   const waEjemplo = urlWhatsApp(MENSAJE_EJEMPLO);
@@ -110,7 +118,7 @@ export default async function Inicio() {
               style={{ "--i": 3 } as React.CSSProperties}
               className="entra mt-8 max-w-[620px] border-t border-claro/25 pt-4 text-[15px] text-claro/80"
             >
-              {PRODUCTOS.length} productos en {CATEGORIAS.length} categorías. Cada docena son 12 pares.
+              {TOTAL} productos en {CATEGORIAS.length} categorías. Cada docena son 12 pares.
             </p>
           </div>
           <div

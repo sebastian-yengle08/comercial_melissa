@@ -1,6 +1,6 @@
-import { obtenerProducto } from "@/data/muestras";
 import { validarIdOpcional, validarStock } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
+import { obtenerProductoAdmin } from "@/lib/productos-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
 /** Guarda la marca, la gama y el stock de un producto. Stock vacío = no se controla. */
@@ -8,7 +8,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
   const rechazo = rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
-  if (!obtenerProducto(slug)) return Response.json({ error: "No existe ese producto." }, { status: 404 });
+  if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });
 
   const c = (await leerJson(request)) as { marcaId?: unknown; gamaId?: unknown; stock?: unknown } | null;
   const marca = validarIdOpcional(c?.marcaId);

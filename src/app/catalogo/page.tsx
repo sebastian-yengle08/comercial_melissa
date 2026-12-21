@@ -4,7 +4,8 @@ import { Cabecera } from "@/components/Cabecera";
 import { CatalogoCliente } from "@/components/CatalogoCliente";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
-import { CATEGORIAS, PRODUCTOS, type Categoria } from "@/data/muestras";
+import { CATEGORIAS, type Categoria } from "@/data/muestras";
+import { leerCatalogo } from "@/lib/productos-repo";
 
 export const metadata: Metadata = { title: "Catálogo · Consorcio Majoer" };
 
@@ -17,6 +18,7 @@ export default async function PaginaCatalogo({
 }) {
   const { cat } = await searchParams;
   const inicial = cat && VALIDAS.includes(cat) ? (cat as Categoria) : "todos";
+  const PRODUCTOS = await leerCatalogo();
 
   return (
     <>

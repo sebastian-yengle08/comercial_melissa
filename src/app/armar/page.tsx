@@ -5,9 +5,10 @@ import { Cabecera } from "@/components/Cabecera";
 import { ImagenProducto } from "@/components/ImagenProducto";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
-import { PRODUCTOS, type Categoria } from "@/data/muestras";
+import type { Categoria } from "@/data/muestras";
 import { SERIE_NORMAL_FALSAS, SERIE_NORMAL_TACOS } from "@/domain/docena";
 import { fraseComposicion } from "@/domain/frases";
+import { leerCatalogo } from "@/lib/productos-repo";
 
 export const metadata: Metadata = { title: "Armar docena · Consorcio Majoer" };
 
@@ -41,7 +42,8 @@ const OPCIONES: readonly {
   },
 ];
 
-export default function PaginaArmar() {
+export default async function PaginaArmar() {
+  const PRODUCTOS = await leerCatalogo();
   return (
     <>
       <Cabecera />

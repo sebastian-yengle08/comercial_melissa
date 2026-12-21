@@ -60,6 +60,26 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     ],
   },
   {
+    titulo: "Agregar un producto nuevo",
+    pasos: [
+      "Entra a Productos y toca «Agregar producto».",
+      "Elige la categoría y escribe el nombre o modelo. En los tacos puedes poner la medida.",
+      "Toca «Agregar al catálogo». El producto aparece en la lista, listo para subirle su foto.",
+    ],
+    texto: [
+      "No lleva precio: los clientes lo cotizan por WhatsApp. Los tacos, falsas, plataformas y huellas se arman por docena; lo demás se vende por la unidad que elijas.",
+    ],
+  },
+  {
+    titulo: "Cambiar el nombre u ocultar un producto",
+    pasos: [
+      "En Productos, busca el producto y abre «Nombre, detalle y visibilidad».",
+      "Cambia lo que necesites. Para quitarlo del sitio sin borrarlo, desmarca «Mostrar este producto en el sitio».",
+      "Toca «Guardar». Con el filtro «Ocultos» ves los que no se muestran y puedes volver a activarlos.",
+    ],
+    texto: [],
+  },
+  {
     titulo: "Cambiar mi clave de acceso",
     pasos: [
       "Entra a Seguridad.",

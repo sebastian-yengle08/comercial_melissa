@@ -1,9 +1,7 @@
 import { validarToque } from "@/domain/consultas";
-import { PRODUCTOS } from "@/data/muestras";
 import { registrarToque } from "@/lib/consultas";
+import { leerCatalogo } from "@/lib/productos-repo";
 import { direccionDe, excedeLimite, leerJson, origenPermitido, registrarError } from "@/lib/seguridad-api";
-
-const SLUGS = new Set(PRODUCTOS.map((p) => p.slug));
 
 /**
  * Cuenta un toque a un botón de WhatsApp. Pública, pero acotada: mismo origen, cuerpo diminuto,
@@ -15,7 +13,8 @@ export async function POST(request: Request) {
   if (excedeLimite("toque-wa", direccionDe(request), 40, 10 * 60_000)) {
     return Response.json({ error: "Demasiados intentos." }, { status: 429 });
   }
-  const r = validarToque(await leerJson(request, 500), SLUGS);
+  const slugs = new Set((await leerCatalogo()).map((p) => p.slug));
+  const r = validarToque(await leerJson(request, 500), slugs);
   if (!r.ok) return Response.json({ error: r.error }, { status: 422 });
   try {
     await registrarToque(r.valor);
