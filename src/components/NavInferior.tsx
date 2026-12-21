@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MENSAJE_INTERES, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { VENTA_EN_LINEA } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { IconoBolsa, IconoChat, IconoCuadricula, IconoMas } from "./Iconos";
 
 /** Navegación inferior, solo en celular. */
 export function NavInferior() {
   const ruta = usePathname();
-  const wa = urlWhatsApp(MENSAJE_INTERES);
+  const { urlInteres: wa } = useNegocio();
   const item = (href: string, texto: string, icono: React.ReactNode) => {
     const on = ruta === href;
     return (

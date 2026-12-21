@@ -16,6 +16,8 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
    2. `supabase/migrations/0002_inventario.sql`
    3. `supabase/migrations/0003_fotos_y_agotado.sql` (crea el bucket público `fotos`, donde el panel guarda las fotos que sube la dueña, y la marca de agotado)
    4. `supabase/migrations/0004_permisos_servicio.sql` (da permisos al rol de servicio: los proyectos nuevos de Supabase no los traen y sin esto el servidor recibe "permission denied")
+   5. `supabase/migrations/0005_intentos_panel.sql` (guarda los intentos fallidos de entrada al panel, para limitarlos)
+   6. `supabase/migrations/0006_negocio.sql` (teléfono de WhatsApp, dirección, mensaje y horario que la dueña edita en la sección Negocio; sin esta tabla el sitio usa los valores del código)
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`

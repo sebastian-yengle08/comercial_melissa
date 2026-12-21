@@ -6,7 +6,8 @@ import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
 import { CATEGORIAS, PRODUCTOS, nombreProducto } from "@/data/muestras";
-import { MENSAJE_INTERES, NEGOCIO, urlWhatsApp } from "@/lib/config";
+import { vistaNegocio } from "@/domain/negocio";
+import { leerNegocio } from "@/lib/negocio";
 
 const CUENTA = new Map<string, number>();
 for (const p of PRODUCTOS) CUENTA.set(p.categoria, (CUENTA.get(p.categoria) ?? 0) + 1);
@@ -51,8 +52,10 @@ const GALERIA = PRODUCTOS.filter((p) => p.categoria === "tacos" && p.fotoUrl)
   .filter((p, i, todos) => todos.findIndex((q) => q.fotoUrl === p.fotoUrl) === i)
   .slice(0, 12);
 
-export default function Inicio() {
-  const wa = urlWhatsApp(MENSAJE_INTERES);
+export default async function Inicio() {
+  const negocio = vistaNegocio(await leerNegocio());
+  const { urlWhatsApp, direccion } = negocio;
+  const wa = negocio.urlInteres;
   const waEjemplo = urlWhatsApp(MENSAJE_EJEMPLO);
   return (
     <>
@@ -369,14 +372,14 @@ export default function Inicio() {
                       <div className="marco-grad mt-5 max-w-[420px] rounded-[22px]">
                         <div className="flex min-h-[197px] flex-col overflow-hidden rounded-[20.5px] bg-[#16100b]">
                           <iframe
-                            title={`Mapa: ${NEGOCIO.direccion}`}
-                            src={`https://www.google.com/maps?q=${encodeURIComponent(NEGOCIO.direccion)}&output=embed`}
+                            title={`Mapa: ${direccion}`}
+                            src={`https://www.google.com/maps?q=${encodeURIComponent(direccion)}&output=embed`}
                             loading="lazy"
                             referrerPolicy="no-referrer-when-downgrade"
                             className="min-h-[140px] w-full flex-1 border-0"
                           />
                           <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(NEGOCIO.direccion)}`}
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex min-h-11 items-center bg-[linear-gradient(110deg,#fbdc9c,#f0b45c)] px-4 text-[14px] font-semibold text-vino-oscuro"
@@ -408,7 +411,7 @@ export default function Inicio() {
                 ¿Listo para tu docena?
               </h2>
               <p className="mt-3 max-w-[520px] text-[17px] leading-[1.5]">
-                Respondemos por WhatsApp. Estamos en {NEGOCIO.direccion}.
+                Respondemos por WhatsApp. Estamos en {direccion}.
               </p>
             </div>
             {wa ? (

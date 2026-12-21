@@ -22,7 +22,8 @@ import {
   vaciarCarrito,
   type LineaCarrito,
 } from "@/lib/carrito";
-import { CUENTA_TRANSFERENCIA, NEGOCIO, YAPE_NUMERO } from "@/lib/config";
+import { CUENTA_TRANSFERENCIA, YAPE_NUMERO } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { IconoAviso, IconoMas, IconoMenos } from "./Iconos";
 import { ImagenProducto } from "./ImagenProducto";
 
@@ -37,6 +38,7 @@ const PAGOS_ACTIVOS: readonly { id: Pago; nota: string; activo: boolean }[] = [
 const ORDEN_CAMPOS: CampoPedido[] = ["nombre", "telefono", "entrega", "direccion", "pago"];
 
 export function PedidoCliente() {
+  const negocio = useNegocio();
   const lineas = useCarrito();
   const listo = useSyncExternalStore(
     () => () => {},
@@ -326,7 +328,7 @@ export function PedidoCliente() {
                 marcada={entrega === id}
                 onElegir={() => setEntrega(id)}
                 titulo={ETIQUETA_ENTREGA[id]}
-                nota={id === "recojo" ? `Sin costo, en ${NEGOCIO.direccion}` : "Delivery: te contactamos para coordinar"}
+                nota={id === "recojo" ? `Sin costo, en ${negocio.direccion}` : "Delivery: te contactamos para coordinar"}
               />
             ))}
           </div>

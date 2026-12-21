@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { MENSAJE_INTERES, NEGOCIO, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { NEGOCIO, VENTA_EN_LINEA } from "@/lib/config";
+import { vistaNegocio } from "@/domain/negocio";
+import { leerNegocio } from "@/lib/negocio";
 
 const enlace = "text-claro/70 transition-colors hover:text-oro";
 
 /** Pie de cuero: nombre y dirección a la izquierda, tres columnas de enlaces a la derecha. */
-export function Pie() {
-  const wa = urlWhatsApp(MENSAJE_INTERES);
-  const tel = `tel:+51${NEGOCIO.telefono.replace(/\s/g, "")}`;
+export async function Pie() {
+  const negocio = vistaNegocio(await leerNegocio());
+  const wa = negocio.urlInteres;
+  const tel = `tel:+51${negocio.telefono}`;
   return (
     <footer className="cuero px-5 pb-[104px] pt-14 md:px-8 md:pb-8">
       <div className="mx-auto grid max-w-[1320px] gap-12 md:grid-cols-[1.1fr_1fr]">
@@ -16,7 +19,7 @@ export function Pie() {
               Consorcio <span className="texto-oro">Majoer</span>
             </p>
             <p className="mt-3 max-w-[360px] text-[15px] leading-[1.5] text-claro/70">
-              Insumos para calzado por docena. {NEGOCIO.direccion}.
+              Insumos para calzado por docena. {negocio.direccion}.
             </p>
           </div>
           {wa ? (
@@ -64,9 +67,10 @@ export function Pie() {
             <ul role="list" className="mt-3 flex flex-col gap-2.5">
               <li>
                 <a href={wa ?? tel} className={enlace}>
-                  {NEGOCIO.telefono}
+                  {negocio.telefonoTexto}
                 </a>
               </li>
+              {negocio.horario ? <li className="text-claro/70">{negocio.horario}</li> : null}
               <li className="text-claro/70">El Porvenir, Trujillo</li>
             </ul>
           </div>

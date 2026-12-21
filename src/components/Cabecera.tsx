@@ -1,4 +1,6 @@
-import { MENSAJE_INTERES, urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { VENTA_EN_LINEA } from "@/lib/config";
+import { vistaNegocio } from "@/domain/negocio";
+import { leerNegocio } from "@/lib/negocio";
 import { ContadorCarrito } from "./ContadorCarrito";
 import { EnlaceNav } from "./EnlaceNav";
 import { Logo } from "./Logo";
@@ -7,8 +9,8 @@ import { Logo } from "./Logo";
  * Barra fija: papel cálido con un hilo de oro debajo.
  * Mientras la venta sea por WhatsApp, la acción principal es escribirnos; con venta en línea, la bolsa.
  */
-export function Cabecera() {
-  const wa = urlWhatsApp(MENSAJE_INTERES);
+export async function Cabecera() {
+  const wa = vistaNegocio(await leerNegocio()).urlInteres;
   return (
     <header className="barra-superior sticky top-0 z-40">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-3 px-5 md:px-8">

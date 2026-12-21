@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Apartado, PaginaLegal } from "@/components/PaginaLegal";
 import { NEGOCIO } from "@/lib/config";
+import { vistaNegocio } from "@/domain/negocio";
+import { leerNegocio } from "@/lib/negocio";
 
 export const metadata: Metadata = { title: "Términos y condiciones · Consorcio Majoer" };
 
 // Texto base con lo que el sitio hace hoy. La dueña debe revisarlo (y un abogado) antes de publicar el sitio.
-export default function PaginaTerminos() {
+export default async function PaginaTerminos() {
+  const negocio = vistaNegocio(await leerNegocio());
   return (
     <PaginaLegal
       titulo="Términos y condiciones"
@@ -13,7 +16,7 @@ export default function PaginaTerminos() {
     >
       <Apartado titulo="Quiénes somos">
         <p>
-          Este sitio es del {NEGOCIO.nombre} S.A.C. Nuestro local está en {NEGOCIO.direccion}.
+          Este sitio es del {NEGOCIO.nombre} S.A.C. Nuestro local está en {negocio.direccion}.
         </p>
       </Apartado>
       <Apartado titulo="Catálogo y precios">
@@ -37,7 +40,7 @@ export default function PaginaTerminos() {
       </Apartado>
       <Apartado titulo="Problemas con tu pedido">
         <p>
-          Si algo no llega como acordamos, escríbenos por WhatsApp al {NEGOCIO.telefono} y lo revisamos contigo.
+          Si algo no llega como acordamos, escríbenos por WhatsApp al {negocio.telefonoTexto} y lo revisamos contigo.
         </p>
       </Apartado>
     </PaginaLegal>

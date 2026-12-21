@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Apartado, PaginaLegal } from "@/components/PaginaLegal";
-import { NEGOCIO } from "@/lib/config";
+import { vistaNegocio } from "@/domain/negocio";
+import { leerNegocio } from "@/lib/negocio";
 
 export const metadata: Metadata = { title: "Privacidad · Consorcio Majoer" };
 
 // Texto base con lo que el sitio hace hoy. La dueña debe revisarlo (y un abogado) antes de publicar el sitio.
-export default function PaginaPrivacidad() {
+export default async function PaginaPrivacidad() {
+  const negocio = vistaNegocio(await leerNegocio());
   return (
     <PaginaLegal
       titulo="Privacidad"
@@ -32,7 +34,7 @@ export default function PaginaPrivacidad() {
       <Apartado titulo="Tus derechos">
         <p>
           Puedes pedirnos ver, corregir o borrar los datos que nos diste, o dejar de recibir mensajes nuestros. Escríbenos
-          por WhatsApp al {NEGOCIO.telefono}.
+          por WhatsApp al {negocio.telefonoTexto}.
         </p>
       </Apartado>
     </PaginaLegal>

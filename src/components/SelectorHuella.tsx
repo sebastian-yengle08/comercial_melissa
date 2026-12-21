@@ -6,7 +6,8 @@ import { CATEGORIAS, nombreProducto, type Producto } from "@/data/muestras";
 import { MAX_DOCENAS_HUELLA, SIN_PREFERENCIA_MARCA } from "@/domain/pedido";
 import { formatearSoles } from "@/domain/precios";
 import { agregarAlCarrito } from "@/lib/carrito";
-import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { VENTA_EN_LINEA } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { useMarcas } from "@/lib/marcas";
 import { ContadorCarrito } from "./ContadorCarrito";
@@ -16,6 +17,7 @@ import { ImagenProducto } from "./ImagenProducto";
 
 /** Huellas: se venden por docena y por color (el color va en el nombre); el cliente elige la marca. */
 export function SelectorHuella({ producto }: { producto: Producto }) {
+  const { urlWhatsApp } = useNegocio();
   const { agotado, fotoUrl: fotoPanel } = useDisponibilidad(producto.slug);
   const portada = fotoPanel ?? producto.fotoUrl;
   const { cargando, marcas } = useMarcas();

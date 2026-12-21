@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
+import { NegocioProvider } from "@/components/NegocioContext";
+import { leerNegocio } from "@/lib/negocio";
 
 // "Taller de calzado": Fraunces (serifa blanda, como sello sobre cuero) + Instrument Sans.
 // (Se conservan los nombres de variable para no tocar el resto del sistema.)
@@ -31,14 +33,18 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Los datos del negocio se editan desde el panel: las páginas se regeneran cada minuto (y al guardar, al instante).
+export const revalidate = 60;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const negocio = await leerNegocio();
   return (
     <html lang="es" className={`${besley.variable} ${albert.variable}`}>
       <body>
         <a href="#contenido" className="saltar">
           Saltar al contenido
         </a>
-        {children}
+        <NegocioProvider datos={negocio}>{children}</NegocioProvider>
       </body>
     </html>
   );

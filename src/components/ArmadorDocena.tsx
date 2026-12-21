@@ -21,7 +21,8 @@ import { fraseComposicion } from "@/domain/frases";
 import { cantidadMaxima } from "@/domain/pedido";
 import { formatearSoles } from "@/domain/precios";
 import { agregarAlCarrito } from "@/lib/carrito";
-import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { VENTA_EN_LINEA } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { ContadorCarrito } from "./ContadorCarrito";
 import { IconoAtras, IconoCheck, IconoMas, IconoMenos } from "./Iconos";
@@ -35,6 +36,7 @@ const COLOR_BASE: Record<number, string> = {
 };
 
 export function ArmadorDocena({ producto }: { producto: Producto }) {
+  const { urlWhatsApp } = useNegocio();
   const { marca, gama, agotado, fotoUrl: fotoPanel } = useDisponibilidad(producto.slug);
   const eje = producto.eje ?? "base";
   const esTaco = eje === "base";

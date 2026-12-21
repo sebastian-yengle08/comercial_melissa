@@ -40,6 +40,17 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     texto: ["Aparecerá el aviso «Guardado.» cuando el cambio se haya hecho."],
   },
   {
+    titulo: "Cambiar el WhatsApp, la dirección o el horario",
+    pasos: [
+      "Entra a Negocio.",
+      "Cambia lo que necesites: el número de WhatsApp, la dirección, el mensaje o el horario.",
+      "Toca «Guardar cambios» y espera el aviso «Guardado.».",
+    ],
+    texto: [
+      "El cambio se ve en todo el sitio: botones de WhatsApp, pie, mapa y Términos. Con «Probar el botón de WhatsApp» compruebas que el número y el mensaje quedaron bien.",
+    ],
+  },
+  {
     titulo: "Si algo no funciona",
     texto: [
       "Si dice «No pudimos cargar», revisa tu internet y vuelve a intentarlo.",

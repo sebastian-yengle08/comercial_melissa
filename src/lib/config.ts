@@ -1,13 +1,10 @@
-/** Datos del negocio que aún no existen: se dejan vacíos, nunca inventados. */
-const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP || "51924303858").replace(/\D/g, "");
-
-/** null mientras Erika no entregue su número: el botón simplemente no aparece. */
-export function urlWhatsApp(mensaje?: string): string | null {
-  if (!WHATSAPP) return null;
-  return mensaje
-    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`
-    : `https://wa.me/${WHATSAPP}`;
-}
+/**
+ * WhatsApp de respaldo (9 dígitos, sin el 51). Lo que la dueña guarda en el panel (sección Negocio)
+ * tiene prioridad; este valor solo se usa mientras no haya nada guardado o si la base no responde.
+ */
+const DESDE_ENTORNO = (process.env.NEXT_PUBLIC_WHATSAPP || "51924303858").replace(/\D/g, "");
+export const TELEFONO_POR_DEFECTO =
+  DESDE_ENTORNO.length === 11 && DESDE_ENTORNO.startsWith("51") ? DESDE_ENTORNO.slice(2) : DESDE_ENTORNO;
 
 /**
  * Por seguridad con los precios, por ahora la página muestra el catálogo y el pedido se cierra

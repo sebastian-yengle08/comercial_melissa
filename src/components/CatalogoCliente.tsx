@@ -9,7 +9,7 @@ import {
   type Producto,
   type UnidadVenta,
 } from "@/data/muestras";
-import { urlWhatsApp } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { IconoBuscar } from "./Iconos";
 import { TarjetaProducto } from "./TarjetaProducto";
 
@@ -32,6 +32,7 @@ export function CatalogoCliente({
   productos: readonly Producto[];
   inicial?: Filtro;
 }) {
+  const { urlWhatsApp } = useNegocio();
   const [categoria, setCategoria] = useState<Filtro>(inicial);
   const [consulta, setConsulta] = useState("");
   const [unidad, setUnidad] = useState<"todas" | UnidadVenta>("todas");

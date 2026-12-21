@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { nombreProducto, type Producto } from "@/data/muestras";
 import { formatearSoles } from "@/domain/precios";
-import { urlWhatsApp, VENTA_EN_LINEA } from "@/lib/config";
+import { VENTA_EN_LINEA } from "@/lib/config";
+import { useNegocio } from "./NegocioContext";
 import { useDisponibilidad } from "@/lib/disponibilidad";
 import { BotonAgregar } from "./BotonAgregar";
 import { ImagenProducto } from "./ImagenProducto";
 
 export function TarjetaProducto({ producto, indice }: { producto: Producto; indice: number }) {
+  const { urlWhatsApp } = useNegocio();
   const { marca, gama, agotado, fotoUrl } = useDisponibilidad(producto.slug);
   const nombre = nombreProducto(producto);
   const precio = formatearSoles(producto.precioCentimos);
