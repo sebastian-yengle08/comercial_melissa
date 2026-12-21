@@ -22,7 +22,7 @@ export default async function PaginaPanel() {
       <header className="mx-auto flex max-w-[880px] items-center px-5 py-4">
         <Logo />
       </header>
-      <main className="mx-auto max-w-[880px] px-5 pb-16 pt-2">
+      <main className="mx-auto max-w-[880px] px-5 pb-28 pt-2 md:pb-16">
         {!panelConfigurado() ? (
           <div className="tarjeta mx-auto mt-10 max-w-[480px] p-6">
             <h1 className="text-3xl">El panel todavía no está activado</h1>

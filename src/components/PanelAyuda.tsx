@@ -1,0 +1,94 @@
+const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = [
+  {
+    titulo: "Subir o cambiar la foto de un producto",
+    pasos: [
+      "Entra a Productos y busca el producto por su nombre, o elige su categoría.",
+      "Toca «Subir foto». Si ya tiene una, el botón dice «Cambiar foto».",
+      "Elige la foto de la galería o tómala con la cámara.",
+      "Espera el aviso verde «Foto guardada.».",
+    ],
+    texto: [
+      "No hace falta achicar ni editar la foto: el panel la reduce solo. Puede tardar hasta 20 segundos en verse en el catálogo.",
+    ],
+  },
+  {
+    titulo: "Quitar una foto",
+    texto: [
+      "El botón «Quitar foto» aparece en los productos con una foto subida desde el panel. Si el producto traía una foto original del catálogo, vuelve a esa; si no, queda sin foto.",
+    ],
+  },
+  {
+    titulo: "Marcar un producto como agotado",
+    pasos: ["En Productos, busca el producto.", "Activa el interruptor «Agotado»."],
+    texto: [
+      "Los clientes lo ven marcado como agotado en el catálogo. Cuando vuelva a haber, apaga el interruptor.",
+    ],
+  },
+  {
+    titulo: "Ver qué falta por hacer",
+    texto: [
+      "Inicio te dice la siguiente tarea y tiene un botón que te lleva directo a esos productos. También puedes tocar una categoría del avance de fotos.",
+      "Dentro de Productos, los filtros «Sin foto» y «Agotados» muestran solo esos productos.",
+    ],
+  },
+  {
+    titulo: "Marcas y gamas",
+    pasos: [
+      "Para crear una nueva, entra a Productos, toca «Marcas y gamas», escribe el nombre y toca «Agregar».",
+      "Para asignarla a un producto, abre «Marca y gama» en la tarjeta del producto, elígela y guarda.",
+    ],
+    texto: ["Aparecerá el aviso «Guardado.» cuando el cambio se haya hecho."],
+  },
+  {
+    titulo: "Si algo no funciona",
+    texto: [
+      "Si dice «No pudimos cargar», revisa tu internet y vuelve a intentarlo.",
+      "Si el panel te pide la clave otra vez, es normal: la sesión dura 8 horas.",
+      "Si dice «Demasiados intentos», se escribió mal la clave varias veces. Espera 15 minutos antes de volver a probar.",
+      "Si sigue sin funcionar, avisa a Sebastián Yengle, que armó el sistema, y dile qué producto era y qué mensaje salió.",
+    ],
+  },
+];
+
+/** Guía corta para quien usa el panel: los pasos reales, con los mismos nombres de botón que se ven en pantalla. */
+export function PanelAyuda() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <h1 className="text-4xl md:text-5xl">Ayuda</h1>
+        <p className="mt-1 text-sm text-suave">Pasos cortos para lo que más se hace en el panel.</p>
+      </div>
+      <ul role="list" className="flex flex-col border-y border-linea">
+        {TEMAS.map((t) => (
+          <li key={t.titulo} className="border-b border-linea last:border-b-0">
+            <details className="group">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-1 text-[17px] font-semibold group-open:text-vino [&::-webkit-details-marker]:hidden">
+                {t.titulo}
+                <span
+                  aria-hidden="true"
+                  className="text-[22px] leading-none text-suave transition-transform group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <div className="flex max-w-[62ch] flex-col gap-3 px-1 pb-5 text-[16px] leading-[1.5]">
+                {t.pasos && (
+                  <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-bold marker:text-vino">
+                    {t.pasos.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ol>
+                )}
+                {t.texto.map((x) => (
+                  <p key={x} className="text-suave">
+                    {x}
+                  </p>
+                ))}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

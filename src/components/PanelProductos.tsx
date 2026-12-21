@@ -21,17 +21,19 @@ type Fila = {
 };
 
 type Filtro = "todos" | "sin-foto" | "agotados";
+/** Con qué filtro abre la lista (por ejemplo, al llegar desde Inicio). */
+export type Enfoque = { filtro: Filtro; categoria: Categoria | "todas" };
 const POR_PAGINA = 24;
 
-export function PanelProductos() {
+export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
   const router = useRouter();
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [marcas, setMarcas] = useState<Item[]>([]);
   const [gamas, setGamas] = useState<Item[]>([]);
   const [error, setError] = useState("");
   const [busqueda, setBusqueda] = useState("");
-  const [categoria, setCategoria] = useState<Categoria | "todas">("todas");
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [categoria, setCategoria] = useState<Categoria | "todas">(inicial?.categoria ?? "todas");
+  const [filtro, setFiltro] = useState<Filtro>(inicial?.filtro ?? "todos");
   const [limite, setLimite] = useState(POR_PAGINA);
 
   const cargar = useCallback(async () => {
@@ -90,30 +92,6 @@ export function PanelProductos() {
           Sube la foto de cada producto y marca los que se agotaron. Los cambios se ven en el catálogo al instante.
         </p>
       </div>
-      {filas && (
-        <ProgresoFotos
-          conFoto={filas.length - sinFoto}
-          total={filas.length}
-          agotados={agotados}
-          categorias={CATEGORIAS.map((c) => {
-            const deEsta = filas.filter((f) => f.categoria === c.id);
-            return { id: c.id, etiqueta: c.etiqueta, total: deEsta.length, conFoto: deEsta.filter((f) => f.fotoUrl).length };
-          }).filter((c) => c.total > 0)}
-          alVerFaltantes={() => {
-            elegirFiltro("sin-foto");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          alVerAgotados={() => {
-            elegirFiltro("agotados");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          alVerCategoria={(id) => {
-            elegirCategoria(id);
-            elegirFiltro("sin-foto");
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-        />
-      )}
       {error && (
         <p role="alert" className="rounded-2xl bg-vino-10 px-4 py-3 text-sm font-semibold text-vino">
           {error}
@@ -206,110 +184,6 @@ export function PanelProductos() {
         </>
       )}
     </div>
-  );
-}
-
-/** Cuántos productos ya tienen foto: es el trabajo grande de la dueña, así que se ve de un vistazo. */
-function ProgresoFotos({
-  conFoto,
-  total,
-  agotados,
-  categorias,
-  alVerFaltantes,
-  alVerAgotados,
-  alVerCategoria,
-}: {
-  conFoto: number;
-  total: number;
-  agotados: number;
-  categorias: { id: Categoria; etiqueta: string; total: number; conFoto: number }[];
-  alVerFaltantes: () => void;
-  alVerAgotados: () => void;
-  alVerCategoria: (id: Categoria) => void;
-}) {
-  const porcentaje = total ? Math.round((conFoto / total) * 100) : 0;
-  const faltan = total - conFoto;
-  return (
-    <section
-      aria-label="Avance de las fotos"
-      className="rounded-2xl bg-[linear-gradient(135deg,var(--color-vino-claro),var(--color-vino)_55%,var(--color-vino-oscuro))] p-4 text-[#f6efe4]"
-    >
-      <div className="flex items-end justify-between gap-3">
-        <p className="font-display text-[30px] leading-none">
-          {conFoto} <span className="text-[18px] opacity-80">de {total} con foto</span>
-        </p>
-        <p className="text-[15px] font-bold tabular-nums">{porcentaje}%</p>
-      </div>
-      <div
-        role="progressbar"
-        aria-label="Productos con foto"
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={conFoto}
-        className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/20"
-      >
-        <div
-          className="h-full rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f)] transition-[width] duration-500"
-          style={{ width: `${porcentaje}%` }}
-        />
-      </div>
-      <details className="group mt-3 border-t border-white/15">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
-          Avance por categoría
-          <span aria-hidden="true" className="text-[18px] leading-none transition-transform group-open:rotate-45">
-            +
-          </span>
-        </summary>
-      <ul role="list" className="flex flex-col gap-1 pb-1">
-        {categorias.map((c) => {
-          const falta = c.total - c.conFoto;
-          const pct = Math.round((c.conFoto / c.total) * 100);
-          return (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => alVerCategoria(c.id)}
-                disabled={falta === 0}
-                aria-label={falta === 0 ? `${c.etiqueta}: todos con foto` : `${c.etiqueta}: faltan ${falta}. Ver los que faltan`}
-                className="grid min-h-11 w-full grid-cols-[92px_1fr_auto] items-center gap-3 rounded-xl px-1 text-left enabled:hover:bg-white/10 disabled:opacity-80"
-              >
-                <span className="text-[15px] font-semibold">{c.etiqueta}</span>
-                <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-white/20">
-                  <span
-                    className="block h-full rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f)]"
-                    style={{ width: `${pct}%` }}
-                  />
-                </span>
-                <span className="text-[14px] tabular-nums text-[#f6efe4]/85">
-                  {c.conFoto}/{c.total}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      </details>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
-        {faltan > 0 ? (
-          <button
-            type="button"
-            onClick={alVerFaltantes}
-            className="inline-flex min-h-11 items-center font-bold text-[#f0b45c] underline underline-offset-4"
-          >
-            Ver los {faltan} que faltan
-          </button>
-        ) : (
-          <p className="min-h-11 content-center text-[15px] font-bold text-[#f0b45c]">Todos tienen foto.</p>
-        )}
-        <button
-          type="button"
-          onClick={alVerAgotados}
-          className="inline-flex min-h-11 items-center font-bold text-[#f6efe4] underline underline-offset-4"
-        >
-          {agotados === 0 ? "Ninguno agotado" : `${agotados} agotado${agotados === 1 ? "" : "s"}`}
-        </button>
-      </div>
-    </section>
   );
 }
 
