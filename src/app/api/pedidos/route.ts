@@ -4,7 +4,7 @@ import { validarPedido } from "@/domain/pedido";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { VENTA_EN_LINEA } from "@/lib/config";
 import { repoPedidos } from "@/lib/pedidos-repo";
-import { registrarError } from "@/lib/seguridad-api";
+import { direccionDe, excedeLimite, leerBytes, registrarError } from "@/lib/seguridad-api";
 
 /**
  * Crea un pedido. El navegador solo dice QUÉ quiere; aquí se valida todo, se
@@ -19,14 +19,20 @@ export async function POST(request: Request) {
     return Response.json({ error: "Los pedidos se hacen por WhatsApp." }, { status: 404 });
   }
 
-  const texto = await request.text();
-  if (texto.length > MAX_BYTES) {
-    return Response.json({ error: "El pedido es demasiado grande." }, { status: 413 });
+  // 10 pedidos cada 10 minutos por dirección: sobra para un cliente y corta un script en bucle
+  if (excedeLimite("pedidos", direccionDe(request), 10, 10 * 60 * 1000)) {
+    return Response.json({ error: "Demasiados pedidos seguidos. Espera unos minutos." }, { status: 429 });
+  }
+
+  // se lee con tope: un cuerpo enorme se corta sin guardarlo entero en memoria
+  const bytes = await leerBytes(request, MAX_BYTES);
+  if (!bytes) {
+    return Response.json({ error: "No pudimos leer tu pedido, o es demasiado grande." }, { status: 413 });
   }
 
   let cuerpo: unknown;
   try {
-    cuerpo = JSON.parse(texto);
+    cuerpo = JSON.parse(bytes.toString("utf8"));
   } catch {
     return Response.json({ error: "No pudimos leer tu pedido." }, { status: 400 });
   }

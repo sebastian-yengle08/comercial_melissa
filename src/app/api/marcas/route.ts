@@ -9,7 +9,11 @@ import { registrarError } from "@/lib/seguridad-api";
 export async function GET() {
   try {
     const marcas = nombresDeMarcas(await repoCatalogo().listar("marcas"));
-    return Response.json({ marcas }, { headers: { "Cache-Control": "no-store" } });
+    // caché compartida de unos segundos: miles de visitas no se traducen en miles de consultas a la base
+    return Response.json(
+      { marcas },
+      { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" } },
+    );
   } catch (e) {
     registrarError("No se pudo leer la lista de marcas", e);
     // sin datos el selector ofrece "Sin preferencia de marca": la compra no se bloquea

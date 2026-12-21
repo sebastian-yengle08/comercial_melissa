@@ -94,7 +94,21 @@ export function PanelProductos() {
         <ProgresoFotos
           conFoto={filas.length - sinFoto}
           total={filas.length}
+          agotados={agotados}
+          categorias={CATEGORIAS.map((c) => {
+            const deEsta = filas.filter((f) => f.categoria === c.id);
+            return { id: c.id, etiqueta: c.etiqueta, total: deEsta.length, conFoto: deEsta.filter((f) => f.fotoUrl).length };
+          }).filter((c) => c.total > 0)}
           alVerFaltantes={() => {
+            elegirFiltro("sin-foto");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          alVerAgotados={() => {
+            elegirFiltro("agotados");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          alVerCategoria={(id) => {
+            elegirCategoria(id);
             elegirFiltro("sin-foto");
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
@@ -199,11 +213,19 @@ export function PanelProductos() {
 function ProgresoFotos({
   conFoto,
   total,
+  agotados,
+  categorias,
   alVerFaltantes,
+  alVerAgotados,
+  alVerCategoria,
 }: {
   conFoto: number;
   total: number;
+  agotados: number;
+  categorias: { id: Categoria; etiqueta: string; total: number; conFoto: number }[];
   alVerFaltantes: () => void;
+  alVerAgotados: () => void;
+  alVerCategoria: (id: Categoria) => void;
 }) {
   const porcentaje = total ? Math.round((conFoto / total) * 100) : 0;
   const faltan = total - conFoto;
@@ -231,17 +253,62 @@ function ProgresoFotos({
           style={{ width: `${porcentaje}%` }}
         />
       </div>
-      {faltan > 0 ? (
+      <details className="group mt-3 border-t border-white/15">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+          Avance por categoría
+          <span aria-hidden="true" className="text-[18px] leading-none transition-transform group-open:rotate-45">
+            +
+          </span>
+        </summary>
+      <ul role="list" className="flex flex-col gap-1 pb-1">
+        {categorias.map((c) => {
+          const falta = c.total - c.conFoto;
+          const pct = Math.round((c.conFoto / c.total) * 100);
+          return (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => alVerCategoria(c.id)}
+                disabled={falta === 0}
+                aria-label={falta === 0 ? `${c.etiqueta}: todos con foto` : `${c.etiqueta}: faltan ${falta}. Ver los que faltan`}
+                className="grid min-h-11 w-full grid-cols-[92px_1fr_auto] items-center gap-3 rounded-xl px-1 text-left enabled:hover:bg-white/10 disabled:opacity-80"
+              >
+                <span className="text-[15px] font-semibold">{c.etiqueta}</span>
+                <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <span
+                    className="block h-full rounded-full bg-[linear-gradient(90deg,#f0b45c,#b8651f)]"
+                    style={{ width: `${pct}%` }}
+                  />
+                </span>
+                <span className="text-[14px] tabular-nums text-[#f6efe4]/85">
+                  {c.conFoto}/{c.total}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      </details>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
+        {faltan > 0 ? (
+          <button
+            type="button"
+            onClick={alVerFaltantes}
+            className="inline-flex min-h-11 items-center font-bold text-[#f0b45c] underline underline-offset-4"
+          >
+            Ver los {faltan} que faltan
+          </button>
+        ) : (
+          <p className="min-h-11 content-center text-[15px] font-bold text-[#f0b45c]">Todos tienen foto.</p>
+        )}
         <button
           type="button"
-          onClick={alVerFaltantes}
-          className="mt-3 inline-flex min-h-11 items-center font-bold text-[#f0b45c] underline underline-offset-4"
+          onClick={alVerAgotados}
+          className="inline-flex min-h-11 items-center font-bold text-[#f6efe4] underline underline-offset-4"
         >
-          Ver los {faltan} que faltan
+          {agotados === 0 ? "Ninguno agotado" : `${agotados} agotado${agotados === 1 ? "" : "s"}`}
         </button>
-      ) : (
-        <p className="mt-3 text-[15px] font-bold text-[#f0b45c]">Todos tienen foto.</p>
-      )}
+      </div>
     </section>
   );
 }

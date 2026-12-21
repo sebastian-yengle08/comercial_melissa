@@ -32,7 +32,8 @@ export async function GET() {
         fotoUrl: a?.fotoUrl ?? null,
       };
     }
-    return Response.json(datos, { headers: { "Cache-Control": "no-store" } });
+    // caché compartida de unos segundos: miles de visitas no se traducen en miles de consultas a la base
+    return Response.json(datos, { headers: { "Cache-Control": "public, s-maxage=20, stale-while-revalidate=60" } });
   } catch (e) {
     registrarError("No se pudo leer la disponibilidad", e);
     // sin datos el catálogo se ve igual: nada aparece como agotado

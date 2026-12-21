@@ -29,6 +29,7 @@ describe("GET /api/marcas", () => {
     const datos = await r.json();
     expect(datos).toEqual({ marcas: ["Marca Uno"] });
     expect(JSON.stringify(datos)).not.toMatch(/stock|id/i);
-    expect(r.headers.get("Cache-Control")).toBe("no-store");
+    // la respuesta buena se puede guardar unos segundos en la caché compartida
+    expect(r.headers.get("Cache-Control")).toContain("s-maxage=20");
   });
 });

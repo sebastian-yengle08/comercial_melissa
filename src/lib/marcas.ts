@@ -6,7 +6,7 @@ export type EstadoMarcas = { cargando: boolean; marcas: string[] };
 let promesa: Promise<string[]> | null = null;
 
 function consultar(): Promise<string[]> {
-  promesa ??= fetch("/api/marcas", { cache: "no-store" })
+  promesa ??= fetch("/api/marcas")
     .then((r) => (r.ok ? (r.json() as Promise<{ marcas?: unknown }>) : { marcas: [] }))
     .then((d) => (Array.isArray(d.marcas) ? d.marcas.filter((m): m is string => typeof m === "string") : []))
     .catch(() => []);

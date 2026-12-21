@@ -75,9 +75,9 @@ export function panelAutorizado(request: Request): boolean {
  * alguien que adivina desde afuera no deje fuera a la dueña. Además un tope general más alto
  * por si el ataque viene desde muchas direcciones.
  */
-const VENTANA_MS = 15 * 60 * 1000;
-const MAX_FALLOS = 5;
-const MAX_FALLOS_GENERAL = 50;
+export const VENTANA_MS = 15 * 60 * 1000;
+export const MAX_FALLOS = 5;
+export const MAX_FALLOS_GENERAL = 50;
 const GENERAL = "*";
 const g = globalThis as unknown as { __fallosPanelIp?: Map<string, number[]> };
 

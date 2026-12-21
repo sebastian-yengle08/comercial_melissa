@@ -1,12 +1,6 @@
-import {
-  COOKIE_PANEL,
-  anotarFallo,
-  claveCorrecta,
-  demasiadosIntentos,
-  panelConfigurado,
-  tokenPanel,
-} from "@/lib/panel-auth";
-import { leerJson, origenPermitido } from "@/lib/seguridad-api";
+import { COOKIE_PANEL, claveCorrecta, panelConfigurado, tokenPanel } from "@/lib/panel-auth";
+import { intentosAgotados, registrarFallo } from "@/lib/panel-fallos";
+import { direccionDe, leerJson, origenPermitido } from "@/lib/seguridad-api";
 
 const OCHO_HORAS = 8 * 60 * 60;
 
@@ -22,8 +16,8 @@ export async function POST(request: Request) {
   }
   if (!origenPermitido(request)) return Response.json({ error: "Origen no permitido." }, { status: 403 });
   // en Vercel la plataforma fija esta cabecera; el primer valor es la dirección del visitante
-  const quien = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
-  if (demasiadosIntentos(Date.now(), quien)) {
+  const quien = direccionDe(request);
+  if (await intentosAgotados(quien)) {
     return Response.json(
       { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." },
       { status: 429 },
@@ -31,7 +25,7 @@ export async function POST(request: Request) {
   }
   const cuerpo = (await leerJson(request, 2_000)) as { clave?: unknown } | null;
   if (!claveCorrecta(cuerpo?.clave)) {
-    anotarFallo(Date.now(), quien);
+    await registrarFallo(quien);
     return Response.json({ error: "La clave no es correcta." }, { status: 401 });
   }
   return Response.json(

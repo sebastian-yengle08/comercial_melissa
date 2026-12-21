@@ -15,7 +15,7 @@ const SIN_DATOS: DatosProducto = { marca: null, gama: null, agotado: false, foto
 let promesa: Promise<Mapa> | null = null;
 
 function consultar(): Promise<Mapa> {
-  promesa ??= fetch("/api/disponibilidad", { cache: "no-store" })
+  promesa ??= fetch("/api/disponibilidad")
     .then((r) => (r.ok ? (r.json() as Promise<Mapa>) : {}))
     .catch(() => ({}));
   return promesa;

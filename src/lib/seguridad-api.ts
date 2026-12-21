@@ -59,6 +59,33 @@ export async function leerJson(request: Request, maxBytes = 10_000): Promise<unk
   }
 }
 
+/** Dirección del visitante: en Vercel la plataforma fija x-forwarded-for y el primer valor es la real. */
+export function direccionDe(request: Request): string {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
+}
+
+const gl = globalThis as unknown as { __limites?: Map<string, number[]> };
+
+/**
+ * Límite de peticiones por dirección: devuelve true si `quien` ya hizo `max` en la última ventana.
+ * Cuenta por proceso: no frena a un ataque enorme, pero corta el abuso sencillo (un script en bucle).
+ */
+export function excedeLimite(nombre: string, quien: string, max: number, ventanaMs: number, ahora = Date.now()): boolean {
+  const mapa = (gl.__limites ??= new Map<string, number[]>());
+  const clave = `${nombre}:${quien}`;
+  const recientes = (mapa.get(clave) ?? []).filter((t) => ahora - t < ventanaMs);
+  if (recientes.length >= max) {
+    mapa.set(clave, recientes);
+    return true;
+  }
+  mapa.set(clave, [...recientes, ahora]);
+  // limpieza: sin esto el mapa crecería con cada dirección distinta
+  if (mapa.size > 5000) {
+    for (const [k, v] of mapa) if (v.every((t) => ahora - t >= ventanaMs)) mapa.delete(k);
+  }
+  return false;
+}
+
 /** Registra un fallo con su contexto, sin volcar el objeto del error (puede incluir datos del pedido). */
 export function registrarError(contexto: string, e: unknown): void {
   const detalle = e instanceof Error ? `${e.name}: ${e.message}` : "error desconocido";
