@@ -27,6 +27,9 @@ export async function GET(request: Request) {
         activo: p.activo,
         categoria: p.categoria,
         unidad: ETIQUETA_UNIDAD[p.unidadVenta],
+        // para el catálogo en PDF que arma el panel
+        unidadVenta: p.unidadVenta,
+        valoresEje: p.valoresEje,
         marcaId: a.marcaId,
         gamaId: a.gamaId,
         stock: a.stock,

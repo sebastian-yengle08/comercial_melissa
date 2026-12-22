@@ -6,6 +6,7 @@ import { CATEGORIAS, ETIQUETA_UNIDAD, type Categoria, type UnidadVenta } from "@
 import { claveNombre, FOTO_MAX_BYTES, type Item } from "@/domain/inventario";
 import { LIMITES_PRODUCTO, unidadesElegibles, unidadPorDefecto } from "@/domain/producto-catalogo";
 import { VENTA_EN_LINEA } from "@/lib/config";
+import { BotonCatalogoPdf } from "./BotonCatalogoPdf";
 import { ImagenProducto } from "./ImagenProducto";
 
 type Fila = {
@@ -100,6 +101,7 @@ export function PanelProductos({ inicial }: { inicial?: Enfoque }) {
           ven en el catálogo al instante.
         </p>
       </div>
+      <BotonCatalogoPdf />
       <AgregarProducto
         alAgregar={(nombre) => {
           setBusqueda(nombre);

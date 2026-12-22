@@ -80,6 +80,17 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     texto: [],
   },
   {
+    titulo: "Descargar el catálogo en PDF",
+    pasos: [
+      "Entra a Productos y toca «Descargar catálogo en PDF».",
+      "Espera a que termine de cargar las fotos. El archivo queda en Descargas.",
+      "Ábrelo para mostrarlo, o envíalo por WhatsApp como documento.",
+    ],
+    texto: [
+      "Sale con los productos visibles, las fotos y los agotados de ese momento. Si cambias algo, descárgalo otra vez. No lleva precios.",
+    ],
+  },
+  {
     titulo: "Cambiar mi clave de acceso",
     pasos: [
       "Entra a Seguridad.",
