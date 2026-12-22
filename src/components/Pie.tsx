@@ -13,20 +13,11 @@ export async function Pie() {
   return (
     <footer className="cuero px-5 pb-[104px] pt-14 md:px-8 md:pb-8">
       <div className="mx-auto grid max-w-[1320px] gap-12 md:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col justify-between gap-8">
-          <div>
-            <p className="font-display text-[30px] leading-[1.05] md:text-[40px]">
-              Consorcio <span className="texto-oro">Majoer</span>
-            </p>
-            <p className="mt-3 max-w-[360px] text-[15px] leading-[1.5] text-claro/70">
-              Insumos para calzado por docena. {negocio.direccion}.
-            </p>
-          </div>
-          {wa ? (
-            <a href={wa} className="btn btn-oro btn-lg w-fit">
-              Escríbenos por WhatsApp
-            </a>
-          ) : null}
+        <div>
+          <p className="font-display text-[30px] leading-[1.05] md:text-[40px]">
+            Consorcio <span className="texto-oro">Majoer</span>
+          </p>
+          <p className="mt-3 max-w-[360px] text-[15px] leading-[1.5] text-claro/70">Insumos para calzado por docena.</p>
         </div>
         <nav aria-label="Directorio" className="grid grid-cols-3 gap-5 text-[15px] leading-[1.4]">
           <div>
@@ -71,7 +62,7 @@ export async function Pie() {
                 </a>
               </li>
               {negocio.horario ? <li className="text-claro/70">{negocio.horario}</li> : null}
-              <li className="text-claro/70">El Porvenir, Trujillo</li>
+              <li className="text-claro/70">{negocio.direccion}</li>
             </ul>
           </div>
         </nav>

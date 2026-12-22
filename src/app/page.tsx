@@ -419,7 +419,7 @@ export default async function Inicio() {
                 ¿Listo para tu docena?
               </h2>
               <p className="mt-3 max-w-[520px] text-[17px] leading-[1.5]">
-                Respondemos por WhatsApp. Estamos en {direccion}.
+                Cuéntanos qué modelo necesitas y cuántas docenas.
               </p>
             </div>
             {wa ? (
