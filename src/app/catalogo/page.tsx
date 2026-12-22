@@ -27,9 +27,6 @@ export default async function PaginaCatalogo({
         <BandaFoto titulo="Catálogo">
           <p className="entra mt-2 max-w-xl text-[17px] text-claro/85" style={{ "--i": 1 } as React.CSSProperties}>
             Todo lo que lleva tu zapato, por docena, plancha o unidad.
-            {PRODUCTOS.some((p) => p.precioCentimos == null)
-              ? " Escríbenos por WhatsApp y te cotizamos."
-              : ""}
           </p>
         </BandaFoto>
         <div>

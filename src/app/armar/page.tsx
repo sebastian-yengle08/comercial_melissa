@@ -12,9 +12,9 @@ import { leerCatalogo } from "@/lib/productos-repo";
 
 export const metadata: Metadata = { title: "Armar docena · Consorcio Majoer" };
 
-/** La misma frase que ve el cliente dentro del armador. */
+/** Sin repetir "12 pares": ya lo dice la introducción de esta página. */
 const SERIE_TACOS = fraseComposicion(SERIE_NORMAL_TACOS, "base", { conTotal: false });
-const SERIE_TALLAS = fraseComposicion(SERIE_NORMAL_FALSAS, "talla", { conTotal: true });
+const SERIE_TALLAS = fraseComposicion(SERIE_NORMAL_FALSAS, "talla", { conTotal: false });
 
 const OPCIONES: readonly {
   id: Categoria;
