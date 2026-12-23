@@ -32,12 +32,12 @@ describe("origenPermitido", () => {
 });
 
 describe("rechazoMutacionPanel", () => {
-  it("401 sin sesión, 403 con sesión pero de otro origen, null si todo está bien", () => {
+  it("401 sin sesión, 403 con sesión pero de otro origen, null si todo está bien", async () => {
     vi.stubEnv("PANEL_CLAVE", "clave-de-prueba");
     const cookie = `cm-panel=${tokenPanel()}`;
-    expect(rechazoMutacionPanel(pet({ host: "majoer.pe" }))?.status).toBe(401);
-    expect(rechazoMutacionPanel(pet({ cookie, origin: "https://malo.example", host: "majoer.pe" }))?.status).toBe(403);
-    expect(rechazoMutacionPanel(pet({ cookie, origin: "https://majoer.pe", host: "majoer.pe" }))).toBeNull();
+    expect((await rechazoMutacionPanel(pet({ host: "majoer.pe" })))?.status).toBe(401);
+    expect((await rechazoMutacionPanel(pet({ cookie, origin: "https://malo.example", host: "majoer.pe" })))?.status).toBe(403);
+    expect(await rechazoMutacionPanel(pet({ cookie, origin: "https://majoer.pe", host: "majoer.pe" }))).toBeNull();
   });
 });
 

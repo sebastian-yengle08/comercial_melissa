@@ -7,7 +7,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ codigo: string }> },
 ) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { codigo } = await params;
   const cuerpo = (await leerJson(request)) as { estado?: unknown } | null;

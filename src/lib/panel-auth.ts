@@ -22,16 +22,18 @@ export function panelConfigurado(): boolean {
 /** La sesión del panel caduca en el servidor a las 8 horas, no solo en la cookie. */
 const SESION_MS = 8 * 60 * 60 * 1000;
 
-function firma(c: string, exp: string): string {
-  return createHmac("sha256", c).update(`cm-panel-v2.${exp}`).digest("hex");
+// "version" es la huella guardada de la clave de la dueña: al cambiarla, las sesiones anteriores dejan de valer
+// y conocer solo PANEL_CLAVE ya no basta para fabricar una sesión.
+function firma(c: string, exp: string, version: string): string {
+  return createHmac("sha256", c).update(`cm-panel-v3.${exp}.${version}`).digest("hex");
 }
 
 /** Valor de la cookie: "caducidad.firma", derivado de la clave; la clave misma nunca viaja de vuelta. */
-export function tokenPanel(ahora = Date.now()): string | null {
+export function tokenPanel(ahora = Date.now(), version = ""): string | null {
   const c = clave();
   if (!c) return null;
   const exp = String(ahora + SESION_MS);
-  return `${exp}.${firma(c, exp)}`;
+  return `${exp}.${firma(c, exp, version)}`;
 }
 
 function iguales(a: string, b: string): boolean {
@@ -57,18 +59,14 @@ export function valorCookie(cookies: string | null, nombre = COOKIE_PANEL): stri
   return null;
 }
 
-export function esTokenValido(valor: string | null | undefined, ahora = Date.now()): boolean {
+export function esTokenValido(valor: string | null | undefined, ahora = Date.now(), version = ""): boolean {
   const c = clave();
   if (!c || !valor) return false;
   const i = valor.indexOf(".");
   if (i <= 0) return false;
   const exp = valor.slice(0, i);
   if (!/^\d{10,15}$/.test(exp) || Number(exp) <= ahora) return false;
-  return iguales(valor.slice(i + 1), firma(c, exp));
-}
-
-export function panelAutorizado(request: Request): boolean {
-  return esTokenValido(valorCookie(request.headers.get("cookie")));
+  return iguales(valor.slice(i + 1), firma(c, exp, version));
 }
 
 /*

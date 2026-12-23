@@ -24,6 +24,8 @@ const csp = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // no anunciar con qué está hecho el sitio
+  poweredByHeader: false,
   // Probar desde el celular en la misma red Wi-Fi (solo desarrollo; no afecta producción).
   // También los enlaces de reenvío de puertos de VS Code (*.devtunnels.ms).
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "*.devtunnels.ms"],
@@ -49,6 +51,7 @@ const config: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

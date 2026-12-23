@@ -5,7 +5,7 @@ import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-
 
 /** Cambia el nombre, la medida y el detalle de un producto, o lo oculta o muestra en el sitio. */
 export async function PUT(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { panelAutorizado } from "./panel-auth";
+import { panelAutorizado } from "./panel-clave";
 
 /**
  * Comprobaciones comunes de las rutas de la API:
@@ -21,8 +21,8 @@ export function origenPermitido(request: Request): boolean {
 }
 
 /** Respuesta de rechazo para una acción del panel que cambia datos, o null si puede seguir. */
-export function rechazoMutacionPanel(request: Request): Response | null {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+export async function rechazoMutacionPanel(request: Request): Promise<Response | null> {
+  if (!(await panelAutorizado(request))) return Response.json({ error: "No autorizado." }, { status: 401 });
   if (!origenPermitido(request)) return Response.json({ error: "Origen no permitido." }, { status: 403 });
   return null;
 }

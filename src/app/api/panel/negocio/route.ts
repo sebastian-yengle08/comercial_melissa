@@ -1,18 +1,18 @@
 import { revalidatePath } from "next/cache";
 import { validarNegocio } from "@/domain/negocio";
 import { guardarNegocio, leerNegocio } from "@/lib/negocio";
-import { panelAutorizado } from "@/lib/panel-auth";
+import { panelAutorizado } from "@/lib/panel-clave";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
 /** Datos del negocio tal como están guardados (o los de respaldo del código). */
 export async function GET(request: Request) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  if (!(await panelAutorizado(request))) return Response.json({ error: "No autorizado." }, { status: 401 });
   return Response.json({ negocio: await leerNegocio() });
 }
 
 /** Guarda teléfono, dirección, mensaje y horario. Todo se valida aquí; el navegador no decide nada. */
 export async function PUT(request: Request) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
 
   const r = validarNegocio(await leerJson(request, 4_000));

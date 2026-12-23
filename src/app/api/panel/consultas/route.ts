@@ -1,7 +1,7 @@
 import { resumir } from "@/domain/consultas";
 import { nombreProducto } from "@/data/muestras";
 import { leerToques } from "@/lib/consultas";
-import { panelAutorizado } from "@/lib/panel-auth";
+import { panelAutorizado } from "@/lib/panel-clave";
 import { leerCatalogoAdmin } from "@/lib/productos-repo";
 import { registrarError } from "@/lib/seguridad-api";
 
@@ -9,7 +9,7 @@ const DIA_MS = 86_400_000;
 
 /** Resumen de los toques a WhatsApp de los últimos 30 días, con el nombre de cada producto. */
 export async function GET(request: Request) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  if (!(await panelAutorizado(request))) return Response.json({ error: "No autorizado." }, { status: 401 });
   try {
     const ahora = Date.now();
     // 31 días atrás para cubrir el día de Lima más antiguo completo

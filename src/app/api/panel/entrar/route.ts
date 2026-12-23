@@ -1,14 +1,8 @@
-import { COOKIE_PANEL, panelConfigurado, tokenPanel } from "@/lib/panel-auth";
-import { claveVigenteCorrecta } from "@/lib/panel-clave";
+import { panelConfigurado, VENTANA_MS } from "@/lib/panel-auth";
+import { claveVigenteCorrecta, nuevaSesion } from "@/lib/panel-clave";
+import { cookieSesion, DURACION_SESION } from "@/lib/panel-cookie";
 import { intentosAgotados, registrarFallo } from "@/lib/panel-fallos";
-import { direccionDe, leerJson, origenPermitido, registrarError } from "@/lib/seguridad-api";
-
-const OCHO_HORAS = 8 * 60 * 60;
-
-function cookie(valor: string, maxAge: number): string {
-  const seguro = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${COOKIE_PANEL}=${valor}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${seguro}`;
-}
+import { direccionDe, excedeLimite, leerJson, origenPermitido, registrarError } from "@/lib/seguridad-api";
 
 /** Entrar al panel con la clave. */
 export async function POST(request: Request) {
@@ -18,7 +12,7 @@ export async function POST(request: Request) {
   if (!origenPermitido(request)) return Response.json({ error: "Origen no permitido." }, { status: 403 });
   // en Vercel la plataforma fija esta cabecera; el primer valor es la dirección del visitante
   const quien = direccionDe(request);
-  if (await intentosAgotados(quien)) {
+  if (excedeLimite("entrar", quien, 15, VENTANA_MS) || (await intentosAgotados(quien))) {
     return Response.json(
       { error: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo." },
       { status: 429 },
@@ -39,11 +33,12 @@ export async function POST(request: Request) {
   }
   return Response.json(
     { ok: true },
-    { headers: { "Set-Cookie": cookie(tokenPanel() as string, OCHO_HORAS) } },
+    { headers: { "Set-Cookie": cookieSesion((await nuevaSesion()) ?? "", DURACION_SESION) } },
   );
 }
 
 /** Salir del panel. */
-export async function DELETE() {
-  return Response.json({ ok: true }, { headers: { "Set-Cookie": cookie("", 0) } });
+export async function DELETE(request: Request) {
+  if (!origenPermitido(request)) return Response.json({ error: "Origen no permitido." }, { status: 403 });
+  return Response.json({ ok: true }, { headers: { "Set-Cookie": cookieSesion("", 0) } });
 }

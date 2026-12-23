@@ -1,13 +1,13 @@
 import { nombreProducto, ETIQUETA_UNIDAD } from "@/data/muestras";
 import { AJUSTE_VACIO } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
-import { panelAutorizado } from "@/lib/panel-auth";
+import { panelAutorizado } from "@/lib/panel-clave";
 import { leerCatalogoAdmin } from "@/lib/productos-repo";
 import { registrarError } from "@/lib/seguridad-api";
 
 /** Productos con su marca, gama y stock, más las listas para elegir. */
 export async function GET(request: Request) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  if (!(await panelAutorizado(request))) return Response.json({ error: "No autorizado." }, { status: 401 });
   try {
     const repo = repoCatalogo();
     const [ajustes, marcas, gamas, catalogo] = await Promise.all([

@@ -6,7 +6,7 @@ import { leerBytes, rechazoMutacionPanel, registrarError } from "@/lib/seguridad
 
 /** Sube la foto de un producto: el cuerpo es la imagen tal cual. Reemplaza la anterior. */
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
   if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });
@@ -31,7 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
 /** Quita la foto subida desde el panel; el producto vuelve a su foto del catálogo, si tenía. */
 export async function DELETE(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
   const producto = await obtenerProductoAdmin(slug);

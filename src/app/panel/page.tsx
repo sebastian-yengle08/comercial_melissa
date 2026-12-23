@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { Logo } from "@/components/Logo";
 import { PanelEntrar } from "@/components/PanelEntrar";
 import { PanelContenedor } from "@/components/PanelContenedor";
-import { COOKIE_PANEL, esTokenValido, panelConfigurado } from "@/lib/panel-auth";
+import { COOKIE_PANEL, panelConfigurado } from "@/lib/panel-auth";
+import { sesionValida } from "@/lib/panel-clave";
 
 export const metadata: Metadata = {
   title: "Panel · Consorcio Majoer",
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaPanel() {
   const jar = await cookies();
-  const dentro = esTokenValido(jar.get(COOKIE_PANEL)?.value);
+  const dentro = await sesionValida(jar.get(COOKIE_PANEL)?.value);
 
   return (
     <>

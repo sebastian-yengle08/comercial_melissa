@@ -1,13 +1,13 @@
 import { esLista } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
-import { panelAutorizado } from "@/lib/panel-auth";
+import { panelAutorizado } from "@/lib/panel-clave";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
 type Ctx = { params: Promise<{ tipo: string }> };
 
 /** Lista las marcas o las gamas. */
 export async function GET(request: Request, { params }: Ctx) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  if (!(await panelAutorizado(request))) return Response.json({ error: "No autorizado." }, { status: 401 });
   const { tipo } = await params;
   if (!esLista(tipo)) return Response.json({ error: "No existe." }, { status: 404 });
   try {
@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: Ctx) {
 
 /** Agrega una marca o una gama. */
 export async function POST(request: Request, { params }: Ctx) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { tipo } = await params;
   if (!esLista(tipo)) return Response.json({ error: "No existe." }, { status: 404 });

@@ -10,7 +10,7 @@ function idValido(id: string): number | null {
 
 /** Cambia el nombre de una marca o gama. */
 export async function PATCH(request: Request, { params }: Ctx) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { tipo, id } = await params;
   const n = idValido(id);
@@ -27,7 +27,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
 /** Quita una marca o gama; los productos que la usaban quedan sin asignar. */
 export async function DELETE(request: Request, { params }: Ctx) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { tipo, id } = await params;
   const n = idValido(id);

@@ -5,7 +5,7 @@ import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-
 
 /** Marca o desmarca un producto como agotado a mano (sirve aunque no se controle el stock). */
 export async function PUT(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
   if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });

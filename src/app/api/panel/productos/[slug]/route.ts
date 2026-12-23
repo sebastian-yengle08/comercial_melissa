@@ -5,7 +5,7 @@ import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-
 
 /** Guarda la marca, la gama y el stock de un producto. Stock vacío = no se controla. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
   if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });

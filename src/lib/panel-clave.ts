@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { claveCorrecta } from "./panel-auth";
+import { claveCorrecta, esTokenValido, tokenPanel, valorCookie } from "./panel-auth";
 
 /**
  * Clave del panel elegida por la dueña (tabla `panel_acceso`). Se guarda cifrada con scrypt y una sal
@@ -73,4 +73,23 @@ export async function claveVigenteCorrecta(intento: unknown): Promise<boolean> {
   if (typeof intento !== "string" || intento.length === 0 || intento.length > 200) return false;
   const guardada = await leerAcceso();
   return guardada ? claveCoincide(intento, guardada.hash) : claveCorrecta(intento);
+}
+
+/** Cookie de sesión firmada con la clave vigente. */
+export async function nuevaSesion(): Promise<string | null> {
+  return tokenPanel(Date.now(), (await leerAcceso())?.hash ?? "");
+}
+
+/** ¿La sesión es válida para la clave vigente? Si no se puede consultar la base, no se deja pasar. */
+export async function sesionValida(valor: string | null | undefined): Promise<boolean> {
+  if (!valor) return false;
+  try {
+    return esTokenValido(valor, Date.now(), (await leerAcceso())?.hash ?? "");
+  } catch {
+    return false;
+  }
+}
+
+export function panelAutorizado(request: Request): Promise<boolean> {
+  return sesionValida(valorCookie(request.headers.get("cookie")));
 }

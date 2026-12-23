@@ -5,7 +5,7 @@ import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-
 
 /** Agrega un producto nuevo al catálogo. Todo se valida aquí; el navegador no decide nada. */
 export async function POST(request: Request) {
-  const rechazo = rechazoMutacionPanel(request);
+  const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
 
   try {
