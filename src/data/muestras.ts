@@ -141,6 +141,9 @@ function falsa(modelo: string, extras: readonly number[] = []): Producto {
   return nuevo("falsas", modelo, "docena", { detalle, eje: "talla", valores });
 }
 
+/** La línea Plastitak es la económica. Se añade al nombre sin cambiar la dirección de la ficha. */
+const economica = (p: Producto): Producto => ({ ...p, modelo: `${p.modelo} económica` });
+
 function plataforma(modelo: string): Producto {
   return nuevo("plataformas", modelo, "docena", {
     detalle: "Tallas 5 a 9",
@@ -194,8 +197,8 @@ const TACOS: Producto[] = [
 // ─── Falsas, plataformas, huellas ───────────────────────────────────────
 
 const FALSAS: Producto[] = [
-  falsa("Plastitak sandalera"),
-  falsa("Plastitak cerrada", [3]),
+  economica(falsa("Plastitak sandalera")),
+  economica(falsa("Plastitak cerrada", [3])),
   falsa("Falsaplast sandalera", [3]),
   falsa("de niña Plastitak"),
   falsa("Varesina"),
@@ -364,6 +367,8 @@ const FOTOS: Record<string, string> = {
 /** Productos con varias fotos: la primera es la portada, las demás se ven en su página. */
 const FOTOS_VARIAS: Record<string, string[]> = {
   "falsa-falsaplast-sandalera": ["falsasx3", "falsasx5", "falsasx7"],
+  "falsa-plastitak-sandalera": ["falsa-sandalera-x5", "falsa-sandalera-x7"],
+  "falsa-plastitak-cerrada": ["falsa-cerrada-x5", "falsa-cerrada-x7"],
 };
 
 const CON_FOTO = (lista: Producto[]): Producto[] =>
