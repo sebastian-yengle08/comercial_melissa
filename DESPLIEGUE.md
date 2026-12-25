@@ -22,6 +22,7 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
    8. `supabase/migrations/0008_productos.sql` (el catálogo: crea la tabla `productos` con los 209 productos que la dueña agrega, edita u oculta desde Productos; si la tabla no existe o falla, el sitio usa el catálogo del código y nunca queda en blanco)
    9. `supabase/migrations/0009_panel_acceso.sql` (guarda, cifrada, la clave que la dueña elige en la sección Seguridad; sin esta tabla el panel sigue con `PANEL_CLAVE` y esa sección no puede guardar). Si ella olvida su clave: `delete from public.panel_acceso;` en el SQL Editor devuelve el acceso a `PANEL_CLAVE`.
    10. `supabase/migrations/0010_fotos_falsas_plastitak.sql` (fotos y nombre de las falsas Plastitak económicas; ejecutar después de publicar el sitio).
+   11. `supabase/migrations/0011_medidas_taco.sql` (medidas propias por taco; ejecutar antes de publicar el sitio).
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`

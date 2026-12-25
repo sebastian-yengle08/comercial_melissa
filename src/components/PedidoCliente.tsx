@@ -187,7 +187,7 @@ export function PedidoCliente() {
           const singular = palabraUnidad(p.unidadVenta, 1);
           const detalle =
             esDocena && l.composicion && p.eje
-              ? `${n === 1 ? "1 docena" : `${n} docenas, cada una`}: ${fraseComposicion(l.composicion, p.eje, { conTotal: p.eje === "talla" })}${
+              ? `${n === 1 ? "1 docena" : `${n} docenas, cada una`}: ${fraseComposicion(l.composicion, p.eje, { conTotal: p.eje === "talla", etiquetas: p.etiquetasEje })}${
                   l.tapilla ? ` · tapilla ${etiquetaTapilla(l.tapilla)}` : ""
                 }`
               : l.marca

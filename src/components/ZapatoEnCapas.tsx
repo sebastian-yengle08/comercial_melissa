@@ -48,7 +48,7 @@ const CAPAS: readonly Capa[] = [
     nombre: "Taco",
     vende: "Docena por base",
     descripcion:
-      "Taco por modelo y medida. Hay base 4, base 6 y base 8. La serie normal lleva 2 pares de base 4, 6 de base 6 y 4 de base 8, con tapilla camel o negra.",
+      "Taco por modelo y medida. Las bases habituales son 4, 6 y 8. La serie normal lleva 2 pares de base 4, 6 de base 6 y 4 de base 8, con tapilla camel o negra.",
     cta: "Ver tacos",
     href: "/catalogo?cat=tacos",
   },

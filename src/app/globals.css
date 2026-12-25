@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Celular bajo (incluido en horizontal) o muy angosto: la barra fija de abajo se compacta. */
+@custom-variant compacta {
+  @media (max-width: 360px), (max-width: 767px) and (max-height: 700px) {
+    @slot;
+  }
+}
+
 /* Sistema visual "vino": editorial y cálido. Ver DESIGN.md */
 @theme {
   /* Base crema. Un acento (vino) y cada producto con su color encima; el beige acompaña sobre bandas vino. */

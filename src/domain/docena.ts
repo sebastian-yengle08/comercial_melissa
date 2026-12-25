@@ -27,6 +27,12 @@ export function serieNormalPara(
   return Object.keys(serie).every((k) => valoresEje.includes(Number(k))) ? serie : null;
 }
 
+/** "base 4", "talla 7" o, con medidas propias, "talla 27-29". */
+export function nombreValor(eje: "base" | "talla", valor: number, etiquetas?: readonly string[]): string {
+  const propia = etiquetas?.[valor - 1];
+  return propia ? `talla ${propia}` : `${eje} ${valor}`;
+}
+
 export type DocenaArmada = {
   id: string;
   etiqueta: string;

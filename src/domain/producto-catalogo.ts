@@ -30,6 +30,26 @@ export function unidadPorDefecto(c: Categoria): UnidadVenta {
   return UNIDAD_POR_DEFECTO[c];
 }
 
+const MAX_MEDIDAS = 6;
+export type Medidas = { valoresEje: number[]; etiquetasEje: string[] };
+
+/** "4, 6" son bases; "27-29, 30-31" son medidas con nombre propio. No se mezclan. */
+export function leerMedidas(x: unknown): Resultado<Medidas> {
+  const partes = limpiar(x)
+    .replace(/\s*-\s*/g, "-")
+    .split(/\s*[,;]\s*|\s+y\s+/)
+    .filter(Boolean);
+  const error = "Escribe las bases o tallas separadas por comas, por ejemplo 4, 6, 8 o 27-29, 30-31.";
+  if (partes.length < 1 || partes.length > MAX_MEDIDAS || new Set(partes).size !== partes.length) return { ok: false, error };
+  if (partes.every((p) => /^[1-9]\d?$/.test(p))) {
+    return { ok: true, valor: { valoresEje: partes.map(Number).sort((a, b) => a - b), etiquetasEje: [] } };
+  }
+  if (partes.every((p) => /^\d{2}-\d{2}$/.test(p))) {
+    return { ok: true, valor: { valoresEje: partes.map((_, i) => i + 1), etiquetasEje: partes } };
+  }
+  return { ok: false, error };
+}
+
 /** Cómo se arma la docena de cada categoría. Lo fija el negocio, no se pide en el formulario. */
 function ejeDe(c: Categoria): Pick<Producto, "eje" | "valoresEje"> {
   if (c === "tacos") return { eje: "base", valoresEje: [4, 6, 8] };
@@ -73,6 +93,13 @@ export function validarProductoNuevo(x: unknown, slugsExistentes: ReadonlySet<st
   const medida = validarMedida(c.medida, categoria);
   if (!medida.ok) return medida;
 
+  let medidas: Medidas | null = null;
+  if (categoria === "tacos" && c.bases !== undefined && limpiar(c.bases) !== "") {
+    const b = leerMedidas(c.bases);
+    if (!b.ok) return b;
+    medidas = b.valor;
+  }
+
   let unidadVenta = UNIDAD_POR_DEFECTO[categoria];
   const elegibles = unidadesElegibles(categoria);
   if (elegibles.length > 0 && c.unidadVenta !== undefined && c.unidadVenta !== "") {
@@ -95,6 +122,7 @@ export function validarProductoNuevo(x: unknown, slugsExistentes: ReadonlySet<st
       medida: medida.valor,
       unidadVenta,
       ...ejeDe(categoria),
+      ...medidas,
       precioCentimos: null,
       fotoUrl: null,
       fotosExtra: [],
@@ -103,7 +131,7 @@ export function validarProductoNuevo(x: unknown, slugsExistentes: ReadonlySet<st
   };
 }
 
-export type EdicionProducto = { modelo: string; medida: string | null; detalle: string; activo: boolean };
+export type EdicionProducto = { modelo: string; medida: string | null; detalle: string; activo: boolean } & Partial<Medidas>;
 
 /** Valida los cambios de un producto existente. La dirección (slug) y la categoría no cambian. */
 export function validarEdicionProducto(x: unknown, categoria: Categoria): Resultado<EdicionProducto> {
@@ -113,5 +141,12 @@ export function validarEdicionProducto(x: unknown, categoria: Categoria): Result
   const medida = validarMedida(c.medida, categoria);
   if (!medida.ok) return medida;
   if (typeof c.activo !== "boolean") return { ok: false, error: "Indica si el producto se muestra o no." };
-  return { ok: true, valor: { modelo: t.valor.modelo, medida: medida.valor, detalle: t.valor.detalle, activo: c.activo } };
+  const valor: EdicionProducto = { modelo: t.valor.modelo, medida: medida.valor, detalle: t.valor.detalle, activo: c.activo };
+  // sin el campo no se tocan las bases que ya tiene
+  if (categoria === "tacos" && c.bases !== undefined) {
+    const b = leerMedidas(c.bases);
+    if (!b.ok) return b;
+    Object.assign(valor, b.valor);
+  }
+  return { ok: true, valor };
 }

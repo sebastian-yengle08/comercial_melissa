@@ -45,6 +45,8 @@ export type Producto = {
   /** otras fotos del mismo producto; la portada sigue siendo `fotoUrl` */
   fotosExtra: readonly string[];
   detalle: string;
+  /** Medidas con nombre propio ("27-29"). Si hay, los valores del eje son 1, 2, 3… en el mismo orden. */
+  etiquetasEje?: readonly string[];
 };
 
 /** Orden en que se muestran las categorías en chips, inicio y catálogo. */
@@ -185,6 +187,16 @@ const TACOS_TACOPLAST = [
   ["Lujo", "5", "5T2602"], ["Lujo", "7", "7T2602"], ["Lujo", "9", "9T2602"],
   ["Milán", "5", "5T2503"], ["Milán", "7", "7T2503"], ["Milán", "9", "9T2503"],
 ] as const;
+
+/** Tacos que no van en base 4, 6 y 8: sus medidas tal como las nombra el taller. */
+const MEDIDAS_PROPIAS: Record<string, string[]> = {
+  "taco-300-nina": ["27-29", "30-31"],
+};
+
+const conMedidas = (p: Producto): Producto => {
+  const e = MEDIDAS_PROPIAS[p.slug];
+  return e ? { ...p, valoresEje: e.map((_, i) => i + 1), etiquetasEje: e } : p;
+};
 
 const TACOS: Producto[] = [
   ...TACOS_PLASTITAK.map((m) => taco(m, "Plastitak")),
@@ -372,7 +384,7 @@ const FOTOS_VARIAS: Record<string, string[]> = {
 };
 
 const CON_FOTO = (lista: Producto[]): Producto[] =>
-  lista.map((p) => {
+  lista.map(conMedidas).map((p) => {
     const varias = FOTOS_VARIAS[p.slug];
     if (varias) {
       const [portada, ...otras] = varias.map((f) => `/fotos/${f}.jpeg`);

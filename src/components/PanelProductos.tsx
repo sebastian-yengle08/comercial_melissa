@@ -14,6 +14,8 @@ type Fila = {
   nombre: string;
   modelo: string;
   medida: string | null;
+  valoresEje: number[];
+  etiquetasEje: string[];
   detalle: string;
   activo: boolean;
   categoria: Categoria;
@@ -391,6 +393,7 @@ function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRec
   const [medida, setMedida] = useState(fila.medida ?? "");
   const [detalle, setDetalle] = useState(fila.detalle);
   const [activo, setActivo] = useState(fila.activo);
+  const [bases, setBases] = useState((fila.etiquetasEje?.length ? fila.etiquetasEje : fila.valoresEje).join(", "));
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -404,7 +407,7 @@ function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRec
       const res = await fetch(`/api/panel/catalogo/${fila.slug}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ modelo, medida: fila.categoria === "tacos" ? medida : "", detalle, activo }),
+        body: JSON.stringify({ modelo, medida: fila.categoria === "tacos" ? medida : "", detalle, activo, bases: fila.categoria === "tacos" ? bases : undefined }),
       });
       const d = await res.json().catch(() => ({}));
       setEsError(!res.ok);
@@ -421,7 +424,7 @@ function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRec
   return (
     <details className="group border-t border-vino-20 pt-2">
       <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-bold text-vino">
-        Nombre, detalle y visibilidad
+        Nombre, bases, detalle y visibilidad
       </summary>
       <form onSubmit={guardar} className="mt-2 flex flex-col gap-3" noValidate>
         <div>
@@ -436,6 +439,7 @@ function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRec
             className="caja"
           />
         </div>
+        {fila.categoria === "tacos" && <CampoBases id={`${id}-bases`} valor={bases} alCambiar={setBases} />}
         {fila.categoria === "tacos" && (
           <div>
             <label htmlFor={`${id}-medida`} className="mb-1 block text-sm font-semibold">
@@ -485,6 +489,21 @@ function DatosProducto({ id, fila, alRecargar }: { id: string; fila: Fila; alRec
   );
 }
 
+/** Cuántas bases o tallas tiene el taco: no todos llevan las tres. */
+function CampoBases({ id, valor, alCambiar }: { id: string; valor: string; alCambiar: (v: string) => void }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold">
+        Bases o tallas que tiene
+      </label>
+      <input id={id} value={valor} onChange={(e) => alCambiar(e.target.value)} aria-describedby={`${id}-ayuda`} className="caja" />
+      <p id={`${id}-ayuda`} className="mt-1 text-[14px] text-suave">
+        Separadas por comas. Por ejemplo: 4, 6, 8. O por tallas: 27-29, 30-31.
+      </p>
+    </div>
+  );
+}
+
 /** Formulario para sumar un producto nuevo. Sin precio: se cotiza por WhatsApp; la foto se sube después. */
 function AgregarProducto({ alAgregar }: { alAgregar: (nombre: string) => void }) {
   const id = useId();
@@ -492,6 +511,7 @@ function AgregarProducto({ alAgregar }: { alAgregar: (nombre: string) => void })
   const [categoria, setCategoria] = useState<Categoria | "">("");
   const [modelo, setModelo] = useState("");
   const [medida, setMedida] = useState("");
+  const [bases, setBases] = useState("4, 6, 8");
   const [unidad, setUnidad] = useState<UnidadVenta | "">("");
   const [detalle, setDetalle] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -515,13 +535,14 @@ function AgregarProducto({ alAgregar }: { alAgregar: (nombre: string) => void })
       const res = await fetch("/api/panel/catalogo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ categoria, modelo, medida, unidadVenta: unidades.length ? unidad : "", detalle }),
+        body: JSON.stringify({ categoria, modelo, medida, bases, unidadVenta: unidades.length ? unidad : "", detalle }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error ?? "No pudimos guardar.");
       const nombre = modelo;
       setModelo("");
       setMedida("");
+      setBases("4, 6, 8");
       setDetalle("");
       setEsError(false);
       setMensaje("Producto agregado. Búscalo abajo para subirle su foto.");
@@ -579,6 +600,7 @@ function AgregarProducto({ alAgregar }: { alAgregar: (nombre: string) => void })
           className="caja"
         />
       </div>
+      {categoria === "tacos" && <CampoBases id={`${id}-bases`} valor={bases} alCambiar={setBases} />}
       {categoria === "tacos" && (
         <div>
           <label htmlFor={`${id}-medida`} className="mb-1 block text-sm font-semibold">

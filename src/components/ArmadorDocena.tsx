@@ -11,6 +11,7 @@ import {
   esDocenaCompleta,
   faltan,
   mismaComposicion,
+  nombreValor,
   paresDe,
   quitarPar,
   serieNormalPara,
@@ -44,6 +45,11 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   // Tacos, falsas y plataformas tienen serie normal; solo se ofrece si todos sus valores existen en el producto.
   const serieNormal = serieNormalPara(producto.eje, producto.valoresEje);
 
+  const etiquetas = producto.etiquetasEje;
+  const propias = !!etiquetas?.length;
+  // base 4, 6 y 8 tienen su color; las demás toman uno según su posición
+  const tono = (v: number) => (!propias && COLOR_BASE[v]) || Object.values(COLOR_BASE)[producto.valoresEje.indexOf(v) % 3];
+
   const [c, setC] = useState<Composicion>({});
   // la foto que subió la dueña pasa a ser la portada; las extras del catálogo siguen detrás
   const portada = fotoPanel ?? producto.fotoUrl;
@@ -69,7 +75,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const colorEstado = completa ? "var(--color-exito)" : "var(--color-vino)";
   const tapillaNombre = TAPILLAS.find((t) => t.id === tapilla)?.etiqueta.toLowerCase() ?? "";
   const resumen =
-    fraseComposicion(c, eje, { conTotal: !esTaco }) + (esTaco ? ` · tapilla ${tapillaNombre}` : "");
+    fraseComposicion(c, eje, { conTotal: !esTaco, etiquetas }) + (esTaco ? ` · tapilla ${tapillaNombre}` : "");
 
   function agregarAlPedido() {
     if (!completa || enviando || agotado) return;
@@ -201,9 +207,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           >
             {Array.from({ length: PARES_POR_DOCENA }, (_, i) => {
               const v = celdas[i];
-              const alto = v === undefined ? 0 : esTaco ? 34 + (v - 4) * 16.5 : 40 + v * 6;
-              const fondo = esTaco ? COLOR_BASE[v ?? 4] : "var(--cat)";
-              const letra = esTaco && v === 4 ? "text-tinta" : "text-white";
+              const alto = v === undefined ? 0 : propias ? 60 + (v - 1) * 8 : esTaco ? 34 + (v - 4) * 16.5 : 40 + v * 6;
+              const fondo = esTaco ? tono(v ?? producto.valoresEje[0]) : "var(--cat)";
+              const letra = esTaco && v !== undefined && tono(v) === COLOR_BASE[4] ? "text-tinta" : "text-white";
               return (
                 <li
                   key={i}
@@ -215,7 +221,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                       className={`celda-llena flex w-full items-start justify-center rounded-[4px] pt-0.5 text-[12px] font-bold ${letra}`}
                       style={{ height: `${alto}%`, background: fondo }}
                     >
-                      {v}
+                      {propias ? etiquetas?.[v - 1]?.split("-")[0] : v}
                     </span>
                   )}
                 </li>
@@ -326,13 +332,15 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             </fieldset>
           ) : null}
 
-          {esTaco ? (
+          {esTaco && !propias ? (
             <div className="mt-4">
               <h2 className="mb-2 font-sans text-[14px] font-bold tracking-normal">
                 O elige una docena ya armada
               </h2>
               <div className="flex flex-wrap gap-2">
-                {DOCENAS_ARMADAS_TACOS.map((d) => (
+                {DOCENAS_ARMADAS_TACOS.filter((d) =>
+                  Object.keys(d.composicion).every((k) => !propias && producto.valoresEje.includes(Number(k))),
+                ).map((d) => (
                   <button
                     key={d.id}
                     type="button"
@@ -358,8 +366,9 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
           <ul role="list" className="flex flex-col gap-2">
             {producto.valoresEje.map((valor) => {
               const n = paresDe(c, valor);
-              const etiqueta = `${esTaco ? "Base" : "Talla"} ${valor}`;
-              const alto = esTaco ? 10 + (valor - 4) * 4.5 : 22;
+              const nombreMedida = nombreValor(eje, valor, etiquetas);
+              const etiqueta = nombreMedida[0].toUpperCase() + nombreMedida.slice(1);
+              const alto = propias ? 14 + (valor - 1) * 4 : esTaco ? 10 + (valor - 4) * 4.5 : 22;
               return (
                 <li
                   key={valor}
@@ -371,7 +380,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                     <span
                       aria-hidden="true"
                       className="w-3.5 rounded-[3px]"
-                      style={{ height: alto, background: esTaco ? COLOR_BASE[valor] : "var(--color-tinta)" }}
+                      style={{ height: alto, background: esTaco ? tono(valor) : "var(--color-tinta)" }}
                     />
                     <span className="font-display text-[22px]">{etiqueta}</span>
                   </div>
@@ -409,13 +418,13 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
         {/* Resumen y acción */}
         <section
           aria-label="Resumen de la docena"
-          className={`sticky bottom-0 mt-5 border-t px-5 pb-3 pt-2.5 transition-colors duration-300 md:static md:mt-5 md:rounded-[22px] md:border md:px-5 ${
+          className={`sticky bottom-0 mt-5 border-t px-5 pb-3 pt-2.5 compacta:pb-2 compacta:pt-2 transition-colors duration-300 md:static md:mt-5 md:rounded-[22px] md:border md:px-5 ${
             completa
               ? "border-oro/60 bg-[linear-gradient(120deg,#fbdc9c,#f0b45c_60%,#d98a2b)] text-vino-oscuro"
               : "border-transparent bg-[linear-gradient(120deg,#1f4a40,#2a1a11)] text-claro"
           }`}
         >
-          <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="mb-2 flex items-center justify-between gap-3 compacta:sr-only">
             <p className={`flex-1 text-[14px] leading-snug ${completa ? "text-vino-oscuro/80" : "text-claro/80"}`}>
               {total > 0
                 ? `${docenas} ${docenas === 1 ? "docena" : "docenas"}: ${resumen}`
@@ -455,8 +464,8 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
             </button>
           ) : completa ? (
             <>
-              <div className="mb-2.5 flex items-center justify-between gap-3">
-                <label htmlFor="docenas-iguales" className="text-[15px] font-bold">
+              <div className="mb-2.5 flex items-center justify-between gap-3 compacta:mb-2">
+                <label htmlFor="docenas-iguales" className="text-[15px] font-bold compacta:text-[14px] compacta:leading-tight">
                   ¿Cuántas docenas iguales?
                 </label>
                 <div className="flex items-center gap-2">
@@ -494,7 +503,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
                   </button>
                 </div>
               </div>
-              <p id="docenas-pares" className="mb-2.5 text-[14px] tabular-nums text-suave">
+              <p id="docenas-pares" className="mb-2.5 text-[14px] tabular-nums text-suave compacta:sr-only">
                 {docenas} {docenas === 1 ? "docena" : "docenas"} = {docenas * PARES_POR_DOCENA} pares. Máximo {maxDocenas}.
               </p>
             {VENTA_EN_LINEA ? (

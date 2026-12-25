@@ -21,6 +21,7 @@ type Fila = {
   unidad_venta: UnidadVenta;
   eje: Eje | null;
   valores_eje: number[];
+  etiquetas_eje: string[] | null;
   precio_centimos: number | null;
   foto_url: string | null;
   fotos_extra: string[];
@@ -30,7 +31,7 @@ type Fila = {
 };
 
 const COLUMNAS =
-  "slug,categoria,modelo,medida,unidad_venta,eje,valores_eje,precio_centimos,foto_url,fotos_extra,detalle,activo,orden";
+  "slug,categoria,modelo,medida,unidad_venta,eje,valores_eje,etiquetas_eje,precio_centimos,foto_url,fotos_extra,detalle,activo,orden";
 
 const g = globalThis as unknown as { __productosMemoria?: ProductoAdmin[] };
 
@@ -52,6 +53,7 @@ function aProducto(f: Fila): ProductoAdmin {
     unidadVenta: f.unidad_venta,
     eje: f.eje,
     valoresEje: f.valores_eje ?? [],
+    etiquetasEje: f.etiquetas_eje ?? [],
     precioCentimos: f.precio_centimos,
     fotoUrl: f.foto_url,
     fotosExtra: f.fotos_extra ?? [],
@@ -119,6 +121,7 @@ export async function crearProducto(p: Producto): Promise<boolean> {
     unidad_venta: p.unidadVenta,
     eje: p.eje,
     valores_eje: [...p.valoresEje],
+    etiquetas_eje: [...(p.etiquetasEje ?? [])],
     precio_centimos: p.precioCentimos,
     foto_url: p.fotoUrl,
     fotos_extra: [...p.fotosExtra],
@@ -139,12 +142,19 @@ export async function editarProducto(slug: string, e: EdicionProducto): Promise<
   if (!db) {
     const p = memoria().find((x) => x.slug === slug);
     if (!p) return false;
-    Object.assign(p, { modelo: e.modelo, medida: e.medida, detalle: e.detalle, activo: e.activo });
+    Object.assign(p, e);
     return true;
   }
   const { data, error } = await db
     .from("productos")
-    .update({ modelo: e.modelo, medida: e.medida, detalle: e.detalle, activo: e.activo, actualizado: new Date().toISOString() })
+    .update({
+      modelo: e.modelo,
+      medida: e.medida,
+      detalle: e.detalle,
+      activo: e.activo,
+      ...(e.valoresEje && { valores_eje: e.valoresEje, etiquetas_eje: e.etiquetasEje ?? [] }),
+      actualizado: new Date().toISOString(),
+    })
     .eq("slug", slug)
     .select("slug");
   if (error) throw new Error(error.message);

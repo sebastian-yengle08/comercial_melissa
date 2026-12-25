@@ -30,6 +30,7 @@ export async function GET(request: Request) {
         // para el catálogo en PDF que arma el panel
         unidadVenta: p.unidadVenta,
         valoresEje: p.valoresEje,
+        etiquetasEje: p.etiquetasEje ?? [],
         marcaId: a.marcaId,
         gamaId: a.gamaId,
         stock: a.stock,

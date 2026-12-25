@@ -25,7 +25,7 @@ const OPCIONES: readonly {
   {
     id: "tacos",
     titulo: "Tacos",
-    base: "Bases 4, 6 y 8",
+    base: "Bases según el modelo",
     serie: SERIE_TACOS,
   },
   {
