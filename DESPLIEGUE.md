@@ -1,4 +1,4 @@
-# Despliegue de Comercial Melissa (Supabase + Vercel)
+# Despliegue de Consorcio Majoer (Supabase + Vercel)
 
 Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú: nada de esto se hace desde el código.
 
@@ -14,6 +14,16 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
 2. Abre **SQL Editor** y ejecuta, en este orden, el contenido de:
    1. `supabase/migrations/0001_pedidos.sql`
    2. `supabase/migrations/0002_inventario.sql`
+   3. `supabase/migrations/0003_fotos_y_agotado.sql` (crea el bucket público `fotos`, donde el panel guarda las fotos que sube la dueña, y la marca de agotado)
+   4. `supabase/migrations/0004_permisos_servicio.sql` (da permisos al rol de servicio: los proyectos nuevos de Supabase no los traen y sin esto el servidor recibe "permission denied")
+   5. `supabase/migrations/0005_intentos_panel.sql` (guarda los intentos fallidos de entrada al panel, para limitarlos)
+   6. `supabase/migrations/0006_negocio.sql` (teléfono de WhatsApp, dirección, mensaje y horario que la dueña edita en la sección Negocio; sin esta tabla el sitio usa los valores del código)
+   7. `supabase/migrations/0007_consultas_whatsapp.sql` (cuenta, sin datos personales, los toques a los botones de WhatsApp para la sección Consultas; sin esta tabla esa sección queda con error y el sitio sigue igual)
+   8. `supabase/migrations/0008_productos.sql` (el catálogo: crea la tabla `productos` con los 209 productos que la dueña agrega, edita u oculta desde Productos; si la tabla no existe o falla, el sitio usa el catálogo del código y nunca queda en blanco)
+   9. `supabase/migrations/0009_panel_acceso.sql` (guarda, cifrada, la clave que la dueña elige en la sección Seguridad; sin esta tabla el panel sigue con `PANEL_CLAVE` y esa sección no puede guardar). Si ella olvida su clave: `delete from public.panel_acceso;` en el SQL Editor devuelve el acceso a `PANEL_CLAVE`.
+   10. `supabase/migrations/0010_fotos_falsas_plastitak.sql` (fotos y nombre de las falsas Plastitak económicas; ejecutar después de publicar el sitio).
+   11. `supabase/migrations/0011_medidas_taco.sql` (medidas propias por taco; ejecutar antes de publicar el sitio).
+   12. `supabase/migrations/0012_panel_2fa.sql` (código de 6 dígitos para entrar al panel). Al panel se entra escribiendo `/panel`: no hay enlace público.
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`

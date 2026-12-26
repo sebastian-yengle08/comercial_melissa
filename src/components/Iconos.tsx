@@ -55,6 +55,29 @@ export function IconoCasa({ size = 22, className }: P) {
   );
 }
 
+/** Fachada de tienda con toldo, para la sección Negocio del panel. */
+export function IconoLocal({ size = 22, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base} strokeWidth={1.9}>
+      <path d="M4 9l1.5-4.5h13L20 9" />
+      <path d="M4 9c0 1.4 1.1 2.5 2.5 2.5S9 10.4 9 9c0 1.4 1.1 2.5 2.5 2.5S14 10.4 14 9c0 1.4 1.1 2.5 2.5 2.5S19 10.4 19 9h1" />
+      <path d="M5.5 11.5V20h13v-8.5" />
+      <path d="M10 20v-4.5h4V20" />
+    </svg>
+  );
+}
+
+/** Candado, para la sección Seguridad del panel. */
+export function IconoCandado({ size = 22, className }: P) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base} strokeWidth={1.9}>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      <path d="M12 15v2" />
+    </svg>
+  );
+}
+
 export function IconoChat({ size = 22, className }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base} strokeWidth={1.9}>

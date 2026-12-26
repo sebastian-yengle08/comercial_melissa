@@ -1,6 +1,6 @@
 import { esLista } from "@/domain/inventario";
 import { repoCatalogo } from "@/lib/catalogo-repo";
-import { panelAutorizado } from "@/lib/panel-auth";
+import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
 type Ctx = { params: Promise<{ tipo: string; id: string }> };
 
@@ -10,23 +10,25 @@ function idValido(id: string): number | null {
 
 /** Cambia el nombre de una marca o gama. */
 export async function PATCH(request: Request, { params }: Ctx) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  const rechazo = await rechazoMutacionPanel(request);
+  if (rechazo) return rechazo;
   const { tipo, id } = await params;
   const n = idValido(id);
   if (!esLista(tipo) || n === null) return Response.json({ error: "No existe." }, { status: 404 });
-  const cuerpo = await request.json().catch(() => null);
+  const cuerpo = (await leerJson(request)) as { nombre?: string } | null;
   try {
-    const r = await repoCatalogo().renombrar(tipo, n, cuerpo?.nombre);
+    const r = await repoCatalogo().renombrar(tipo, n, cuerpo?.nombre as string);
     return r.ok ? Response.json({ item: r.valor }) : Response.json({ error: r.error }, { status: 422 });
   } catch (e) {
-    console.error("No se pudo renombrar", e);
+    registrarError("No se pudo renombrar", e);
     return Response.json({ error: "No pudimos guardar. Inténtalo otra vez." }, { status: 500 });
   }
 }
 
 /** Quita una marca o gama; los productos que la usaban quedan sin asignar. */
 export async function DELETE(request: Request, { params }: Ctx) {
-  if (!panelAutorizado(request)) return Response.json({ error: "No autorizado." }, { status: 401 });
+  const rechazo = await rechazoMutacionPanel(request);
+  if (rechazo) return rechazo;
   const { tipo, id } = await params;
   const n = idValido(id);
   if (!esLista(tipo) || n === null) return Response.json({ error: "No existe." }, { status: 404 });
@@ -34,7 +36,7 @@ export async function DELETE(request: Request, { params }: Ctx) {
     const quitado = await repoCatalogo().eliminar(tipo, n);
     return quitado ? Response.json({ ok: true }) : Response.json({ error: "Ya no existe." }, { status: 404 });
   } catch (e) {
-    console.error("No se pudo quitar", e);
+    registrarError("No se pudo quitar", e);
     return Response.json({ error: "No pudimos quitarlo. Inténtalo otra vez." }, { status: 500 });
   }
 }
