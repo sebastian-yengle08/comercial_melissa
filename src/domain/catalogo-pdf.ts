@@ -102,7 +102,7 @@ export function planCatalogo(productos: readonly ProductoPdf[]): Plan {
 
 /** La línea chica bajo el nombre: marca o presentación, tallas en las falsas y la unidad de venta. */
 export function detallePdf(p: ProductoPdf): string {
-  const tallas = p.etiquetasEje?.length ? `Tallas ${p.etiquetasEje.join(", ")}` : p.categoria === "falsas" && p.valoresEje.length ? `Tallas ${p.valoresEje.join(", ")}` : "";
+  const tallas = p.etiquetasEje?.length ? `Bases ${p.etiquetasEje.join(", ")}` : p.categoria === "falsas" && p.valoresEje.length ? `Tallas ${p.valoresEje.join(", ")}` : "";
   const unidad = p.fotoUrl ? "" : p.unidadVenta;
   const marca = p.categoria === "tacos" || p.categoria === "plataformas" ? p.detalle : "";
   return [p.agotado ? "Agotado" : "", tallas || marca, unidad].filter(Boolean).join(" · ");

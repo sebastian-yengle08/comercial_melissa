@@ -33,13 +33,13 @@ export function unidadPorDefecto(c: Categoria): UnidadVenta {
 const MAX_MEDIDAS = 6;
 export type Medidas = { valoresEje: number[]; etiquetasEje: string[] };
 
-/** "4, 6" son bases; "27-29, 30-31" son medidas con nombre propio. No se mezclan. */
+/** "4, 6" son bases; "27-29, 30-31" son bases con nombre propio. No se mezclan. */
 export function leerMedidas(x: unknown): Resultado<Medidas> {
   const partes = limpiar(x)
     .replace(/\s*-\s*/g, "-")
     .split(/\s*[,;]\s*|\s+y\s+/)
     .filter(Boolean);
-  const error = "Escribe las bases o tallas separadas por comas, por ejemplo 4, 6, 8 o 27-29, 30-31.";
+  const error = "Escribe las bases separadas por comas, por ejemplo 4, 6, 8 o 27-29, 30-31.";
   if (partes.length < 1 || partes.length > MAX_MEDIDAS || new Set(partes).size !== partes.length) return { ok: false, error };
   if (partes.every((p) => /^[1-9]\d?$/.test(p))) {
     return { ok: true, valor: { valoresEje: partes.map(Number).sort((a, b) => a - b), etiquetasEje: [] } };
