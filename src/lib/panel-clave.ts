@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { claveCorrecta, esTokenValido, tokenPanel, valorCookie } from "./panel-auth";
+import { leerDosPasos } from "./panel-2fa";
+import { claveCorrecta, COOKIE_EQUIPO, esEquipoValido, esTokenValido, tokenEquipo, tokenPanel, valorCookie } from "./panel-auth";
 
 /**
  * Clave del panel elegida por la dueña (tabla `panel_acceso`). Se guarda cifrada con scrypt y una sal
@@ -75,16 +76,22 @@ export async function claveVigenteCorrecta(intento: unknown): Promise<boolean> {
   return guardada ? claveCoincide(intento, guardada.hash) : claveCorrecta(intento);
 }
 
+/** Cambia al cambiar la clave o al activar o desactivar el código: lo firmado antes deja de valer. */
+async function version(): Promise<string> {
+  const [acceso, dos] = await Promise.all([leerAcceso(), leerDosPasos()]);
+  return (acceso?.hash ?? "") + (dos ? `|${dos.activado}` : "");
+}
+
 /** Cookie de sesión firmada con la clave vigente. */
 export async function nuevaSesion(): Promise<string | null> {
-  return tokenPanel(Date.now(), (await leerAcceso())?.hash ?? "");
+  return tokenPanel(Date.now(), await version());
 }
 
 /** ¿La sesión es válida para la clave vigente? Si no se puede consultar la base, no se deja pasar. */
 export async function sesionValida(valor: string | null | undefined): Promise<boolean> {
   if (!valor) return false;
   try {
-    return esTokenValido(valor, Date.now(), (await leerAcceso())?.hash ?? "");
+    return esTokenValido(valor, Date.now(), await version());
   } catch {
     return false;
   }
@@ -92,4 +99,13 @@ export async function sesionValida(valor: string | null | undefined): Promise<bo
 
 export function panelAutorizado(request: Request): Promise<boolean> {
   return sesionValida(valorCookie(request.headers.get("cookie")));
+}
+
+export async function nuevoEquipo(): Promise<string | null> {
+  return tokenEquipo(await version());
+}
+
+export async function equipoReconocido(request: Request): Promise<boolean> {
+  const valor = valorCookie(request.headers.get("cookie"), COOKIE_EQUIPO);
+  return valor ? esEquipoValido(valor, await version()) : false;
 }

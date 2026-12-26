@@ -1,10 +1,11 @@
 import { panelConfigurado, VENTANA_MS } from "@/lib/panel-auth";
-import { claveVigenteCorrecta, nuevaSesion } from "@/lib/panel-clave";
-import { cookieSesion, DURACION_SESION } from "@/lib/panel-cookie";
+import { leerDosPasos, usarCodigo } from "@/lib/panel-2fa";
+import { claveVigenteCorrecta, equipoReconocido, nuevaSesion, nuevoEquipo } from "@/lib/panel-clave";
+import { cookieEquipo, cookieSesion, DURACION_SESION } from "@/lib/panel-cookie";
 import { intentosAgotados, registrarFallo } from "@/lib/panel-fallos";
 import { direccionDe, excedeLimite, leerJson, origenPermitido, registrarError } from "@/lib/seguridad-api";
 
-/** Entrar al panel con la clave. */
+/** Entrar al panel con la clave y, si está activado, el código de 6 dígitos. */
 export async function POST(request: Request) {
   if (!panelConfigurado()) {
     return Response.json({ error: "El panel todavía no está activado." }, { status: 503 });
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
       { status: 429 },
     );
   }
-  const cuerpo = (await leerJson(request, 2_000)) as { clave?: unknown } | null;
+  const cuerpo = (await leerJson(request, 2_000)) as { clave?: unknown; codigo?: unknown; recordar?: unknown } | null;
   let correcta: boolean;
   try {
     correcta = await claveVigenteCorrecta(cuerpo?.clave);
@@ -31,10 +32,24 @@ export async function POST(request: Request) {
     await registrarFallo(quien);
     return Response.json({ error: "La clave no es correcta." }, { status: 401 });
   }
-  return Response.json(
-    { ok: true },
-    { headers: { "Set-Cookie": cookieSesion((await nuevaSesion()) ?? "", DURACION_SESION) } },
-  );
+  const cabeceras = new Headers();
+  try {
+    const dos = await leerDosPasos();
+    if (dos && !(await equipoReconocido(request))) {
+      const codigo = typeof cuerpo?.codigo === "string" ? cuerpo.codigo.trim() : "";
+      if (!codigo) return Response.json({ pideCodigo: true }, { status: 401 });
+      if (!(await usarCodigo(dos, codigo))) {
+        await registrarFallo(quien);
+        return Response.json({ pideCodigo: true, error: "El código no es correcto." }, { status: 401 });
+      }
+      if (cuerpo?.recordar === true) cabeceras.append("Set-Cookie", cookieEquipo((await nuevoEquipo()) ?? ""));
+    }
+    cabeceras.append("Set-Cookie", cookieSesion((await nuevaSesion()) ?? "", DURACION_SESION));
+  } catch (e) {
+    registrarError("No se pudo comprobar el código del panel", e);
+    return Response.json({ error: "No pudimos comprobar el código. Inténtalo en un momento." }, { status: 503 });
+  }
+  return Response.json({ ok: true }, { headers: cabeceras });
 }
 
 /** Salir del panel. */

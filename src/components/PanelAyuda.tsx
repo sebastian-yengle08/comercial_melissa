@@ -91,6 +91,16 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     ],
   },
   {
+    titulo: "Pedir un código en mi teléfono al entrar",
+    pasos: [
+      "Instala Google Authenticator en tu teléfono.",
+      "Entra a Seguridad, escribe tu clave y toca «Activar el código».",
+      "Agrega la cuenta en la app y escribe el código de 6 dígitos que te muestre.",
+      "Anota en un papel los códigos de respaldo.",
+    ],
+    texto: ["Guarda la dirección del panel en los favoritos: ya no hay enlace en la página pública."],
+  },
+  {
     titulo: "Cambiar mi clave de acceso",
     pasos: [
       "Entra a Seguridad.",

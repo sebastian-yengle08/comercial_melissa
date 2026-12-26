@@ -83,12 +83,6 @@ export async function Pie() {
               Privacidad
             </Link>
           </li>
-          <li>
-            {/* entrada del equipo: visible para quien la busca, sin competir con lo que ve el cliente */}
-            <Link href="/panel" className="inline-flex min-h-11 items-center transition-colors hover:text-oro">
-              Acceso del equipo
-            </Link>
-          </li>
         </ul>
       </div>
     </footer>

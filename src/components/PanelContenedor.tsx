@@ -5,6 +5,7 @@ import { useState } from "react";
 import { VENTA_EN_LINEA } from "@/lib/config";
 import { IconoBolsa, IconoCandado, IconoCasa, IconoChat, IconoCuadricula, IconoLocal } from "./Iconos";
 import { PanelClave } from "./PanelClave";
+import { PanelDosPasos } from "./PanelDosPasos";
 import { PanelConsultas } from "./PanelConsultas";
 import { PanelAyuda } from "./PanelAyuda";
 import { PanelInicio } from "./PanelInicio";
@@ -108,7 +109,12 @@ export function PanelContenedor() {
       {vista === "pedidos" && <PanelPedidos />}
       {vista === "consultas" && <PanelConsultas />}
       {vista === "negocio" && <PanelNegocio />}
-      {vista === "seguridad" && <PanelClave />}
+      {vista === "seguridad" && (
+        <div className="flex flex-col gap-6">
+          <PanelClave />
+          <PanelDosPasos />
+        </div>
+      )}
       {vista === "ayuda" && <PanelAyuda />}
       {vista === "productos" && (
         <>

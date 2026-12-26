@@ -69,6 +69,25 @@ export function esTokenValido(valor: string | null | undefined, ahora = Date.now
   return iguales(valor.slice(i + 1), firma(c, exp, version));
 }
 
+/** Equipo reconocido: tras poner el código, ese navegador no lo vuelve a pedir en 30 días (la clave sí). */
+export const COOKIE_EQUIPO = "cm-equipo";
+export const DURACION_EQUIPO = 30 * 24 * 60 * 60;
+
+export function tokenEquipo(version: string, ahora = Date.now()): string | null {
+  const c = clave();
+  if (!c) return null;
+  const exp = String(ahora + DURACION_EQUIPO * 1000);
+  return `${exp}.${firma(c, `equipo.${exp}`, version)}`;
+}
+
+export function esEquipoValido(valor: string | null | undefined, version: string, ahora = Date.now()): boolean {
+  const c = clave();
+  if (!c || !valor) return false;
+  const [exp, sello] = valor.split(".");
+  if (!sello || !/^\d{10,15}$/.test(exp) || Number(exp) <= ahora) return false;
+  return iguales(sello, firma(c, `equipo.${exp}`, version));
+}
+
 /*
  * Freno a los intentos (por proceso): 5 fallos cada 15 minutos por dirección IP, para que
  * alguien que adivina desde afuera no deje fuera a la dueña. Además un tope general más alto
