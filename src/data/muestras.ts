@@ -379,8 +379,8 @@ const FOTOS: Record<string, string> = {
 /** Productos con varias fotos: la primera es la portada, las demás se ven en su página. */
 const FOTOS_VARIAS: Record<string, string[]> = {
   "falsa-falsaplast-sandalera": ["falsasx3", "falsasx5", "falsasx7"],
-  "falsa-plastitak-sandalera": ["falsa-sandalera-x5", "falsa-sandalera-x7"],
-  "falsa-plastitak-cerrada": ["falsa-cerrada-x5", "falsa-cerrada-x7"],
+  "falsa-plastitak-sandalera": ["falsa-sandalera-x5", "falsa-sandalera-x7", "falsa-sandalera-x9"],
+  "falsa-plastitak-cerrada": ["falsa-cerrada-x5", "falsa-cerrada-x3", "falsa-cerrada-x7"],
 };
 
 const CON_FOTO = (lista: Producto[]): Producto[] =>
