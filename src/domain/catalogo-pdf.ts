@@ -105,5 +105,8 @@ export function detallePdf(p: ProductoPdf): string {
   const tallas = p.etiquetasEje?.length ? `Bases ${p.etiquetasEje.join(", ")}` : p.categoria === "falsas" && p.valoresEje.length ? `Tallas ${p.valoresEje.join(", ")}` : "";
   const unidad = p.fotoUrl ? "" : p.unidadVenta;
   const marca = p.categoria === "tacos" || p.categoria === "plataformas" ? p.detalle : "";
-  return [p.agotado ? "Agotado" : "", tallas || marca, unidad].filter(Boolean).join(" · ");
+  // un taco sin las tres bases habituales se avisa, para que no pidan una que no hay
+  const incompleto = p.categoria === "tacos" && !p.etiquetasEje?.length && p.valoresEje.length > 0 && ![4, 6, 8].every((b) => p.valoresEje.includes(b));
+  const bases = incompleto ? `Solo ${p.valoresEje.length === 1 ? "base" : "bases"} ${p.valoresEje.join(" y ")}` : "";
+  return [p.agotado ? "Agotado" : "", bases, tallas || marca, unidad].filter(Boolean).join(" · ");
 }

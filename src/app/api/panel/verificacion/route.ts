@@ -1,3 +1,4 @@
+import { anotar } from "@/lib/panel-actividad";
 import { VENTANA_MS } from "@/lib/panel-auth";
 import { activarDosPasos, desactivarDosPasos, leerDosPasos, usarCodigo } from "@/lib/panel-2fa";
 import { claveVigenteCorrecta, nuevaSesion, panelAutorizado } from "@/lib/panel-clave";
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
       if (!actual) return Response.json({ error: "No está activada." }, { status: 409 });
       if (!(await usarCodigo(actual, c.codigo))) return await fallo("El código no es correcto.");
       await desactivarDosPasos();
+      await anotar(request, "Desactivó el código del teléfono");
       return await conSesion({ ok: true });
     }
     if (actual) return Response.json({ error: "Ya está activada." }, { status: 409 });
@@ -54,7 +56,9 @@ export async function POST(request: Request) {
     if (c?.accion === "confirmar" && secretoValido(c.secreto)) {
       const paso = pasoDelCodigo(c.secreto, String(c.codigo ?? "").replace(/\s/g, ""));
       if (paso === null) return await fallo("El código no es correcto. Revisa que la hora del teléfono esté bien.");
-      return await conSesion({ codigos: await activarDosPasos(c.secreto, paso) });
+      const codigos = await activarDosPasos(c.secreto, paso);
+      await anotar(request, "Activó el código del teléfono");
+      return await conSesion({ codigos });
     }
     return Response.json({ error: "No entendimos el pedido." }, { status: 400 });
   } catch (e) {

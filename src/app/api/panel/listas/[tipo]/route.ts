@@ -1,4 +1,5 @@
 import { esLista } from "@/domain/inventario";
+import { anotar } from "@/lib/panel-actividad";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { panelAutorizado } from "@/lib/panel-clave";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
@@ -27,6 +28,7 @@ export async function POST(request: Request, { params }: Ctx) {
   const cuerpo = (await leerJson(request)) as { nombre?: string } | null;
   try {
     const r = await repoCatalogo().crear(tipo, cuerpo?.nombre as string);
+    if (r.ok) await anotar(request, `Agregó la ${tipo === "marcas" ? "marca" : "gama"} ${r.valor.nombre}`);
     return r.ok ? Response.json({ item: r.valor }, { status: 201 }) : Response.json({ error: r.error }, { status: 422 });
   } catch (e) {
     registrarError("No se pudo crear", e);

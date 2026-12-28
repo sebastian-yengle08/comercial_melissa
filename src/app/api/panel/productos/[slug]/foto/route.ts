@@ -1,4 +1,6 @@
+import { nombreProducto } from "@/data/muestras";
 import { FOTO_MAX_BYTES } from "@/domain/inventario";
+import { anotar } from "@/lib/panel-actividad";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { procesarFoto } from "@/lib/foto";
 import { obtenerProductoAdmin } from "@/lib/productos-repo";
@@ -9,7 +11,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
-  if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });
+  const producto = await obtenerProductoAdmin(slug);
+  if (!producto) return Response.json({ error: "No existe ese producto." }, { status: 404 });
 
   const bytes = await leerBytes(request, FOTO_MAX_BYTES);
   if (!bytes) {
@@ -22,6 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     const repo = repoCatalogo();
     const url = await repo.subirFoto(slug, foto.valor);
     await repo.guardarFoto(slug, url);
+    await anotar(request, `Subió una foto de ${nombreProducto(producto)}`);
     return Response.json({ fotoUrl: url });
   } catch (e) {
     registrarError("No se pudo guardar la foto", e);
@@ -38,6 +42,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ s
   if (!producto) return Response.json({ error: "No existe ese producto." }, { status: 404 });
   try {
     await repoCatalogo().guardarFoto(slug, null);
+    await anotar(request, `Quitó la foto de ${nombreProducto(producto)}`);
     // la foto que queda a la vista: la del catálogo, si el producto tenía
     return Response.json({ fotoUrl: producto.fotoUrl });
   } catch (e) {

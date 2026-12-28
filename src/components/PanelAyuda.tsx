@@ -101,6 +101,11 @@ const TEMAS: readonly { titulo: string; pasos?: string[]; texto: string[] }[] = 
     texto: ["Guarda la dirección del panel en los favoritos: ya no hay enlace en la página pública."],
   },
   {
+    titulo: "Ver quién entró y qué se cambió",
+    pasos: ["Entra a Seguridad.", "Baja hasta «Actividad reciente»."],
+    texto: ["Si aparece algo que no hiciste, cambia tu clave en la misma pantalla."],
+  },
+  {
     titulo: "Cambiar mi clave de acceso",
     pasos: [
       "Entra a Seguridad.",

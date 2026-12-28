@@ -1,4 +1,5 @@
 import { ESTADOS, type Estado } from "@/domain/estados";
+import { anotar } from "@/lib/panel-actividad";
 import { repoPedidos } from "@/lib/pedidos-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
@@ -16,7 +17,10 @@ export async function PATCH(
 
   try {
     const r = await repoPedidos().avanzar(codigo, estado);
-    if (r.ok) return Response.json({ pedido: r.pedido });
+    if (r.ok) {
+      await anotar(request, `Pasó el pedido ${codigo} a ${estado}`);
+      return Response.json({ pedido: r.pedido });
+    }
     return r.motivo === "no-existe"
       ? Response.json({ error: "No encontramos ese pedido." }, { status: 404 })
       : Response.json(

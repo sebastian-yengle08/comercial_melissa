@@ -1,5 +1,7 @@
+import { nombreProducto } from "@/data/muestras";
 import { revalidatePath } from "next/cache";
 import { validarProductoNuevo } from "@/domain/producto-catalogo";
+import { anotar } from "@/lib/panel-actividad";
 import { crearProducto, leerCatalogoAdmin } from "@/lib/productos-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
@@ -20,6 +22,7 @@ export async function POST(request: Request) {
     } catch (e) {
       registrarError("No se pudo refrescar el sitio tras crear un producto", e);
     }
+    await anotar(request, `Creó el producto ${nombreProducto(r.valor)}`);
     return Response.json({ slug: r.valor.slug }, { status: 201 });
   } catch (e) {
     registrarError("No se pudo crear el producto", e);

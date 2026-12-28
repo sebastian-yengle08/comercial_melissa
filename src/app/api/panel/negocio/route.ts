@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { validarNegocio } from "@/domain/negocio";
+import { anotar } from "@/lib/panel-actividad";
 import { guardarNegocio, leerNegocio } from "@/lib/negocio";
 import { panelAutorizado } from "@/lib/panel-clave";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
@@ -20,6 +21,7 @@ export async function PUT(request: Request) {
 
   try {
     await guardarNegocio(r.valor);
+    await anotar(request, "Cambió los datos del negocio");
   } catch (e) {
     registrarError("No se pudieron guardar los datos del negocio", e);
     return Response.json({ error: "No pudimos guardar. Inténtalo otra vez." }, { status: 500 });

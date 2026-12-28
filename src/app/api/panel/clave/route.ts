@@ -1,4 +1,5 @@
 import { validarClaveNueva } from "@/domain/clave";
+import { anotar } from "@/lib/panel-actividad";
 import { VENTANA_MS } from "@/lib/panel-auth";
 import { cookieSesion, DURACION_SESION } from "@/lib/panel-cookie";
 import { claveVigenteCorrecta, guardarClave, leerAcceso, nuevaSesion, panelAutorizado } from "@/lib/panel-clave";
@@ -37,6 +38,7 @@ export async function PUT(request: Request) {
     const v = validarClaveNueva(c?.nueva, c?.actual);
     if (!v.ok) return Response.json({ error: v.error }, { status: 422 });
     await guardarClave(v.valor);
+    await anotar(request, "Cambió la clave del panel");
     return Response.json(
       { ok: true, actualizado: new Date().toISOString() },
       { headers: { "Set-Cookie": cookieSesion((await nuevaSesion()) ?? "", DURACION_SESION) } },

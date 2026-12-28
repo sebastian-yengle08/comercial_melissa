@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { VENTA_EN_LINEA } from "@/lib/config";
 import { IconoBolsa, IconoCandado, IconoCasa, IconoChat, IconoCuadricula, IconoLocal } from "./Iconos";
+import { PanelActividad } from "./PanelActividad";
 import { PanelClave } from "./PanelClave";
 import { PanelDosPasos } from "./PanelDosPasos";
 import { PanelConsultas } from "./PanelConsultas";
@@ -113,6 +114,7 @@ export function PanelContenedor() {
         <div className="flex flex-col gap-6">
           <PanelClave />
           <PanelDosPasos />
+          <PanelActividad />
         </div>
       )}
       {vista === "ayuda" && <PanelAyuda />}

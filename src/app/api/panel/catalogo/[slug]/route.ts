@@ -1,5 +1,7 @@
+import { nombreProducto } from "@/data/muestras";
 import { revalidatePath } from "next/cache";
 import { validarEdicionProducto } from "@/domain/producto-catalogo";
+import { anotar } from "@/lib/panel-actividad";
 import { editarProducto, obtenerProductoAdmin } from "@/lib/productos-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
@@ -22,6 +24,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ slug
     } catch (e) {
       registrarError("No se pudo refrescar el sitio tras editar un producto", e);
     }
+    const hecho =
+      actual.activo !== r.valor.activo ? (r.valor.activo ? "Volvió a mostrar" : "Ocultó del sitio") : "Editó";
+    await anotar(request, `${hecho} ${nombreProducto(actual)}`);
     return Response.json({ ok: true });
   } catch (e) {
     registrarError("No se pudo editar el producto", e);

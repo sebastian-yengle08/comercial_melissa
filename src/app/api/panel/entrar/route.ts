@@ -1,3 +1,4 @@
+import { anotar } from "@/lib/panel-actividad";
 import { panelConfigurado, VENTANA_MS } from "@/lib/panel-auth";
 import { leerDosPasos, usarCodigo } from "@/lib/panel-2fa";
 import { claveVigenteCorrecta, equipoReconocido, nuevaSesion, nuevoEquipo } from "@/lib/panel-clave";
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "La clave no es correcta." }, { status: 401 });
   }
   const cabeceras = new Headers();
+  let como = "Entró al panel";
   try {
     const dos = await leerDosPasos();
     if (dos && !(await equipoReconocido(request))) {
@@ -40,8 +42,11 @@ export async function POST(request: Request) {
       if (!codigo) return Response.json({ pideCodigo: true }, { status: 401 });
       if (!(await usarCodigo(dos, codigo))) {
         await registrarFallo(quien);
+        // la clave era la correcta: conviene que ella lo vea
+        await anotar(request, "Intento con la clave correcta y el código equivocado");
         return Response.json({ pideCodigo: true, error: "El código no es correcto." }, { status: 401 });
       }
+      como = "Entró al panel con el código";
       if (cuerpo?.recordar === true) cabeceras.append("Set-Cookie", cookieEquipo((await nuevoEquipo()) ?? ""));
     }
     cabeceras.append("Set-Cookie", cookieSesion((await nuevaSesion()) ?? "", DURACION_SESION));
@@ -49,6 +54,7 @@ export async function POST(request: Request) {
     registrarError("No se pudo comprobar el código del panel", e);
     return Response.json({ error: "No pudimos comprobar el código. Inténtalo en un momento." }, { status: 503 });
   }
+  await anotar(request, como);
   return Response.json({ ok: true }, { headers: cabeceras });
 }
 

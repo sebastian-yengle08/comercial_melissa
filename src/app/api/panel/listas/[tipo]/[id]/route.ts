@@ -1,4 +1,5 @@
 import { esLista } from "@/domain/inventario";
+import { anotar } from "@/lib/panel-actividad";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
 
@@ -18,6 +19,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
   const cuerpo = (await leerJson(request)) as { nombre?: string } | null;
   try {
     const r = await repoCatalogo().renombrar(tipo, n, cuerpo?.nombre as string);
+    if (r.ok) await anotar(request, `Renombró una ${tipo === "marcas" ? "marca" : "gama"} a ${r.valor.nombre}`);
     return r.ok ? Response.json({ item: r.valor }) : Response.json({ error: r.error }, { status: 422 });
   } catch (e) {
     registrarError("No se pudo renombrar", e);
@@ -34,6 +36,7 @@ export async function DELETE(request: Request, { params }: Ctx) {
   if (!esLista(tipo) || n === null) return Response.json({ error: "No existe." }, { status: 404 });
   try {
     const quitado = await repoCatalogo().eliminar(tipo, n);
+    if (quitado) await anotar(request, `Quitó una ${tipo === "marcas" ? "marca" : "gama"}`);
     return quitado ? Response.json({ ok: true }) : Response.json({ error: "Ya no existe." }, { status: 404 });
   } catch (e) {
     registrarError("No se pudo quitar", e);

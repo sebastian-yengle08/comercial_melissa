@@ -1,4 +1,6 @@
+import { nombreProducto } from "@/data/muestras";
 import { validarIdOpcional, validarStock } from "@/domain/inventario";
+import { anotar } from "@/lib/panel-actividad";
 import { repoCatalogo } from "@/lib/catalogo-repo";
 import { obtenerProductoAdmin } from "@/lib/productos-repo";
 import { leerJson, rechazoMutacionPanel, registrarError } from "@/lib/seguridad-api";
@@ -8,7 +10,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
   const rechazo = await rechazoMutacionPanel(request);
   if (rechazo) return rechazo;
   const { slug } = await params;
-  if (!(await obtenerProductoAdmin(slug))) return Response.json({ error: "No existe ese producto." }, { status: 404 });
+  const producto = await obtenerProductoAdmin(slug);
+  if (!producto) return Response.json({ error: "No existe ese producto." }, { status: 404 });
 
   const c = (await leerJson(request)) as { marcaId?: unknown; gamaId?: unknown; stock?: unknown } | null;
   const marca = validarIdOpcional(c?.marcaId);
@@ -24,6 +27,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
       gamaId: gama.valor,
       stock: stock.valor,
     });
+    if (r.ok) await anotar(request, `Cambió marca, gama o stock de ${nombreProducto(producto)}`);
     return r.ok ? Response.json({ ajuste: r.valor }) : Response.json({ error: r.error }, { status: 422 });
   } catch (e) {
     registrarError("No se pudo guardar el producto", e);
