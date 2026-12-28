@@ -32,7 +32,9 @@ export function SelectorHuella({ producto }: { producto: Producto }) {
 
   const sinMarcas = !cargando && marcas.length === 0;
   // sin marcas cargadas la única opción real es "Sin preferencia de marca"
-  const marca = sinMarcas ? SIN_PREFERENCIA_MARCA : elegida;
+  // si la dueña quita la marca mientras se elige, hay que escoger otra
+  const vigente = elegida === SIN_PREFERENCIA_MARCA || marcas.includes(elegida) ? elegida : "";
+  const marca = sinMarcas ? SIN_PREFERENCIA_MARCA : vigente;
   const falta = !marca;
 
   function agregar() {

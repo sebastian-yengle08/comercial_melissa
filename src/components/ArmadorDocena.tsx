@@ -8,6 +8,7 @@ import {
   PARES_POR_DOCENA,
   TAPILLAS,
   agregarPar,
+  ajustarComposicion,
   esDocenaCompleta,
   faltan,
   mismaComposicion,
@@ -51,6 +52,19 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   const tono = (v: number) => (!propias && COLOR_BASE[v]) || Object.values(COLOR_BASE)[producto.valoresEje.indexOf(v) % 3];
 
   const [c, setC] = useState<Composicion>({});
+  // las bases pueden cambiar desde el panel con la página abierta: se ajusta lo ya marcado y se avisa
+  const [vistas, setVistas] = useState({ valores: producto.valoresEje, etiquetas });
+  const [cambioDeMedidas, setCambioDeMedidas] = useState(false);
+  if (
+    producto.valoresEje.join() !== vistas.valores.join() ||
+    (etiquetas ?? []).join() !== (vistas.etiquetas ?? []).join()
+  ) {
+    const ahora = { valores: producto.valoresEje, etiquetas };
+    const ajustada = ajustarComposicion(c, eje, vistas, ahora);
+    setVistas(ahora);
+    setC(ajustada);
+    if (totalPares(ajustada) < totalPares(c)) setCambioDeMedidas(true);
+  }
   // la foto que subió la dueña pasa a ser la portada; las extras del catálogo siguen detrás
   const portada = fotoPanel ?? producto.fotoUrl;
   const fotos = portada ? [portada, ...producto.fotosExtra.filter((f) => f !== portada)] : [];
@@ -94,6 +108,7 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
   /** Tocar la docena después de agregarla: el aviso ya no describe lo que se ve. */
   function cambiar(f: (x: Composicion) => Composicion) {
     setC(f);
+    setCambioDeMedidas(false);
     setAgregada(false);
     setEnviando(false);
   }
@@ -424,6 +439,11 @@ export function ArmadorDocena({ producto }: { producto: Producto }) {
               : "border-transparent bg-[linear-gradient(120deg,#1f4a40,#2a1a11)] text-claro"
           }`}
         >
+          {cambioDeMedidas && (
+            <p role="alert" className="mb-2 rounded-xl bg-tarjeta px-3 py-2 text-[14px] font-semibold leading-snug text-vino">
+              Cambiaron las {esTaco ? "bases" : "tallas"} disponibles y quitamos los pares que ya no hay. Revisa tu docena.
+            </p>
+          )}
           <div className="mb-2 flex items-center justify-between gap-3 compacta:sr-only">
             <p className={`flex-1 text-[14px] leading-snug ${completa ? "text-vino-oscuro/80" : "text-claro/80"}`}>
               {total > 0

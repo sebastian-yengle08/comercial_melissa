@@ -1,31 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { datoVivo } from "./dato-vivo";
 
 export type EstadoMarcas = { cargando: boolean; marcas: string[] };
 
-/** Una sola consulta por carga de página. Si falla, se asume que no hay marcas. */
-let promesa: Promise<string[]> | null = null;
+export const listaMarcas = datoVivo<string[]>("/api/marcas", (cuerpo) => {
+  const lista = (cuerpo as { marcas?: unknown }).marcas;
+  return Array.isArray(lista) ? lista.filter((m): m is string => typeof m === "string") : null;
+});
 
-function consultar(): Promise<string[]> {
-  promesa ??= fetch("/api/marcas")
-    .then((r) => (r.ok ? (r.json() as Promise<{ marcas?: unknown }>) : { marcas: [] }))
-    .then((d) => (Array.isArray(d.marcas) ? d.marcas.filter((m): m is string => typeof m === "string") : []))
-    .catch(() => []);
-  return promesa;
-}
+const NINGUNA: string[] = [];
 
 /** Nombres de las marcas que la dueña cargó en el panel (sin stock ni ids). */
 export function useMarcas(): EstadoMarcas {
-  const [estado, setEstado] = useState<EstadoMarcas>({ cargando: true, marcas: [] });
+  const marcas = useSyncExternalStore(listaMarcas.suscribir, listaMarcas.actual, () => null);
+  const [respondio, setRespondio] = useState(false);
   useEffect(() => {
     let vivo = true;
     // la lista puede cambiar en el panel: se vuelve a pedir cada vez que se abre la página
-    promesa = null;
-    consultar().then((marcas) => {
-      if (vivo) setEstado({ cargando: false, marcas });
+    void listaMarcas.refrescar().then(() => {
+      if (vivo) setRespondio(true);
     });
     return () => {
       vivo = false;
     };
   }, []);
-  return estado;
+  // si la consulta falla se asume que no hay marcas: la compra no se bloquea
+  return { cargando: !respondio && marcas === null, marcas: marcas ?? NINGUNA };
 }

@@ -33,6 +33,27 @@ export function nombreValor(eje: "base" | "talla", valor: number, etiquetas?: re
   return `${eje} ${propia ?? valor}`;
 }
 
+/**
+ * La dueña puede activar o quitar bases mientras el cliente arma su docena. Conserva los pares
+ * cuya base o talla sigue existiendo (se comparan por nombre) y descarta los demás.
+ */
+export function ajustarComposicion(
+  c: Composicion,
+  eje: "base" | "talla",
+  antes: { valores: readonly number[]; etiquetas?: readonly string[] },
+  ahora: { valores: readonly number[]; etiquetas?: readonly string[] },
+): Composicion {
+  const salida: Record<number, number> = {};
+  for (const valor of antes.valores) {
+    const n = paresDe(c, valor);
+    if (!n) continue;
+    const nombre = nombreValor(eje, valor, antes.etiquetas);
+    const nuevo = ahora.valores.find((v) => nombreValor(eje, v, ahora.etiquetas) === nombre);
+    if (nuevo !== undefined) salida[nuevo] = n;
+  }
+  return salida;
+}
+
 export type DocenaArmada = {
   id: string;
   etiqueta: string;

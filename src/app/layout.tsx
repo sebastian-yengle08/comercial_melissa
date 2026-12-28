@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import "./globals.css";
+import { ActualizacionAutomatica } from "@/components/ActualizacionAutomatica";
 import { NegocioProvider } from "@/components/NegocioContext";
 import { RastreoWhatsApp } from "@/components/RastreoWhatsApp";
 import { leerNegocio } from "@/lib/negocio";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <NegocioProvider datos={negocio}>{children}</NegocioProvider>
         <RastreoWhatsApp />
+        <ActualizacionAutomatica />
       </body>
     </html>
   );
