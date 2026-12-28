@@ -22,6 +22,9 @@ export const YAPE_NUMERO = (process.env.NEXT_PUBLIC_YAPE ?? "").replace(/\D/g, "
 /** Datos de la cuenta para transferencias, tal como Erika los escriba. Vacío hasta entonces. */
 export const CUENTA_TRANSFERENCIA = (process.env.NEXT_PUBLIC_CUENTA ?? "").trim();
 
+/** Dirección pública del sitio, para el mapa del sitio y la vista previa al compartir. Cambiar al tener dominio propio. */
+export const URL_SITIO = (process.env.NEXT_PUBLIC_URL_SITIO || "https://consorcio-majoer.vercel.app").replace(/\/+$/, "");
+
 export const NEGOCIO = {
   nombre: "Consorcio Majoer",
   zona: "Sánchez Carrión, El Porvenir, Trujillo",

@@ -196,7 +196,7 @@ export function CatalogoCliente({
             ))}
           </div>
           {/* Barra de resultados */}
-          <div className="flex items-baseline justify-between gap-3 border-b border-linea pb-3 lg:pt-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-2.5 border-b border-linea pb-3 lg:pt-1">
             <h2 className="font-display text-[26px] leading-none">{nombreCategoria}</h2>
             <div className="flex items-baseline gap-3">
               {unidades.length > 1 && (

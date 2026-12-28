@@ -4,6 +4,7 @@ import "./globals.css";
 import { ActualizacionAutomatica } from "@/components/ActualizacionAutomatica";
 import { NegocioProvider } from "@/components/NegocioContext";
 import { RastreoWhatsApp } from "@/components/RastreoWhatsApp";
+import { URL_SITIO } from "@/lib/config";
 import { leerNegocio } from "@/lib/negocio";
 
 // "Taller de calzado": Fraunces (serifa blanda, como sello sobre cuero) + Instrument Sans.
@@ -24,6 +25,8 @@ const albert = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(URL_SITIO),
+  openGraph: { type: "website", locale: "es_PE", siteName: "Consorcio Majoer" },
   title: "Consorcio Majoer · Insumos para calzado por docena",
   description:
     "Tacos, falsas, plataformas, microporoso, cartones y pegamento para calzado. Arma tu docena y recógela en tienda, en El Porvenir, Trujillo, o pídela por delivery.",
