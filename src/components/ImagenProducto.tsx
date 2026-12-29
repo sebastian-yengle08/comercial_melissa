@@ -36,14 +36,14 @@ export function ImagenProducto({
 }) {
   if (src) {
     return (
-      <div className={`relative overflow-hidden bg-ilustracion ${className}`}>
+      <div className={`cat-${categoria} relative overflow-hidden bg-[var(--cat-fondo)] ${className}`}>
         <Image
           src={src}
           alt={decorativa ? "" : alt}
           fill
           priority={prioridad}
           sizes={sizes}
-          className="object-cover"
+          className="object-contain mix-blend-multiply"
         />
       </div>
     );
@@ -53,14 +53,17 @@ export function ImagenProducto({
       {...(decorativa
         ? { "aria-hidden": true }
         : { role: "img", "aria-label": `Foto pendiente de ${alt}` })}
-      className={`flex flex-col items-center justify-center gap-2 bg-ilustracion ${className}`}
+      className={`cat-${categoria} flex flex-col items-center justify-center gap-2 bg-[radial-gradient(ellipse_70%_80%_at_75%_20%,rgb(184_101_31/0.45),transparent_70%),linear-gradient(145deg,#2a1a11,#1f4a40)] ${className}`}
     >
       {neutro ? (
-        <IconoFoto size={glifo} className="text-suave/60" />
+        <IconoFoto size={glifo} className="text-claro/50" />
       ) : (
-        <GlifoProducto categoria={categoria} ancho={glifo} />
+        // silueta clara del producto sobre el degradado: se ve como diseño, no como error de carga
+        <span className="opacity-35 [filter:brightness(0)_invert(1)]">
+          <GlifoProducto categoria={categoria} ancho={glifo} />
+        </span>
       )}
-      {etiqueta ? <span className="text-xs text-suave">{etiqueta}</span> : null}
+      {etiqueta ? <span className="text-xs text-claro/80">{etiqueta}</span> : null}
     </div>
   );
 }

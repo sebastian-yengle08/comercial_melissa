@@ -10,7 +10,6 @@ export function EnlaceNav({
 }: {
   href: string;
   children: React.ReactNode;
-  coincide?: string;
 }) {
   const ruta = usePathname();
   const destino = href.split(/[?#]/)[0] || "/";

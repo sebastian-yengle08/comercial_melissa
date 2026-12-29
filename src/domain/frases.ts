@@ -1,4 +1,4 @@
-import { totalPares, type Composicion } from "./docena";
+import { nombreValor, totalPares, type Composicion } from "./docena";
 
 export type Eje = "base" | "talla";
 
@@ -26,23 +26,24 @@ function entradas(c: Composicion): Array<[number, number]> {
 export function fraseComposicion(
   c: Composicion,
   eje: Eje,
-  opciones: { conTotal?: boolean } = {},
+  opciones: { conTotal?: boolean; etiquetas?: readonly string[] } = {},
 ): string {
+  const de = (valor: number) => `de ${nombreValor(eje, valor, opciones.etiquetas)}`;
   const lista = entradas(c);
   if (lista.length === 0) return "Todavía sin pares";
 
   if (lista.length === 1) {
     const [valor, n] = lista[0];
-    return `${pares(n)} de ${eje} ${valor}`;
+    return `${pares(n)} ${de(valor)}`;
   }
 
   if (opciones.conTotal) {
-    const partes = lista.map(([valor, n]) => `${n} de ${eje} ${valor}`);
+    const partes = lista.map(([valor, n]) => `${n} ${de(valor)}`);
     return `${pares(totalPares(c))}: ${unir(partes)}`;
   }
 
   const partes = lista.map(([valor, n], i) =>
-    i === 0 ? `${pares(n)} de ${eje} ${valor}` : `${n} de ${eje} ${valor}`,
+    i === 0 ? `${pares(n)} ${de(valor)}` : `${n} ${de(valor)}`,
   );
   return unir(partes);
 }

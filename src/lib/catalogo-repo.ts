@@ -5,6 +5,7 @@ import {
   hayRepetido,
   validarNombre,
   type Ajuste,
+  type AjusteBasico,
   type CantidadPedida,
   type Item,
   type Lista,
@@ -26,7 +27,14 @@ export interface RepoCatalogo {
   renombrar(lista: Lista, id: number, nombre: string): Promise<Resultado<Item>>;
   eliminar(lista: Lista, id: number): Promise<boolean>;
   ajustes(): Promise<Record<string, Ajuste>>;
-  guardarAjuste(slug: string, a: Ajuste): Promise<Resultado<Ajuste>>;
+  /** Guarda marca, gama y stock; la foto y el agotado a mano no se tocan. */
+  guardarAjuste(slug: string, a: AjusteBasico): Promise<Resultado<Ajuste>>;
+  /** Guarda la imagen (ya convertida a WebP) y devuelve su dirección pública. */
+  subirFoto(slug: string, webp: Uint8Array): Promise<string>;
+  /** Pone o quita (null) la foto propia del producto. */
+  guardarFoto(slug: string, fotoUrl: string | null): Promise<void>;
+  /** Marca o desmarca el producto como agotado a mano. */
+  marcarAgotado(slug: string, agotado: boolean): Promise<void>;
   /** Descuenta todo o nada: si algún producto no alcanza, no se descuenta ninguno. */
   descontar(items: readonly CantidadPedida[]): Promise<ResultadoDescuento>;
   devolver(items: readonly CantidadPedida[]): Promise<void>;
@@ -85,12 +93,25 @@ export function repoCatalogoMemoria(e: Estado = { marcas: [], gamas: [], ajustes
     async guardarAjuste(slug, a) {
       if (a.marcaId !== null && !e.marcas.some((m) => m.id === a.marcaId)) return { ok: false, error: NO_EXISTE };
       if (a.gamaId !== null && !e.gamas.some((g) => g.id === a.gamaId)) return { ok: false, error: NO_EXISTE };
-      e.ajustes.set(slug, a);
-      return { ok: true, valor: a };
+      const nuevo = { ...ajusteDe(slug), ...a };
+      e.ajustes.set(slug, nuevo);
+      return { ok: true, valor: nuevo };
+    },
+    async subirFoto(_slug, webp) {
+      // sin base de datos (solo desarrollo): la foto vive en la propia dirección
+      return `data:image/webp;base64,${Buffer.from(webp).toString("base64")}`;
+    },
+    async guardarFoto(slug, fotoUrl) {
+      e.ajustes.set(slug, { ...ajusteDe(slug), fotoUrl });
+    },
+    async marcarAgotado(slug, agotado) {
+      e.ajustes.set(slug, { ...ajusteDe(slug), agotado });
     },
     async descontar(items) {
       for (const it of items) {
-        const s = ajusteDe(it.slug).stock;
+        const a = ajusteDe(it.slug);
+        if (a.agotado) return { ok: false, slug: it.slug, disponible: 0 };
+        const s = a.stock;
         if (s !== null && s < it.cantidad) return { ok: false, slug: it.slug, disponible: s };
       }
       for (const it of items) {
@@ -110,7 +131,22 @@ export function repoCatalogoMemoria(e: Estado = { marcas: [], gamas: [], ajustes
 
 /* ---------- supabase ---------- */
 
-type FilaAjuste = { slug: string; marca_id: number | null; gama_id: number | null; stock: number | null };
+type FilaAjuste = {
+  slug: string;
+  marca_id: number | null;
+  gama_id: number | null;
+  stock: number | null;
+  foto_url: string | null;
+  agotado: boolean;
+};
+
+const deFila = (f: FilaAjuste): Ajuste => ({
+  marcaId: f.marca_id,
+  gamaId: f.gama_id,
+  stock: f.stock,
+  fotoUrl: f.foto_url,
+  agotado: f.agotado,
+});
 
 function repoCatalogoSupabase(url: string, clave: string): RepoCatalogo {
   const db = createClient(url, clave, { auth: { persistSession: false } });
@@ -151,15 +187,16 @@ function repoCatalogoSupabase(url: string, clave: string): RepoCatalogo {
     async ajustes() {
       const { data, error } = await db.from("producto_ajustes").select();
       if (error) throw falla(error.message);
-      return Object.fromEntries(
-        (data as FilaAjuste[]).map((f) => [f.slug, { marcaId: f.marca_id, gamaId: f.gama_id, stock: f.stock }]),
-      );
+      return Object.fromEntries((data as FilaAjuste[]).map((f) => [f.slug, deFila(f)]));
     },
     async guardarAjuste(slug, a) {
       const { data: antes } = await db.from("producto_ajustes").select("stock").eq("slug", slug).maybeSingle();
-      const { error } = await db
+      // el upsert solo actualiza las columnas que se le pasan: foto y agotado quedan como estaban
+      const { data, error } = await db
         .from("producto_ajustes")
-        .upsert({ slug, marca_id: a.marcaId, gama_id: a.gamaId, stock: a.stock });
+        .upsert({ slug, marca_id: a.marcaId, gama_id: a.gamaId, stock: a.stock })
+        .select()
+        .single();
       if (error) {
         if (error.code === "23503") return { ok: false, error: NO_EXISTE };
         throw falla(error.message);
@@ -168,7 +205,24 @@ function repoCatalogoSupabase(url: string, clave: string): RepoCatalogo {
       if (a.stock !== null && delta !== 0) {
         await db.from("stock_movimientos").insert({ slug, delta, motivo: "ajuste" });
       }
-      return { ok: true, valor: a };
+      return { ok: true, valor: deFila(data as FilaAjuste) };
+    },
+    async subirFoto(slug, webp) {
+      // nombre nuevo en cada subida: el navegador nunca ve una foto vieja en caché
+      const ruta = `${slug}/${Date.now()}.webp`;
+      const { error } = await db.storage
+        .from("fotos")
+        .upload(ruta, webp, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      if (error) throw falla(error.message);
+      return db.storage.from("fotos").getPublicUrl(ruta).data.publicUrl;
+    },
+    async guardarFoto(slug, fotoUrl) {
+      const { error } = await db.from("producto_ajustes").upsert({ slug, foto_url: fotoUrl });
+      if (error) throw falla(error.message);
+    },
+    async marcarAgotado(slug, agotado) {
+      const { error } = await db.from("producto_ajustes").upsert({ slug, agotado });
+      if (error) throw falla(error.message);
     },
     async descontar(items) {
       const hechos: CantidadPedida[] = [];

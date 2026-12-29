@@ -21,6 +21,9 @@ export function totalPedido(subtotales: Array<Centimos | null>): Centimos | null
 }
 
 /** "S/ 1,500.00". Sin precio real todavía: "[S/ precio]". Independiente del idioma del equipo. */
+/** Lo que ve el cliente mientras un precio no existe: un solo texto en todo el sistema. */
+export const PRECIO_PENDIENTE = "Por confirmar";
+
 export function formatearSoles(c: Centimos | null, marcador = "[S/ precio]"): string {
   if (c === null || !Number.isSafeInteger(c) || c < 0) return marcador;
   const enteros = Math.floor(c / 100);

@@ -5,14 +5,40 @@ export const LISTAS: readonly Lista[] = ["marcas", "gamas"];
 
 export type Item = { id: number; nombre: string };
 
-export type Ajuste = {
+/** Lo que el formulario de "Marca, gama y stock" guarda. */
+export type AjusteBasico = {
   marcaId: number | null;
   gamaId: number | null;
   /** null = no se controla el stock (es opcional) */
   stock: number | null;
 };
 
-export const AJUSTE_VACIO: Ajuste = { marcaId: null, gamaId: null, stock: null };
+/** Todo lo que la dueña puede cambiar de un producto sin tocar el código. */
+export type Ajuste = AjusteBasico & {
+  /** foto subida desde el panel; null = se usa la foto del catálogo, si la hay */
+  fotoUrl: string | null;
+  /** agotado a mano, aunque el stock no se controle */
+  agotado: boolean;
+};
+
+export const AJUSTE_VACIO: Ajuste = { marcaId: null, gamaId: null, stock: null, fotoUrl: null, agotado: false };
+
+/** Un producto figura agotado si la dueña lo marcó o si su stock controlado llegó a cero. */
+export function estaAgotado(a: Pick<Ajuste, "agotado" | "stock"> | undefined): boolean {
+  return !!a && (a.agotado || a.stock === 0);
+}
+
+/** El interruptor "agotado": solo acepta true o false. */
+export function validarAgotado(x: unknown): Resultado<boolean> {
+  return typeof x === "boolean" ? { ok: true, valor: x } : { ok: false, error: "Elección no válida." };
+}
+
+/** Fotos que se aceptan al subir (el servidor las revisa por su contenido, no por el nombre). */
+export const FORMATOS_FOTO = ["jpeg", "png", "webp", "avif"] as const;
+/** Vercel rechaza cuerpos de más de 4,5 MB: el panel reduce la foto en el celular antes de enviarla. */
+export const FOTO_MAX_BYTES = 4 * 1024 * 1024;
+/** Lado mayor al guardar: suficiente para la ficha y la lupa, sin pesar de más. */
+export const FOTO_LADO_MAX = 1400;
 
 export const STOCK_MAXIMO = 100_000;
 
@@ -71,4 +97,9 @@ export function totalesPorProducto(lineas: readonly CantidadPedida[]): CantidadP
   const m = new Map<string, number>();
   for (const l of lineas) m.set(l.slug, (m.get(l.slug) ?? 0) + l.cantidad);
   return [...m].map(([slug, cantidad]) => ({ slug, cantidad }));
+}
+
+/** Lo único de las marcas que ve el público: sus nombres, ordenados. Sin ids ni cantidades. */
+export function nombresDeMarcas(marcas: readonly Item[]): string[] {
+  return marcas.map((m) => m.nombre).sort((a, b) => a.localeCompare(b, "es"));
 }
