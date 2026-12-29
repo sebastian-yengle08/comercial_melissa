@@ -301,28 +301,33 @@ export default async function Inicio() {
               Sin carrito ni registro: armas tu docena y el pedido llega a nuestro WhatsApp ya escrito.
             </p>
 
-            {/* Los tres pasos van sobre una cinta de medir continua */}
+            {/* Los tres pasos van sobre una cinta de medir continua. Textos y cuadros son dos filas compartidas
+                (subgrid): los tres cuadros empiezan a la misma altura aunque un texto ocupe más líneas. */}
             <ol role="list" className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
               {PASOS.map((p, i) => (
-                <li key={p.titulo}>
-                  <div
-                    className={`cinta-medir flex items-start px-4 pt-2 rounded-xl md:rounded-none ${
-                      i === 0 ? "md:rounded-l-xl" : ""
-                    } ${i === PASOS.length - 1 ? "md:rounded-r-xl" : ""}`}
-                  >
-                    <span aria-hidden="true" className="font-display text-[34px] font-semibold leading-none">
-                      {i + 1}
-                    </span>
+                <li key={p.titulo} className="md:row-span-2 md:grid md:grid-cols-1 md:grid-rows-subgrid">
+                  <div>
+                    <div
+                      className={`cinta-medir flex items-start px-4 pt-2 rounded-xl md:rounded-none ${
+                        i === 0 ? "md:rounded-l-xl" : ""
+                      } ${i === PASOS.length - 1 ? "md:rounded-r-xl" : ""}`}
+                    >
+                      <span aria-hidden="true" className="font-display text-[34px] font-semibold leading-none">
+                        {i + 1}
+                      </span>
+                    </div>
+                    <div className="pt-6 md:pr-8">
+                      <p className="font-display text-[26px] font-semibold leading-tight">
+                        <span className="sr-only">{i + 1}. </span>
+                        {p.titulo}
+                      </p>
+                      <p className="mt-2 max-w-[360px] text-[16px] leading-[1.55] text-claro/80">{p.texto}</p>
+                    </div>
                   </div>
-                  <div className="pt-6 md:pr-8">
-                    <p className="font-display text-[26px] font-semibold leading-tight">
-                      <span className="sr-only">{i + 1}. </span>
-                      {p.titulo}
-                    </p>
-                    <p className="mt-2 max-w-[360px] text-[16px] leading-[1.55] text-claro/80">{p.texto}</p>
 
+                  <div className="pt-5 md:pr-8">
                     {i === 0 ? (
-                      <div className="mt-5 grid h-[130px] max-w-[420px] grid-cols-3 gap-3 md:h-auto md:min-h-[200px]">
+                      <div className="grid h-[130px] max-w-[420px] grid-cols-3 gap-3 md:h-[200px] xl:h-full">
                         {FOTOS_PASO.map((f) => (
                           <div key={f.cat} className="marco-grad rounded-2xl">
                             <div className="h-full overflow-hidden rounded-[14.5px] bg-tarjeta">
@@ -346,7 +351,7 @@ export default async function Inicio() {
                       <a
                         href={waEjemplo ?? "#"}
                         aria-label="Abrir WhatsApp con este pedido de ejemplo: una docena de Taco 544"
-                        className="marco-grad group mt-5 block min-h-[200px] max-w-[420px] rounded-[22px] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                        className="marco-grad group block min-h-[200px] max-w-[420px] rounded-[22px] transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                       >
                         <div
                           aria-hidden="true"
@@ -378,8 +383,8 @@ export default async function Inicio() {
                     ) : null}
 
                     {i === 2 ? (
-                      <div className="marco-grad mt-5 max-w-[420px] rounded-[22px]">
-                        <div className="flex min-h-[197px] flex-col overflow-hidden rounded-[20.5px] bg-[#16100b]">
+                      <div className="marco-grad max-w-[420px] rounded-[22px] md:h-full">
+                        <div className="flex min-h-[197px] md:h-full flex-col overflow-hidden rounded-[20.5px] bg-[#16100b]">
                           <MapaTienda direccion={direccion} />
                           <a
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`}
