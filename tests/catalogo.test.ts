@@ -42,7 +42,7 @@ describe("catálogo", () => {
 
   it("no inventa precios; toda foto apunta a un archivo que existe", () => {
     const fotos = PRODUCTOS.filter((p) => p.fotoUrl);
-    expect(fotos.length).toBe(45);
+    expect(fotos.length).toBe(46);
     for (const p of PRODUCTOS) {
       expect(p.precioCentimos, p.slug).toBeNull();
       if (p.fotoUrl) expect(existsSync(join(process.cwd(), "public", p.fotoUrl)), p.slug).toBe(true);

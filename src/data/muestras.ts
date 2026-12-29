@@ -340,6 +340,7 @@ const FOTOS: Record<string, string> = {
   "taco-548": "taco548",
   "taco-550-pl-12": "taco550-pl12",
   "taco-551-princesa": "taco551",
+  "taco-552": "tacokukax5",
   "taco-770": "taco770",
   "taco-776-pl-12": "taco776-pl12",
   "taco-777-pl-12": "taco777pl12",

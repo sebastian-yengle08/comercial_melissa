@@ -25,6 +25,7 @@ Esta guía deja la tienda en línea. Los pasos de cuentas y claves los haces tú
    11. `supabase/migrations/0011_medidas_taco.sql` (medidas propias por taco; ejecutar antes de publicar el sitio).
    12. `supabase/migrations/0012_panel_2fa.sql` (código de 6 dígitos para entrar al panel). Al panel se entra escribiendo `/panel`: no hay enlace público.
    13. `supabase/migrations/0013_panel_actividad.sql` (guarda 90 días de entradas y cambios del panel, sin direcciones IP, para la actividad reciente de la sección Seguridad).
+   14. `supabase/migrations/0014_foto_taco_552.sql` (foto del taco 552, el Kuka x5).
 3. En **Project Settings → API** copia:
    - **Project URL** → será `SUPABASE_URL`
    - **service_role key** → será `SUPABASE_SERVICE_ROLE_KEY`
