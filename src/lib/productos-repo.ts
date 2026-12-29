@@ -4,6 +4,7 @@ import { cache } from "react";
 import { PRODUCTOS, type Categoria, type Producto, type UnidadVenta } from "@/data/muestras";
 import type { Eje } from "@/domain/frases";
 import type { EdicionProducto } from "@/domain/producto-catalogo";
+import { repoCatalogo } from "./catalogo-repo";
 import { registrarError } from "./seguridad-api";
 
 /**
@@ -82,9 +83,24 @@ export const leerCatalogoAdmin = cache(async (): Promise<readonly ProductoAdmin[
   }
 });
 
-/** Lo que ve el público: solo los productos que se muestran. */
+/** Fotos subidas desde el panel, por producto. Si no se pueden leer, el sitio sigue con las del catálogo. */
+async function fotosDelPanel(): Promise<Map<string, string>> {
+  try {
+    const ajustes = Object.entries(await repoCatalogo().ajustes());
+    return new Map(ajustes.flatMap(([slug, a]) => (a.fotoUrl ? [[slug, a.fotoUrl] as const] : [])));
+  } catch (e) {
+    registrarError("No se pudieron leer las fotos subidas desde el panel", e);
+    return new Map();
+  }
+}
+
+/**
+ * Lo que ve el público: solo los productos que se muestran, con la foto que subió la dueña si la hay.
+ * El panel usa `leerCatalogoAdmin`, que conserva la foto original para cuando ella quite la suya.
+ */
 export const leerCatalogo = cache(async (): Promise<readonly Producto[]> => {
-  return (await leerCatalogoAdmin()).filter((p) => p.activo);
+  const [todos, fotos] = await Promise.all([leerCatalogoAdmin(), fotosDelPanel()]);
+  return todos.filter((p) => p.activo).map((p) => ({ ...p, fotoUrl: fotos.get(p.slug) ?? p.fotoUrl }));
 });
 
 /** Un producto visible, o undefined (ocultos y desconocidos se tratan igual de cara al público). */

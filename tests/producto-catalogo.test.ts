@@ -11,6 +11,7 @@ import {
   validarEdicionProducto,
   validarProductoNuevo,
 } from "@/domain/producto-catalogo";
+import { repoCatalogo } from "@/lib/catalogo-repo";
 import {
   crearProducto,
   editarProducto,
@@ -107,6 +108,7 @@ describe("catálogo en memoria (sin base de datos)", () => {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete (globalThis as { __productosMemoria?: unknown }).__productosMemoria;
+    delete (globalThis as { __repoCatalogo?: unknown }).__repoCatalogo;
   });
 
   it("arranca con todos los productos del código, visibles", async () => {
@@ -130,6 +132,29 @@ describe("catálogo en memoria (sin base de datos)", () => {
     expect((await obtenerProductoAdmin(slug))?.activo).toBe(false);
     expect((await leerCatalogo()).length).toBe(PRODUCTOS.length - 1);
     expect(await editarProducto("no-existe", e)).toBe(false);
+  });
+
+  it("la foto que sube la dueña llega a la lista pública; al quitarla vuelve la original", async () => {
+    const sinFoto = PRODUCTOS.find((p) => p.categoria === "pegamentos" && !p.fotoUrl)!;
+    const conFoto = PRODUCTOS.find((p) => p.fotoUrl)!;
+    for (const p of [sinFoto, conFoto]) {
+      await repoCatalogo().guardarFoto(p.slug, "https://ejemplo/nueva.webp");
+      expect((await obtenerProductoCat(p.slug))?.fotoUrl).toBe("https://ejemplo/nueva.webp");
+      // el panel conserva la original: es la que devuelve "Quitar foto"
+      expect((await obtenerProductoAdmin(p.slug))?.fotoUrl).toBe(p.fotoUrl);
+      await repoCatalogo().guardarFoto(p.slug, null);
+      expect((await obtenerProductoCat(p.slug))?.fotoUrl).toBe(p.fotoUrl);
+    }
+  });
+
+  it("si no se pueden leer las fotos del panel, el catálogo sigue completo con las suyas", async () => {
+    const aviso = vi.spyOn(console, "error").mockImplementation(() => {});
+    const falla = vi.spyOn(repoCatalogo(), "ajustes").mockRejectedValue(new Error("sin base"));
+    const lista = await leerCatalogo();
+    expect(lista.length).toBe(PRODUCTOS.length);
+    expect(lista.map((p) => p.fotoUrl)).toEqual(PRODUCTOS.map((p) => p.fotoUrl));
+    falla.mockRestore();
+    aviso.mockRestore();
   });
 });
 
