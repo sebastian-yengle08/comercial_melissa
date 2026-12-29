@@ -27,6 +27,25 @@ test("inicio: carga y enlaces principales", async ({ page }) => {
   await expect(page).toHaveURL(/\/catalogo$/);
 });
 
+test("inicio: el mapa de Google no se carga hasta que se toca", async ({ page }) => {
+  const aGoogle: string[] = [];
+  // se responde aquí mismo: la prueba no depende de Google ni le manda visitas
+  await page.route(/https:\/\/[^/]*(google|gstatic)[^/]*\//, (ruta) => {
+    aGoogle.push(ruta.request().url());
+    return ruta.fulfill({ contentType: "text/html", body: "mapa" });
+  });
+  await page.goto("/");
+  const boton = page.getByRole("button", { name: /Ver el mapa aquí/ });
+  await boton.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator("iframe")).toHaveCount(0);
+  expect(aGoogle).toEqual([]);
+
+  await boton.click();
+  await expect(page.locator('iframe[title^="Mapa:"]')).toBeFocused();
+  await expect.poll(() => aGoogle.length).toBeGreaterThan(0);
+});
+
 test("catálogo: listado, buscador y categorías", async ({ page }) => {
   await page.goto("/catalogo");
   const tarjetas = page.locator("article");

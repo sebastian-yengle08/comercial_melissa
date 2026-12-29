@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Apartado, PaginaLegal } from "@/components/PaginaLegal";
-import { NEGOCIO } from "@/lib/config";
+import Link from "next/link";
+import { Apartado, PaginaLegal, RAZON_SOCIAL } from "@/components/PaginaLegal";
 import { vistaNegocio } from "@/domain/negocio";
 import { leerNegocio } from "@/lib/negocio";
 
@@ -16,7 +16,7 @@ export default async function PaginaTerminos() {
     >
       <Apartado titulo="Quiénes somos">
         <p>
-          Este sitio es del {NEGOCIO.nombre} S.A.C. Nuestro local está en {negocio.direccion}.
+          Este sitio es de {RAZON_SOCIAL}, con local en {negocio.direccion}.
         </p>
       </Apartado>
       <Apartado titulo="Catálogo y precios">
@@ -40,7 +40,25 @@ export default async function PaginaTerminos() {
       </Apartado>
       <Apartado titulo="Problemas con tu pedido">
         <p>
-          Si algo no llega como acordamos, escríbenos por WhatsApp al {negocio.telefonoTexto} y lo revisamos contigo.
+          Si algo no llega como acordamos, escríbenos por WhatsApp al <span className="whitespace-nowrap">{negocio.telefonoTexto}</span> y lo revisamos contigo.
+        </p>
+      </Apartado>
+      <Apartado titulo="Fotos, textos y marcas">
+        <p>
+          El nombre Consorcio Majoer, los textos, el diseño y las fotos de este sitio no se pueden usar con fines comerciales
+          sin nuestro permiso.
+        </p>
+        <p>
+          Las marcas de los productos pertenecen a sus dueños. Aparecen aquí solo para identificar lo que vendemos.
+        </p>
+      </Apartado>
+      <Apartado titulo="Tus datos y la ley que se aplica">
+        <p>
+          Lo que hacemos con tus datos está en{" "}
+          <Link href="/privacidad" className="font-semibold text-tinta underline underline-offset-4">
+            Privacidad
+          </Link>
+          . Estos términos se rigen por las leyes del Perú y no te quitan ningún derecho que tengas como consumidor.
         </p>
       </Apartado>
     </PaginaLegal>

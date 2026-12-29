@@ -27,6 +27,8 @@ export const URL_SITIO = (process.env.NEXT_PUBLIC_URL_SITIO || "https://consorci
 
 export const NEGOCIO = {
   nombre: "Consorcio Majoer",
+  /** 11 dígitos. Vacío hasta que la dueña lo entregue: nunca se inventa. Con dato, sale en Privacidad y Términos. */
+  ruc: "" as string,
   zona: "Sánchez Carrión, El Porvenir, Trujillo",
   direccion: "Calle Sánchez Carrión 861 A, El Porvenir, Trujillo",
   /** el mismo número de WhatsApp, para escribirlo como texto */

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Cabecera } from "@/components/Cabecera";
 import { ImagenProducto } from "@/components/ImagenProducto";
+import { MapaTienda } from "@/components/MapaTienda";
 import { NavInferior } from "@/components/NavInferior";
 import { Pie } from "@/components/Pie";
 import { TarjetaProducto } from "@/components/TarjetaProducto";
@@ -379,13 +380,7 @@ export default async function Inicio() {
                     {i === 2 ? (
                       <div className="marco-grad mt-5 max-w-[420px] rounded-[22px]">
                         <div className="flex min-h-[197px] flex-col overflow-hidden rounded-[20.5px] bg-[#16100b]">
-                          <iframe
-                            title={`Mapa: ${direccion}`}
-                            src={`https://www.google.com/maps?q=${encodeURIComponent(direccion)}&output=embed`}
-                            loading="lazy"
-                            referrerPolicy="no-referrer-when-downgrade"
-                            className="min-h-[140px] w-full flex-1 border-0"
-                          />
+                          <MapaTienda direccion={direccion} />
                           <a
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`}
                             target="_blank"

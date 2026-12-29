@@ -2,6 +2,13 @@ import { BandaFoto } from "./BandaFoto";
 import { Cabecera } from "./Cabecera";
 import { NavInferior } from "./NavInferior";
 import { Pie } from "./Pie";
+import { NEGOCIO } from "@/lib/config";
+
+/** Cuándo cambió por última vez el texto de Privacidad o de Términos. Actualizar al editarlos. */
+const ACTUALIZADO = "29 de diciembre de 2026";
+
+/** "Consorcio Majoer S.A.C.", con su RUC cuando se tenga. */
+export const RAZON_SOCIAL = `${NEGOCIO.nombre} S.A.C.${NEGOCIO.ruc ? `, RUC ${NEGOCIO.ruc}` : ""}`;
 
 /** Estructura común de las páginas de texto (términos, privacidad): banda con foto y columna de lectura. */
 export function PaginaLegal({
@@ -22,7 +29,10 @@ export function PaginaLegal({
             {resumen}
           </p>
         </BandaFoto>
-        <div className="mx-auto max-w-[720px] px-5 pt-10 text-[17px] leading-[1.65] text-tinta">{children}</div>
+        <div className="mx-auto max-w-[720px] px-5 pt-10 text-[17px] leading-[1.65] text-tinta">
+          {children}
+          <p className="mt-10 text-[15px] text-suave">Última actualización: {ACTUALIZADO}.</p>
+        </div>
       </main>
       <Pie />
       <NavInferior />
